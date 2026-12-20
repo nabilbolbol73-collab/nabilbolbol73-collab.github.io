@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04327664">
-<meta name="lb-last" content="01651604">
+<meta name="lb-full" content="05015153">
+<meta name="lb-last" content="01660793">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1976,6 +1976,8 @@ select::-ms-expand { display: none; }
 #lbTour .lbt-dots b { font-size: .6875rem; letter-spacing: .02em; color: var(--ink3); font-weight: 500; margin-inline-end: 8px; }
 
 /* the body scrolls when it is taller than the screen; the button never shrinks and never leaves */
+#lbTour, #lbTour *, #lbTour .lbt-screen { scrollbar-width: none; -ms-overflow-style: none; }
+#lbTour ::-webkit-scrollbar, #lbTour::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
 #lbTour .lbt-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   scrollbar-width: none; padding-top: 88px; padding-bottom: 12px; display: flex; flex-direction: column; }
 #lbTour .lbt-body::-webkit-scrollbar { display: none; }
@@ -1987,14 +1989,45 @@ select::-ms-expand { display: none; }
 #lbTour .lbt-why { font-size: .9375rem; line-height: 1.5; color: var(--gold); margin: 0 0 14px; max-width: 32ch; min-height: 2.85rem; }
 #lbTour .lbt-h1 { font-family:ManropeL,CairoAR,var(--tserif); font-weight: 400; font-size: 2rem; line-height: 1.12; margin: 0 0 8px; color: #fff; }
 #lbTour .lbt-choices { margin: 6px 0 0; display: flex; flex-direction: column; }
-#lbTour .lbt-choice { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 16px 2px; border: 0;
-  border-bottom: 1px solid var(--line); background: none; color: var(--ink2);
-  font-family:ManropeL,CairoAR,var(--tserif); font-size: 1.375rem; line-height: 1.15; text-align: start; cursor: pointer; }
+/* A row is a radio, not a bullet: the dot is a ring that fills gold, the row it belongs to takes a
+   gold edge and a tint, and the two lines of a row start at the same edge as the dot. The label and
+   its note are stacked in the second column so the note sits under its own label rather than beside
+   it, and the dot holds the first line whether the label runs to one line or two. */
+#lbTour .lbt-choice { display: grid; grid-template-columns: 18px 1fr; column-gap: 13px; align-items: start;
+  width: 100%; padding: 15px 12px 15px 4px; border: 0; border-bottom: 1px solid var(--line);
+  border-inline-start: 2px solid transparent; background: none; color: var(--ink2);
+  font-family:ManropeL,CairoAR,var(--tserif); font-size: 1.375rem; line-height: 1.2; text-align: start; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background .12s ease, border-color .12s ease, color .12s ease; }
 #lbTour .lbt-choice:last-child { border-bottom: 0; }
-#lbTour .lbt-choice small { font-family:ManropeL,CairoAR,var(--tsans); font-size: .75rem; color: var(--ink3); letter-spacing: .02em; }
-#lbTour .lbt-choice.on { color: #fff; }
-#lbTour .lbt-choice.on .lbt-dot { background: var(--gold); }
-#lbTour .lbt-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(245,240,230,.16); flex: 0 0 7px; align-self: center; }
+#lbTour .lbt-choice > span:nth-child(2) { display: block; }
+#lbTour .lbt-choice small { display: block; margin-top: 5px; font-family:ManropeL,CairoAR,var(--tsans); font-size: .8125rem;
+  color: var(--ink3); letter-spacing: .02em; line-height: 1.35; }
+/* the press is a flash of the row's own surface and nothing else: it is gone when the finger lifts,
+   so it can never be read as the choice that was made */
+#lbTour .lbt-choice:active { background: rgba(255,255,255,.06); }
+#lbTour .lbt-choice.on { color: #fff; background: rgba(216,164,92,.13); border-inline-start-color: var(--gold); }
+#lbTour .lbt-choice.on small { color: rgba(245,240,230,.74); }
+#lbTour .lbt-choice.on:active { background: rgba(216,164,92,.2); }
+#lbTour .lbt-dot { width: 18px; height: 18px; border-radius: 50%; background: transparent; flex: 0 0 18px;
+  margin-top: 3px; box-shadow: inset 0 0 0 1.5px rgba(245,240,230,.32); position: relative; }
+#lbTour .lbt-choice.on .lbt-dot { background: var(--gold); box-shadow: 0 0 0 3px rgba(216,164,92,.22); }
+#lbTour .lbt-choice.on .lbt-dot::after { content: ''; position: absolute; left: 6px; top: 6px; width: 6px;
+  height: 6px; border-radius: 50%; background: #141210; }
+
+/* ---- the language picker on the start page: the same three modes the app's own switcher offers ---- */
+#lbTour .lbt-langpick { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 5; display: inline-flex;
+  gap: 2px; padding: 3px; border-radius: 999px; background: rgba(11,10,9,.72); border: 1px solid rgba(216,164,92,.28); }
+#lbTour .lbt-langb { appearance: none; -webkit-appearance: none; border: 0; background: transparent;
+  color: rgba(245,240,230,.55); font-family:ManropeL,CairoAR,var(--tsans); font-size: .6875rem; letter-spacing: .04em;
+  min-height: 26px; padding: 0 9px; border-radius: 999px; cursor: pointer; }
+#lbTour .lbt-langb.on { background: #d8a45c; color: #141210; font-weight: 600; }
+#lbTour.lbt-mandatory .lbt-langpick { display: none; }
+
+/* ---- the no-plan card: one primary, one secondary, and the restore named on the card itself ---- */
+.noplan .welrestoremsg { margin: 10px 0 0; font-size: .8125rem; line-height: 1.6; color: var(--ink2); }
+.noplan .welrestoreask { margin: 10px 0 0; }
+.noplan .welnoplanlink { display: inline-block; margin: 14px 0 0; padding: 6px 2px; border: 0; background: none;
+  color: var(--ink3); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #lbTour .lbt-date { margin: 14px 0 0; width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px;
   border: 1px solid rgba(216,164,92,.32); background: rgba(255,255,255,.03); color: #f5f0e6; font: inherit; font-size: .9375rem; }
 
@@ -2224,6 +2257,18 @@ html.light .meal .mkcal span, html.light .meal .mtime { color:rgba(36,31,24,.5);
 
 #lbTour .lbt-skipgone{visibility:hidden}
 
+/* ---- the page's own scroll thumb sat over the content: it sits at the edge and stays out of the way ---- */
+html, body { scrollbar-width: thin; scrollbar-color: rgba(216,164,92,.28) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(216,164,92,.28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(216,164,92,.45); }
+#lbTour ::-webkit-scrollbar, #lbTour::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+
+/* the how-the-day-works line: one small word, the paragraph behind it */
+.d1hint { margin: 10px 0 2px; }
+.d1hint .d1btn { font-size: .75rem; min-height: 30px; padding: 0 10px; }
+
 </style><style id="clean-css">
 #lbTour .lbt-vbig .lbt-ph { font-size: 1.375rem; font-weight: 400; color: #8a8a8a; font-family:ManropeL,CairoAR,var(--tsans); }
 #lbTour .lbt-vsmall .lbt-ph { font-size: .9375rem; font-weight: 400; color: #8a8a8a; }
@@ -2362,7 +2407,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v207" data-d="20 Dec 2026" data-t="03:15">Xprove v207 - 20 Dec 2026, 03:15. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="03:47">Xprove v208 - 20 Dec 2026, 03:47. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -2527,6 +2572,9 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
     'bar.mini':     { ar: '\u0627\u0644\u0645\u062a\u0628\u0642\u064a: {k} \u0633\u0639\u0631\u0629 \u00b7 {c} \u0643\u0627\u0631\u0628', en: 'Left: {k} kcal \u00b7 {c} g carbs' },
     'food.week':    { ar: '\u0627\u0644\u062a\u0646\u0634\u064a\u0641 \u00b7 \u0623\u0633\u0628\u0648\u0639 {n}', en: 'Week {n}' },
     'meal.title':   { ar: '\u0627\u0644\u0648\u062c\u0628\u0629', en: 'Meal' },
+    'food.future': { ar: 'اليوم ده لسه مجاش. بيتفتح للتسجيل في يومه.', en: 'This day has not come yet. It opens for logging on its date.' },
+    'ui.how': { ar: 'إزاي اليوم بيتحسب', en: 'How the day works' },
+    'ui.howhide': { ar: 'إخفاء', en: 'Hide' },
     'meal.state':   { ar: '\u0627\u062a\u0627\u0643\u0644 {ate} \u0645\u0646 {items}{swaps}{skip}{unlogged}', en: '{ate} of {items} eaten{swaps}{skip}{unlogged}' },
     'meal.swapped': { ar: '\u0628\u062f\u0651\u0644\u062a\u0647', en: 'swapped' },
     'meal.skipped': { ar: '\u0645\u0634 \u0647\u0627\u064a\u062a\u0627\u0643\u0644', en: 'not eating' },
@@ -2692,8 +2740,8 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
 
     // ---- the session checkpoint: one word for save, never a second copy of "done"
     // ---- the Train page in the page's language
-    'tr.filesunder': { ar: 'بيتسجل على {d}. يوم الأبليكيشن بيتقلب الساعة ١ بعد الضهر، فالحصة اللي بعد نص الليل بتتحسب على اليوم اللي قبله.', en: 'Files under {d}. The app\u2019s day turns at 1pm, so a session done after midnight counts for the day before.' },
-    'tr.warmup': { ar: 'سخّن زي ما الملف بيقول، وبعدين مجموعتين تسخين على أول تمرين.', en: 'Warm up as the file shows it, then two ramp sets on the first lift.' },
+    'tr.filesunder': { ar: 'بيتسجل على {d}. اليوم بيتقلب الساعة ١ بعد الضهر، فالحصة اللي بعد نص الليل بتتحسب على اليوم اللي قبله.', en: 'Saved on {d}. The day turns at 1pm, so a session done after midnight counts for the day before.' },
+    'tr.warmup': { ar: 'سخّن الأول، وبعدين مجموعتين تسخين على أول تمرين.', en: 'Warm up first, then two ramp sets on the first lift.' },
     'tr.timer': { ar: 'مؤقت {t}', en: 'timer {t}' },
     'tr.noalt': { ar: 'مفيش بديل أنا مقتنع بيه للتمرين ده. اعمله زي ما هو مكتوب، أو اطلب تبديل في اليوم نفسه.', en: 'No alternative I would stand behind for this one. Do the lift as written, or ask for a swap on the day.' },
     'an.weekline': { ar: 'الأسبوع ده: {a}. الأسبوع اللي فات: {b}.', en: 'This week: {a}. Last week: {b}.' },
@@ -2771,7 +2819,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
     'save.bad': { ar: '\u0645\u062a\u062d\u0641\u0638\u0634', en: 'Not saved' },
     'save.title.ok': { ar: '\u0627\u062a\u062d\u0641\u0638 \u0627\u0644\u0633\u0627\u0639\u0629 {t}', en: 'Saved at {t}' },
     'save.title.bad': { ar: '\u0645\u062a\u062d\u0641\u0638\u0634\u060c \u062f\u0648\u0633 \u062a\u0627\u0646\u064a', en: 'Not saved, tap to try again' },
-    'save.note': { ar: '\u0627\u0644\u062d\u0641\u0638 \u0628\u064a\u062b\u0628\u062a \u0623\u0648\u0632\u0627\u0646 \u0627\u0644\u062d\u0635\u0629 \u0648\u0627\u0644\u062a\u0643\u0631\u0627\u0631\u0627\u062a \u0648\u0627\u0644\u0639\u0644\u0627\u0645\u0627\u062a \u0648\u0627\u0644\u0648\u0642\u062a \u0641\u064a \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644. \u0627\u0644\u0635\u0641\u062d\u0629 \u0628\u062a\u062d\u0641\u0638 \u0644\u0648\u062d\u062f\u0647\u0627 \u0648\u0623\u0646\u062a \u0628\u062a\u0634\u062a\u063a\u0644\u060c \u0648\u0627\u0644\u0632\u0631\u0627\u0631 \u062f\u0647 \u0628\u064a\u062a\u0623\u0643\u062f \u0625\u0646 \u0627\u0644\u0644\u064a \u0627\u062a\u0643\u062a\u0628 \u0627\u062a\u0642\u0631\u0627 \u062a\u0627\u0646\u064a.', en: 'Save keeps this session\u2019s weights, reps, ticks and clock in the file on this phone. The page also writes on its own as you go; Save is the checkpoint that reads it back and tells you it landed.' },
+    'save.note': { ar: 'الحفظ بيثبت أوزان الحصة والتكرارات والعلامات والوقت.', en: 'Save keeps this session\u2019s weights, reps, ticks and time.' },
     'save.note.ok': { ar: '\u0627\u062a\u062d\u0641\u0638 \u0627\u0644\u0633\u0627\u0639\u0629 {t}. ', en: 'Saved at {t}. ' },
     'save.note.bad': { ar: '\u0645\u062a\u062d\u0641\u0638\u0634 \u0627\u0644\u0633\u0627\u0639\u0629 {t}. ', en: 'Not saved at {t}. ' },
     'save.okline': { ar: '\u0627\u062a\u062d\u0641\u0638 \u0641\u064a \u0627\u0644\u0645\u0644\u0641 \u0648\u0627\u062a\u0642\u0631\u0627 \u0645\u0646\u0647 \u062a\u0627\u0646\u064a: {b}. \u0627\u0642\u0641\u0644 \u0627\u0644\u0635\u0641\u062d\u0629 \u0648\u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641 \u062a\u0627\u0646\u064a\u060c \u0643\u0644\u0647 \u0632\u064a \u0645\u0627 \u0647\u0648.', en: '{b} in the file, read back from it. Close this page and open the file again: it is all still there.' },
@@ -4065,18 +4113,7 @@ function viewToday(){
     // the macro targets above. When the plan's own items do not add up to that row, the difference
     // is stated once here, in words, instead of being folded into the totals or scaled out of the
     // food: the row is the target, the items are the plan's own food.
-    if (DL.day && !(DL.itemReq.k > 0) && !(DL.itemReq.p > 0)) {
-      // The day has no food in it at all: say that, and what he can do, instead of arithmetic.
-      gapLine = '<p class="cap lbweek">' + esc(LB('day.nomeals')) + '</p>';
-    } else if (DL.day && (Math.abs(Math.round(DL.plan.k) - Math.round(DL.itemReq.k)) >= Math.max(1, Math.round(DL.plan.k * 0.02)) ||
-                   Math.abs(Math.round(DL.plan.p * 10) - Math.round(DL.itemReq.p * 10)) >= Math.max(10, Math.round(DL.plan.p * 0.05 * 10)))) {
-      var r0w = function (v) { return Math.round(v).toLocaleString('en-US'); };
-      var r1w = function (v) { return (Math.round(v * 10) / 10).toLocaleString('en-US'); };
-      gapLine = '<p class="cap lbweek">' + esc(LBf('bar.planvsitems', {
-        k: r0w(DL.plan.k), p: r1w(DL.plan.p), ik: r0w(DL.itemReq.k), ip: r1w(DL.itemReq.p),
-        dk: r0w(Math.abs(DL.plan.k - DL.itemReq.k)), dp: r1w(Math.abs(DL.plan.p - DL.itemReq.p)) })) + '</p>';
-    }
-    return card + gapLine;
+    return card;
   };
   // ---- one meal, opened over the page ----
   // The same meal the strip counts, from the same ledger, with the same ticks the Food page writes:
@@ -4452,7 +4489,11 @@ function viewToday(){
     h += '<p class="label">' + LB('ui.restday') + '</p><h2>' + LB('dash.session') + '</h2>';
     h += '<p>' + (day.wd === 'Fri' && !PLAN.custom ? 'No lifting. Weigh yourself and measure your waist before you eat, then log both in the Log tab.' : 'No lifting. Walk 8-10k steps.') + '</p>';
   }
-  h += '<p class="cap">' + LB('ui.day1to1') + '</p>';
+  // The how-the-day-works paragraph used to print above every visit. It is one tap away now, and
+  // the page he opens daily opens on the day itself.
+  h += '<div class="d1hint"><button type="button" class="mini ghost d1btn" data-dayhint="1" aria-expanded="' +
+    (state.dayHintOpen ? 'true' : 'false') + '">' + LB(state.dayHintOpen ? 'ui.howhide' : 'ui.how') + '</button>' +
+    (state.dayHintOpen ? '<p class="cap">' + LB('ui.day1to1') + '</p>' : '') + '</div>';
   // ---- the day's own numbers stay on the food page, so the equation is not printed twice
   h += facts([
     [LB('ui.meals'), ramadanDay(t.dateKey) ? LBf('ui.iftarat', { n: lbNum(3), t: h12(ramadanDay(t.dateKey).maghrib) }) : (rp ? lbNum(day.meals.length) + ' ' + LBf('ui.breakfastat', { t: h12(rp.start) }) : lbNum(day.meals.length) + ((PLAN.custom && !day.meals.some(function(m){ return m.time; })) ? LB('ui.notimes') : ' ' + LBf('ui.breakfastat', { t: '1:30 pm' })))],
@@ -4479,6 +4520,7 @@ document.addEventListener('click', function (e) {
   if (!el || !el.closest) return;
   if (el.closest('[data-dashopen]')) { state.dashOpen = !state.dashOpen; try { if (window.saveState) saveState(); } catch (er) {} render(); return; }
   if (el.closest('[data-eqopen]')) { state.eqOpen = !state.eqOpen; try { if (window.saveState) saveState(); } catch (er) {} render(); return; }
+  if (el.closest('[data-dayhint]')) { state.dayHintOpen = !state.dayHintOpen; try { if (window.saveState) saveState(); } catch (er) {} render(); return; }
   if (el.closest('[data-gofood]')) { tab = 'food'; foodOffset = null; render(); window.scrollTo(0, 0); return; }
   var qa = el.closest('[data-lbqa]');
   if (qa) {
@@ -4555,7 +4597,7 @@ function viewFood(){
     '<button type="button" data-day="' + Math.max(0, off - 1) + '">' + LB('food.prev') + '</button>' +
     '<button type="button" data-day="' + todayOff + '" aria-pressed="' + (off === todayOff ? 'true' : 'false') + '">' + LB('food.today') + '</button>' +
     '<button type="button" data-day="' + Math.min(calLen() - 1, off + 1) + '">' + LB('food.next') + '</button></div>';
-  h += facts([[LB('food.day'), shortDate(date) + ' \u00b7 ' + LBf('food.week', { n: lbNum(day.week || week), coach: day.week ? 1 : 0 })], [LB('food.session'), (window.lbSession ? lbSession(day.session) : day.session) || '\u2014'],
+  h += facts([[LB('food.day'), shortDate(date) + ' \u00b7 ' + LBf('food.week', { n: lbNum(day.week || week), coach: day.week ? 1 : 0 })], [LB('food.session'), (function(){ var sn = (window.lbSession ? lbSession(day.session) : day.session); return sn || (isRestName(day.session) ? LB('ui.restday') : '\u2014'); })()],
     // The day's calories are what the day still requires, read from the one ledger, with the plan's
     // own figure beside them when an item he is not eating has moved it.
     [LB('food.calories'), (function () {
@@ -4575,7 +4617,10 @@ function viewFood(){
     })()]]);
   if (week < 5) if (!PLAN.custom) h += '<p class="cap">' + LB('food.ramp') + '</p>';
   const fmeals = fmeals0;
-  h += '<p class="label">' + (fmeals.length ? lbNum(fmeals.length) + ' ' + LB(fmeals.length === 1 ? 'meal.one' : 'meal.many') : LB('food.nomeals')) + '</p><h2>' + LB('food.order') + '</h2>' + fmeals.map(m => mealBlock(m, false, true, dayKey) + (m.swap ? '<p class=\"swapnote\">' + m.swap + '</p>' : '')).join('');
+  var dayIsFuture = String(dayKey) > String((typeof realTodayKey === 'function') ? realTodayKey() : t.dateKey);
+  h += '<p class="label">' + (fmeals.length ? lbNum(fmeals.length) + ' ' + LB(fmeals.length === 1 ? 'meal.one' : 'meal.many') : LB('food.nomeals')) + '</p><h2>' + LB('food.order') + '</h2>' +
+    (dayIsFuture ? '<p class="cap">' + LB('food.future') + '</p>' : '') +
+    fmeals.map(m => mealBlock(m, false, !dayIsFuture, dayKey) + (m.swap ? '<p class=\"swapnote\">' + m.swap + '</p>' : '')).join('');
   if (rday) h += '<p class="cap">' + LB('ui.iftarat', { n: lbNum(3), t: h12(rday.maghrib) }) + '</p>';
   return h;
 }
@@ -5231,7 +5276,10 @@ function viewCalendar(){
       if (k) h += PLAN.training[k].moves.map(function(mv){
         return '<div class="row"><div class="title">' + esc(mv.name) + '</div><div class="meta">' + mv.sets + ' \u00d7 ' + mv.reps + '</div></div>';
       }).join('');
-      h += '<p class="label">' + openDay.meals.length + CA(' meals, with their items', ' \u0648\u062c\u0628\u0629 \u0628\u0627\u0644\u0644\u064a \u062c\u0648\u0627\u0647\u0627') + '</p>';
+      var nM = openDay.meals.length;
+      h += '<p class="label">' + nM + (nM === 1 ? CA(' meal, with its items', ' \u0648\u062c\u0628\u0629\u060c \u0628\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u064a\u0647\u0627')
+        : nM === 2 ? CA(' meals, with their items', ' \u0648\u062c\u0628\u062a\u064a\u0646\u060c \u0628\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u064a\u0647\u0645')
+        : CA(' meals, with their items', ' \u0648\u062c\u0628\u0627\u062a\u060c \u0628\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u064a\u0647\u0627')) + '</p>';
       h += openDay.meals.map(function(meal){
         return mealBlock({ slot: meal.slot, slotAr: meal.slotAr, time: relTime(meal), kcal: meal.kcal, protein: meal.protein, items: meal.items }, false, false);
       }).join('');
@@ -5511,7 +5559,9 @@ function render(){
   const main = document.getElementById('view');
   main.innerHTML = v;
   var introEl = document.getElementById('introLine');
-  if (introEl && typeof LB === 'function') introEl.textContent = LB('food.intro');
+  // One introduction, on the page it introduces. It used to be printed under the title of every
+  // page, so four pages opened with the same three lines.
+  if (introEl) introEl.textContent = (tab === 'today' && typeof LB === 'function') ? LB('food.intro') : '';
   main.style.animation = 'none';
   void main.offsetWidth;
   main.style.animation = '';
@@ -9250,31 +9300,27 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       '<span class="aritem"' + (window.LB_LANG && window.LB_LANG() === 'ar' ? ' dir="rtl"' : '') + '>' +
       esc(window.lbName ? window.lbName(it.n, it.ar) : (it.ar || it.n)) + '</span>' +
       '<span class="q">' + esc(qtext(it)) + '</span>' +
-      '<span class="itbadge">' + esc(badge) + '</span></button>' + mac;
+      '<span class="itbadge">' + esc(badge) + '</span></button>' + (now.st === 'swap' ? '' : mac);
     if (now.st === 'swap') {
-      // Quiet drift note: the record keeps the numbers it was made with. If the table has moved
-      // since, say what it says now without touching the number above it.
-      var drift = '';
-      try {
-        var rr = null, allR = (window.lbRows ? window.lbRows() : []);
-        for (var ri = 0; ri < allR.length; ri++) if (allR[ri].n === rec.sw.n) { rr = allR[ri]; break; }
-        var gg = Number(rec.sw.g) || 0;
-        if (rr) {
-          var dcb = (rec.sw.cb != null && rr.cb != null) ? Math.abs(Number(rec.sw.cb) - rr.cb * gg / 100) : 0;
-          var df = (rec.sw.f != null && rr.f != null) ? Math.abs(Number(rec.sw.f) - rr.f * gg / 100) : 0;
-          if (dcb > 0.15 || df > 0.15) {
-            drift = '<span class="swdrift">' + LB('it.swdrift') + ' <span dir="ltr">' +
-              (rr.cb == null ? '\u2014' : f1b(rr.cb * gg / 100)) + ' / ' + (rr.f == null ? '\u2014' : f1b(rr.f * gg / 100)) +
-              ' ' + LB('bar.unit.g') + '</span></span>';
-          }
-        }
-      } catch (e) {}
-      // Both lines read in the page's language like everything around them: the food's own name
-      // stays as the table spells it, the words and the units do not.
-      h += '<div class="itswap"><span class="swline">' +
-          esc(LBf('it.swwas', { n: it.n, q: qtext(it), k: Math.round(Number(it.kcal) || 0) })) + '</span>' +
-        '<span class="swnow">' +
-          esc(LBf('it.swnow', { n: rec.sw.n, g: f1b(rec.sw.g), k: Math.round(Number(rec.sw.k) || 0) })) + '</span>' + drift +
+      // One block, three lines: what it was, what it is now, and what changed. The replacement's
+      // macros are not printed again above it, and the food table is not quoted at all: the row says
+      // the two figures and the difference between them and stops there.
+      var wasK = Math.round(Number(it.kcal) || 0), nowK = Math.round(Number(rec.sw.k) || 0);
+      var dK = nowK - wasK;
+      function dg(a, b) {
+        if (a == null || b == null) return '';
+        var d = Math.round((Number(b) - Number(a)) * 10) / 10;
+        if (!d) return '';
+        return (d > 0 ? '+' : '\u2212') + f1b(Math.abs(d));
+      }
+      var deltas = [];
+      var dP = dg(it.protein, rec.sw.p);
+      if (dK) deltas.push((dK > 0 ? '+' : '\u2212') + Math.abs(dK) + ' ' + LB('bar.kcal'));
+      if (dP) deltas.push(dP + ' ' + LB('bar.unit.g') + ' ' + LB('bar.protein'));
+      h += '<div class="itswap">' +
+        '<span class="swline">' + esc(LBf('it.swwas', { n: it.n, q: qtext(it), k: wasK })) + '</span>' +
+        '<span class="swnow">' + esc(LBf('it.swnow', { n: rec.sw.n, g: f1b(rec.sw.g), k: nowK })) + '</span>' +
+        (deltas.length ? '<span class="swdelta">' + esc(deltas.join(' \u00b7 ')) + '</span>' : '') +
         '<button type="button" class="mini" data-itundo="1" data-slot="' + esc(slot) + '" data-n="' + esc(it.n) + '" data-dk="' + esc(dk) + '">' + LB('it.undo') + '</button></div>';
     }
     if (withTick) {
@@ -9350,8 +9396,9 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   function qtext(it) {
     var g = Number(it && (it.g != null ? it.g : it.raw));
     if (g > 0) return (window.lbQty ? window.lbQty(it) : (it.q || ''));
-    if (it && it.q) return (window.LB ? LB('ui.noweight') : it.q);
-    return (it && it.q) || '';
+    // No weight is a missing figure, and a missing figure prints a dash: it never reads as a note
+    // about where the number should have come from.
+    return '\u2014';
   }
   window.lbQText = qtext;
   function lbBasis(r) {
@@ -9501,6 +9548,10 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       // the day on the row, so ticking a browsed day writes to that day and its bar moves
       var dk = b.getAttribute('data-dk') || planToday().dateKey, slot = b.getAttribute('data-slot'), n = b.getAttribute('data-n');
       var act = b.getAttribute('data-it');
+      // A day that has not arrived cannot be eaten on. Browsing forward is allowed; writing there is
+      // not, because that is how a tick ended up on 31 December while the days he had eaten read empty.
+      var realK = (typeof realTodayKey === 'function') ? realTodayKey() : planToday().dateKey;
+      if (String(dk) > String(realK)) { try { if (window.lbToast) window.lbToast(LB('food.future')); } catch (e0) {} return; }
       var cur = lbIt(dk, slot, n);
       if (act === 'ate') {
         // Ticking a swapped item marks the replacement eaten and keeps the replacement itself. It used
@@ -9536,6 +9587,8 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     }
     if (e.target.closest('[data-itundo]')) {
       var u = e.target.closest('[data-itundo]');
+      var realU = (typeof realTodayKey === 'function') ? realTodayKey() : planToday().dateKey;
+      if (String(u.getAttribute('data-dk') || realU) > String(realU)) return;
       setIt(u.getAttribute('data-dk') || planToday().dateKey, u.getAttribute('data-slot'), u.getAttribute('data-n'), null);
       render(); return;
     }
@@ -10025,11 +10078,14 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         ' <b id="restTime">' + lbmmss(restNow.endAt - Date.now()) + '</b>' +
         '<button type="button" class="mini ghost" data-reststop="1">' + esc(S('tr.stop', 'Stop')) + '</button></div>'
       : '<div class="restpill idle" id="restPill"><span class="dot"></span>' + esc(S('tr.norest', 'No rest running')) + '</div>';
-    h += facts([[S('tr.focus', 'Focus'), tr.focus], [S('tr.sets', 'Working sets'), String(tr.sets)],
-      [S('tr.time', 'Time'), tr.minutes + ' min'], [S('tr.rir', 'Reps in reserve'),
-        (tr.rir && tr.rir !== 'as the file has it') ? tr.rir : S('tr.asfile', 'as the file has it')]]);
+    // Reps in reserve is printed only when the plan states a number: "as the file has it" was the
+    // app talking about its own source instead of telling him what to do.
+    var factsR = [[S('tr.focus', 'Focus'), tr.focus], [S('tr.sets', 'Working sets'), String(tr.sets)],
+      [S('tr.time', 'Time'), tr.minutes + ' min']];
+    if (tr.rir && tr.rir !== 'as the file has it') factsR.push([S('tr.rir', 'Reps in reserve'), tr.rir]);
+    h += facts(factsR);
     h += '<p>' + esc(tr.warmup === 'Warm up as the file shows it, then two ramp sets on the first lift.'
-      ? S('tr.warmup', tr.warmup) : tr.warmup) + '</p>';
+      ? S('tr.warmup', 'Warm up first, then two ramp sets on the first lift.') : tr.warmup) + '</p>';
     h += '<p class="label">' + esc(isToday ? S('tr.todaysess', 'This is today\u2019s session') : S('tr.sessinweek', 'A session in your week')) + '</p><h2 dir="ltr">' + esc(tr.name) + '</h2>';
     // The full movement block: sets and reps, rest with its timer, cues, the video or the honest
     // note that there is none, the weight he logged last time and a field to log this one, and
@@ -11984,7 +12040,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   }
 })();
 
-window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "protein": 172, "carbs": 124, "fat": 61, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cucumber", "ar": "خيار", "g": 100}, {"n": "Carrot", "ar": "جزر", "g": 50}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}]}], "notes": ["The green apple in meal 3 has no weight on the page (the photo shows a whole apple)."]}, {"w": 2, "ar": "الأسبوع الثاني", "kcal": 1604, "protein": 168, "carbs": 160, "fat": 32, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page.", "The 10 g in meal 2 says only \"زبدة\" (butter); other weeks say بلدي (baladi)."]}, {"w": 3, "ar": "الأسبوع الثالث", "kcal": 1806, "protein": 155, "carbs": 104, "fat": 71, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 5}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["The pear in meal 3 has no weight on the page."]}, {"w": 4, "ar": "الأسبوع الرابع", "kcal": 1700, "protein": 145, "carbs": 98, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["زيادي لايت 80 g is not in the Egyptian table or the brand list, so it is carried with no figures until a label is read.", "The green apple in meal 3 has no weight on the page."]}, {"w": 5, "ar": "الأسبوع الخامس", "kcal": 1668, "protein": 172, "carbs": 118, "fat": 58, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Celery", "ar": "كرفس", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 100}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 3 says only \"كبدة\" (liver) with no animal named; I read it as chicken liver, which is what week 1 names.", "The green apple in meal 3 has no weight on the page."]}, {"w": 6, "ar": "الأسبوع السادس", "kcal": 1620, "protein": 161, "carbs": 169, "fat": 37, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Tomato", "ar": "طماطم", "g": 100}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 5}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 3 says \"خس او خيار\" — 100 g of lettuce OR cucumber, a choice the page leaves open; it is carried as lettuce.", "The green apple in meal 3 has no weight on the page."]}, {"w": 7, "ar": "الأسبوع السابع", "kcal": 1712, "protein": 150, "carbs": 144, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}]}], "notes": ["Meal 1 and meal 3 say \"خس او خيار\" — lettuce OR cucumber, a choice; carried as lettuce.", "The grilled fish has no species on the page.", "زيادي لايت 80 g has no figures in either table.", "The green apple has no weight on the page."]}, {"w": 8, "ar": "الأسبوع الثامن", "kcal": 1696, "protein": 150, "carbs": 102, "fat": 65, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Celery", "ar": "كرفس", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The pear in meal 3 has no weight on the page."]}, {"w": 9, "ar": "الأسبوع التاسع", "kcal": 1600, "protein": 158, "carbs": 119, "fat": 56, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 3 says only \"كبدة\" (liver); read as chicken liver.", "The green apple in meal 3 has no weight on the page."]}, {"w": 10, "ar": "الأسبوع العاشر", "kcal": 1600, "protein": 169, "carbs": 121, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["The green apple in meal 3 has no weight on the page."]}, {"w": 11, "ar": "الأسبوع الحادي عشر", "kcal": 1610, "protein": 173, "carbs": 152, "fat": 34, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك سلمون / بوري / بلطي", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Bell pepper, green", "ar": "فلفل", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 2 names the fish as \"سلمون / بوري / بلطي\" — salmon, mullet or tilapia, a choice; carried as mullet.", "Meal 2 says only \"فلفل\" (pepper); carried as green bell pepper.", "The green apple in meal 3 has no weight on the page."]}, {"w": 12, "ar": "الأسبوع الثاني عشر", "kcal": 1685, "protein": 141, "carbs": 97, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "q": "one apple — the file gives no weight"}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page."]}];
+window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "protein": 172, "carbs": 124, "fat": 61, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cucumber", "ar": "خيار", "g": 100}, {"n": "Carrot", "ar": "جزر", "g": 50}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}]}], "notes": ["The green apple in meal 3 has no weight on the page (the photo shows a whole apple)."]}, {"w": 2, "ar": "الأسبوع الثاني", "kcal": 1604, "protein": 168, "carbs": 160, "fat": 32, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page.", "The 10 g in meal 2 says only \"زبدة\" (butter); other weeks say بلدي (baladi)."]}, {"w": 3, "ar": "الأسبوع الثالث", "kcal": 1806, "protein": 155, "carbs": 104, "fat": 71, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 5}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["The pear in meal 3 has no weight on the page."]}, {"w": 4, "ar": "الأسبوع الرابع", "kcal": 1700, "protein": 145, "carbs": 98, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["زيادي لايت 80 g is not in the Egyptian table or the brand list, so it is carried with no figures until a label is read.", "The green apple in meal 3 has no weight on the page."]}, {"w": 5, "ar": "الأسبوع الخامس", "kcal": 1668, "protein": 172, "carbs": 118, "fat": 58, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Celery", "ar": "كرفس", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 100}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["Meal 3 says only \"كبدة\" (liver) with no animal named; I read it as chicken liver, which is what week 1 names.", "The green apple in meal 3 has no weight on the page."]}, {"w": 6, "ar": "الأسبوع السادس", "kcal": 1620, "protein": 161, "carbs": 169, "fat": 37, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Tomato", "ar": "طماطم", "g": 100}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 5}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["Meal 3 says \"خس او خيار\" — 100 g of lettuce OR cucumber, a choice the page leaves open; it is carried as lettuce.", "The green apple in meal 3 has no weight on the page."]}, {"w": 7, "ar": "الأسبوع السابع", "kcal": 1712, "protein": 150, "carbs": 144, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}]}], "notes": ["Meal 1 and meal 3 say \"خس او خيار\" — lettuce OR cucumber, a choice; carried as lettuce.", "The grilled fish has no species on the page.", "زيادي لايت 80 g has no figures in either table.", "The green apple has no weight on the page."]}, {"w": 8, "ar": "الأسبوع الثامن", "kcal": 1696, "protein": 150, "carbs": 102, "fat": 65, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Celery", "ar": "كرفس", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The pear in meal 3 has no weight on the page."]}, {"w": 9, "ar": "الأسبوع التاسع", "kcal": 1600, "protein": 158, "carbs": 119, "fat": 56, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["Meal 3 says only \"كبدة\" (liver); read as chicken liver.", "The green apple in meal 3 has no weight on the page."]}, {"w": 10, "ar": "الأسبوع العاشر", "kcal": 1600, "protein": 169, "carbs": 121, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["The green apple in meal 3 has no weight on the page."]}, {"w": 11, "ar": "الأسبوع الحادي عشر", "kcal": 1610, "protein": 173, "carbs": 152, "fat": 34, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك سلمون / بوري / بلطي", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Bell pepper, green", "ar": "فلفل", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["Meal 2 names the fish as \"سلمون / بوري / بلطي\" — salmon, mullet or tilapia, a choice; carried as mullet.", "Meal 2 says only \"فلفل\" (pepper); carried as green bell pepper.", "The green apple in meal 3 has no weight on the page."]}, {"w": 12, "ar": "الأسبوع الثاني عشر", "kcal": 1685, "protein": 141, "carbs": 97, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page."]}];
 
 /* ---- the coach's calendar: the plan he runs from Sat 12 Dec 2026 to Thu 7 Jan 2027 ----
    He trains two days, then rests, then trains two, then rests. The sessions run in his own order
@@ -18590,11 +18646,6 @@ window.LB_NUTRITION = {
     }
     // The coach's week figure sits under the bar as a reference: when the day's own items do not
     // add up to it, the difference is stated once in words instead of being folded into a column.
-    var wk = L.plan, rw = L.itemReq;
-    if (L.day && (Math.abs(r0(wk.k) - r0(rw.k)) >= 1 || Math.abs(r0(wk.p) - r0(rw.p)) >= 1)) {
-      h += '<p class="cap lgweek">' + esc(LBf('bar.planvsitems', { k: lbNum(r0(wk.k)), p: lbNum(r1(wk.p)),
-        ik: lbNum(r0(rw.k)), ip: lbNum(r1(rw.p)), dk: lbNum(r0(Math.abs(wk.k - rw.k))), dp: lbNum(r1(Math.abs(wk.p - rw.p))) })) + '</p>';
-    }
     var bad = invariants(L);
     if (bad.length) h += '<p class="lgrwarn">' + esc(LB('rec.bad') + ' ' + bad.join(' \u00b7 ')) + '</p>';
     var notes = [];
@@ -19299,28 +19350,36 @@ window.LB_NUTRITION = {
   function msg(t) { var m = document.getElementById('lbbackupmsg'); if (m) m.innerHTML = t; }
 
   var pending = null;
-  function onPick(e) {
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
+  // One read for the whole app: the backup sheet and the no-plan card on Today both come through
+  // here, so a file is parsed and proved in one place and there is one restore path to test.
+  function readPick(f, cb) {
     var r = new FileReader();
     r.onload = function () {
       var data = null;
-      try { data = JSON.parse(String(r.result)); } catch (err) { msg('الملف مش مقروء كـ JSON، فمش هلمس حاجة.'); return; }
+      try { data = JSON.parse(String(r.result)); } catch (err) { cb('json', null, ''); return; }
       var bad = valid(data);
-      if (bad) { msg('الملف ده مش نسخة من التطبيق ده (' + esc(bad) + ')، فمش هلمس حاجة.'); return; }
+      if (bad) { cb('bad', null, bad); return; }
+      cb(null, data, '');
+    };
+    r.onerror = function () { cb('read', null, ''); };
+    r.readAsText(f);
+  }
+  function onPick(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    readPick(f, function (err, data, why) {
+      if (err === 'json') { msg('الملف مش مقروء كـ JSON، فمش هلمس حاجة.'); return; }
+      if (err === 'bad') { msg('الملف ده مش نسخة من التطبيق ده (' + esc(why) + ')، فمش هلمس حاجة.'); return; }
+      if (err) { msg('الملف ماقرأش، فمش هلمس حاجة.'); return; }
       pending = data;
       var s = summarise(data.state);
       msg('الملف سليم. فيه: ' + line(s) + '<br><b>ده هيستبدل اللي على الجهاز.</b><br>' +
         '<button type="button" class="primary" data-lbconfirm="1">أكد الرجوع</button> ' +
         '<button type="button" class="mini" data-lbcancel="1">إلغاء</button>');
-    };
-    r.readAsText(f);
+    });
   }
 
-  function apply() {
-    if (!pending) return;
-    var pdata = pending;
-    var s = summarise(pdata.state);
+  function applyData(pdata) {
     state = pdata.state;
     // A file he chose to restore is his plan coming back, not a first run. The welcome is shut here and
     // stays shut, whatever build made the file: this is the line that stops a restore being undone by
@@ -19337,14 +19396,41 @@ window.LB_NUTRITION = {
         (state.customPlans || []).forEach(function (p) { if (p.id === sn.id) p.days = sn.days; });
       });
     } catch (e) {}
-    pending = null;
     try { saveState(); } catch (err) {}
     try { render(); } catch (err) {}
+  }
+  function apply() {
+    if (!pending) return;
+    var pdata = pending;
+    pending = null;
+    applyData(pdata);
     open();
     msg('تم. البيانات اللي على الجهاز دلوقتي: ' + line(summarise(state)));
-    return s;
   }
   window.lbRestoreApply = apply;
+  // Two steps for a caller outside the sheet: read the file and say what is in it, then commit. The
+  // no-plan card on Today uses these, so a person whose plan vanished restores it without leaving the
+  // page, and the write is still this file's one restore path.
+  window.lbRestoreRead = function (f, cb) {
+    readPick(f, function (err, data, why) {
+      if (err) { cb(err, null, why); return; }
+      pending = data;
+      var s = summarise(data.state);
+      var l = 'ar'; try { l = window.LB_LANG ? window.LB_LANG() : 'ar'; } catch (e) {}
+      var txt = (l === 'en')
+        ? 'Days: ' + s.days + ' \u00b7 ' + (s.lo || '\u2014') + ' to ' + (s.hi || '\u2014') + ' \u00b7 Food: ' + s.food +
+          ' \u00b7 Sets: ' + s.sets + ' \u00b7 Ticks: ' + s.ticks + ' \u00b7 Nights: ' + s.nights
+        : line(s);
+      cb(null, { summary: txt, days: s.days, food: s.food });
+    });
+  };
+  window.lbRestoreCommit = function (cb) {
+    if (!pending) { cb && cb('none'); return; }
+    var pdata = pending;
+    pending = null;
+    try { applyData(pdata); } catch (e) { cb && cb('apply'); return; }
+    cb && cb(null);
+  };
 
   // ---- the offer on open: the live ledger is empty, but the app's own backup still holds his data.
   // One tap puts it back. It is the same restore the sheet offers, so there is only one path to test.
@@ -23751,8 +23837,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
           '<button type="button" class="mini ghost" data-calskipno="1">' + esc(CAL('Keep it', '\u0633\u064a\u0628\u0647 \u0632\u064a \u0645\u0627 \u0647\u0648')) + '</button>' +
           '<span class="cap">' + esc(CAL('Skip it: the day is written off and the plan carries on in its own order from the next training day. Pause the plan: this day does not count as a plan day, every day after it holds what the day before it held, and the plan keeps its own last date, so its last session comes off the end.', '\u0627\u062a\u062e\u0637\u0627\u0647: \u0627\u0644\u064a\u0648\u0645 \u0628\u064a\u062a\u0634\u0637\u0628 \u0648\u0627\u0644\u062e\u0637\u0629 \u0628\u062a\u0643\u0645\u0644 \u0628\u062a\u0631\u062a\u064a\u0628\u0647\u0627 \u0645\u0646 \u0623\u0648\u0644 \u064a\u0648\u0645 \u062a\u0645\u0631\u064a\u0646 \u0628\u0639\u062f\u0647. \u0648\u0642\u0651\u0641 \u0627\u0644\u062e\u0637\u0629: \u0627\u0644\u064a\u0648\u0645 \u062f\u0647 \u0645\u0634 \u0628\u064a\u062a\u062d\u0633\u0628 \u064a\u0648\u0645 \u0645\u0646 \u0627\u0644\u062e\u0637\u0629\u060c \u0648\u0643\u0644 \u064a\u0648\u0645 \u0628\u0639\u062f\u0647 \u0648\u0627\u062e\u062f \u0627\u0644\u0644\u064a \u0643\u0627\u0646 \u0627\u0644\u064a\u0648\u0645 \u0627\u0644\u0644\u064a \u0642\u0628\u0644\u0647\u060c \u0648\u0627\u0644\u062e\u0637\u0629 \u0628\u062a\u062d\u062a\u0641\u0637 \u0628\u0622\u062e\u0631 \u062a\u0627\u0631\u064a\u062e \u0644\u064a\u0647\u0627\u060c \u0641\u0622\u062e\u0631 \u062d\u0635\u0629 \u0628\u062a\u062a\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0622\u062e\u0631.')) + '</span></div>';
       } else {
-        h += '<div class="swaptop"><button type="button" class="mini" data-calswapopen="1">' + esc(CAL('Swap this session', '\u0628\u062f\u0651\u0644 \u0627\u0644\u062d\u0635\u0629')) + '</button>' +
-          '<span class="cap">' + esc(a.d.session || '') + '</span>';
+        // The session is named once, by the card's own table below. It used to be printed here as
+        // well, so the day opened with its session named twice in a row.
+        h += '<div class="swaptop"><button type="button" class="mini" data-calswapopen="1">' + esc(CAL('Swap this session', '\u0628\u062f\u0651\u0644 \u0627\u0644\u062d\u0635\u0629')) + '</button>';
         if (canSkip(dk)) h += '<button type="button" class="mini ghost" data-calskipask="1">' + esc(CAL('Skip it on purpose', '\u0627\u062a\u062e\u0637\u0627\u0647 \u0628\u0642\u0635\u062f')) + '</button>';
         if (canTrain(dk)) h += '<button type="button" class="mini" data-caltrain="1">' + esc(CAL('I trained this day', '\u0627\u062a\u0645\u0631\u0646\u062a \u0627\u0644\u064a\u0648\u0645 \u062f\u0647')) + '</button>';
         h += '</div>';
@@ -24994,15 +25081,26 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   var GATED = ['today', 'food', 'train', 'calendar', 'log', 'report', 'analysis', 'history'];
   function noPlanHTML() {
+    // Three ways out, in the order they help: choose a plan, bring the plan back from the file he
+    // saved, or walk the order again. The restore is a button on this card and not a trip to the
+    // More page, because a person whose plan vanished is standing on this screen, not that one.
     return '<div class="noplan"><p class="label">' + esc(T('No plan yet', 'لسه مفيش خطة')) + '</p><h2 class="welch">' +
       esc(T('Choose your plan first', 'اختار خطتك الأول')) + '</h2>' +
       '<p class="cap">' + esc(T(
-        'No plan is running on this file. Pick one on the plans page, or carry on with the order: your details, then nutrition, then training.',
-        'مفيش خطة شغالة على الملف ده. اختار خطة من صفحة الخطط، أو كمّل الترتيب: بياناتك، وبعدين نظام الأكل، وبعدين التمرين.')) + '</p>' +
+        'No plan is running on this file. Pick one on the plans page, or bring back the one you saved: your details, your food and your training come back with it.',
+        'مفيش خطة شغالة على الملف ده. اختار خطة من صفحة الخطط، أو رجّع الخطة اللي حفظتها: بياناتك وأكلك وتمرينك بيرجعوا معاها.')) + '</p>' +
       '<div class="btnrow">' +
         '<button type="button" class="primary" data-welcplans="1">' + esc(T('Open the plans', 'افتح الخطط')) + '</button>' +
-        '<button type="button" class="primary" data-tour="start">' + esc(T('Carry on with the order', 'كمّل الترتيب')) + '</button>' +
-      '</div></div>';
+        '<button type="button" class="mini" data-welrestore="1">' + esc(T('Restore from a backup', 'رجّع من نسخة احتياطية')) + '</button>' +
+      '</div>' +
+      '<input type="file" class="welrestorefile" accept="application/json,.json" hidden>' +
+      '<p class="welrestoremsg" hidden></p>' +
+      '<div class="btnrow welrestoreask" hidden>' +
+        '<button type="button" class="primary" data-welrestorego="1">' + esc(T('Restore it', 'رجّعها')) + '</button>' +
+        '<button type="button" class="mini ghost" data-welrestoreno="1">' + esc(T('Cancel', 'إلغاء')) + '</button>' +
+      '</div>' +
+      '<button type="button" class="welnoplanlink" data-tour="start">' + esc(T('Carry on with the order', 'كمّل الترتيب')) + '</button>' +
+      '</div>';
   }
 
   // ---- the app's own records, reached rather than copied ----
@@ -25056,6 +25154,23 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // The welcome is one screen and nothing else: his poster inside a card, two lines, and one button.
   // The greeting is general on purpose. A name is the person's, not ours to assume: a fresh install
   // holds no name yet, and the app is used by whoever holds the phone.
+  // The start page carries the language picker itself. A first-run person has no settings page and no
+  // menu yet, so a picker anywhere else is a picker they cannot reach; this is the same three modes
+  // the app's own switcher offers, drawn in the order's own layer.
+  function langName(l) {
+    try { var s = LB('lang.' + l + '.s'); if (s) return s; } catch (e) {}
+    return l.toUpperCase();
+  }
+  function langPickHTML() {
+    var c = 'ar';
+    try { c = (window.LB_LANG && window.LB_LANG()) || 'ar'; } catch (e) {}
+    return '<div class="lbt-langpick" role="group" aria-label="' + esc(T('Language', '\u0627\u0644\u0644\u063a\u0629')) + '">' +
+      ['ar', 'en', 'mix'].map(function (l) {
+        return '<button type="button" class="lbt-langb' + (l === c ? ' on' : '') + '" data-welang="' + l + '"' +
+          ' aria-pressed="' + (l === c ? 'true' : 'false') + '">' + esc(langName(l)) + '</button>';
+      }).join('') + '</div>';
+  }
+
   function welcomeHTML() {
     var post = posterSrc();
     return '<div class="lbt-screen on' + (ACCOUNTS ? ' lbt-hasacct' : '') + '" data-scr="welcome">' +
@@ -25065,6 +25180,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       '</div>' +
       '<p class="lbt-acctnote"' + (ACCOUNTS ? ' hidden' : ' hidden') + '></p>' +
       '<button type="button" class="lbt-close" data-tour="skip" aria-label="' + esc(T('Close', '\u0625\u063a\u0644\u0627\u0642')) + '">\u2715</button>' +
+      langPickHTML() +
       (post ? '<div class="lbt-shot"><img src="' + post + '" alt=""></div>' : '') +
       '<div class="lbt-wbody">' +
         '<p class="lbt-wkick">' + esc(T('Hi Champ!', '\u0623\u0647\u0644\u0627\u064b \u064a\u0627 \u0628\u0637\u0644!')) + '</p>' +
@@ -25613,6 +25729,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (t.closest('[data-welang]')) {
+      var lg = t.closest('[data-welang]').getAttribute('data-welang');
+      try { if (window.lbSetLang) window.lbSetLang(lg); } catch (e0) {}
+      try { state.lang = lg; save(); } catch (e1) {}
+      try { var hp = host(); if (hp) hp.setAttribute('dir', isAr() ? 'rtl' : 'ltr'); } catch (e2) {}
+      try { show(screenIdx); } catch (e3) {}
+      return;
+    }
     var el = t.closest('[data-tour]');
     if (el) {
       var act = el.getAttribute('data-tour');
@@ -25696,7 +25820,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
               // the split, says it replaces the plan he is on, and offers "keep what I have". That sheet
               // is the confirmation. Cancelling it leaves the tour exactly where it was.
               state.welcomed = 1;
+              // The app asks before a split changes, in a sheet of its own, and that sheet is what the
+              // tap on this row opens. In the order the row itself is the answer, so the sheet's own
+              // "Use it" is clicked here while the button is still in the page, and the sheet closes
+              // behind it. Without this line the sheet opened under the order where it could not be
+              // reached: the row lit up, "Still needed" stayed, and the button never enabled.
               try { b.click(); } catch (err) {}
+              var cfm = null;
+              try { cfm = document.querySelector('#sheet [data-cfmgo]'); } catch (err1) {}
+              if (cfm) { try { cfm.click(); } catch (err2) {} }
               if (b.parentNode) b.parentNode.removeChild(b);
             }
           } catch (err) {}
@@ -25750,6 +25882,55 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (t.closest('[data-useplan]') || t.closest('[data-dietuse]')) {
       if (!state.planChosen) { state.planChosen = true; save(); }
     }
+  }, true);
+
+  // ---- the no-plan card's restore, in the card itself ----
+  // The read and the write are the backup sheet's own (backup.js), so there is one restore path in the
+  // app and this card is only a second door to it. Nothing is written until the file has been read,
+  // proved, and its contents said out loud on the card.
+  var welFile = null;
+  function cardBox() { return document.querySelector('.noplan'); }
+  function cardMsg(text) {
+    var b = cardBox(); if (!b) return;
+    var m = b.querySelector('.welrestoremsg');
+    if (m) { m.hidden = !text; m.textContent = text || ''; }
+    if (!text) { var a = b.querySelector('.welrestoreask'); if (a) a.hidden = true; }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-welrestore]')) {
+      var inp = document.querySelector('.noplan .welrestorefile');
+      if (inp) { try { inp.value = ''; } catch (err) {} inp.click(); }
+      return;
+    }
+    if (t.closest('[data-welrestoreno]')) { welFile = null; cardMsg(''); return; }
+    if (t.closest('[data-welrestorego]')) {
+      if (!welFile || !window.lbRestoreCommit) return;
+      var f = welFile; welFile = null;
+      window.lbRestoreCommit(function (err) {
+        if (err) { cardMsg(T('That file could not be restored. Nothing on this phone was changed.', 'الملف ده ماترجّعش. مفيش حاجة على التليفون اتغيرت.')); return; }
+        cardMsg('');
+        try { render(); } catch (e2) {}
+      });
+      return;
+    }
+  }, true);
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.matches || !t.matches('.noplan .welrestorefile')) return;
+    var f = t.files && t.files[0];
+    if (!f) return;
+    if (!window.lbRestoreRead) { cardMsg(T('The backup reader did not load, so nothing was changed.', 'قارئ النسخة مافتحش، فمفيش حاجة اتغيرت.')); return; }
+    window.lbRestoreRead(f, function (err, info) {
+      if (err === 'json') { cardMsg(T('That file is not readable as a backup, so nothing was changed.', 'الملف ده مش مقروء كنسخة، فمفيش حاجة اتغيرت.')); return; }
+      if (err === 'bad') { cardMsg(T('That file is not a backup of this app, so nothing was changed.', 'الملف ده مش نسخة من التطبيق ده، فمفيش حاجة اتغيرت.')); return; }
+      if (err) { cardMsg(T('That file could not be read, so nothing was changed.', 'الملف ده ماقرأش، فمفيش حاجة اتغيرت.')); return; }
+      welFile = f;
+      cardMsg(T('The file holds ', 'الملف فيه ') + info.summary + T('. Restoring it replaces what is on this phone now.', '. الرجوع هيستبدل اللي على التليفون دلوقتي.'));
+      var a = cardBox() && cardBox().querySelector('.welrestoreask');
+      if (a) a.hidden = false;
+    });
   }, true);
 
   // the photo on the account form: the phone's own picker, shrunk on the device
@@ -25896,11 +26077,40 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // ---- nothing chosen yet: Today says so, and gives one way to choose ----
   // One test for the whole file: a plan is a food system or a split the person actually picked. The
   // programme entry the app makes for itself on a fresh install is not a choice and does not count.
-  window.lbHasPlan = window.lbHasPlan || function () {
+  // A plan is running when one is actually on: the diet system or the split he picked, or a plan
+  // named by activePlanId that the file really holds. His own backup has two plans, activePlanId
+  // ziad-plan and a 27-day calendar with weights logged against it, and no diet-system record at
+  // all: the old test read that as "no plan" and put the no-plan card over the whole app.
+  function planOn(s) {
     try {
-      return !!((state.dietApplied && state.dietApplied.key) || (state.splitApplied && state.splitApplied.name));
-    } catch (e) { return true; }
-  };
+      if ((s.dietApplied && s.dietApplied.key) || (s.splitApplied && s.splitApplied.name)) return true;
+      var id = s.activePlanId;
+      if (!id) return false;
+      var list = s.customPlans || [];
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return true;
+      return id === 'ziad-plan';
+    } catch (e) { return false; }
+  }
+  window.lbHasPlan = window.lbHasPlan || function () { return planOn(state); };
+
+  // His own backup carries the numbers in the diet profile and an empty profile record beside it.
+  // One sync at boot, so the profile page shows the same height, weight, age and sex the day's numbers
+  // are computed from instead of four blanks next to his name.
+  function bootBodySync() {
+    try {
+      if (!state || !state.profile || !state.dietProfile) return;
+      var p = state.profile, d = state.dietProfile;
+      var empty = !Number(p.kg) && !Number(p.cm) && !p.age && !p.gender;
+      if (!empty) return;
+      if (window.lbBodySync) { window.lbBodySync('diet'); }
+      if (!p.gender && d.sex) p.gender = (d.sex === 'f' || d.sex === 'female') ? 'female' : 'male';
+      try { saveState(); } catch (e) {}
+    } catch (e) {}
+  }
+  try {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(bootBodySync, 0);
+    else document.addEventListener('DOMContentLoaded', bootBodySync);
+  } catch (e) {}
 
   // The circle beside the name is the person's photo: it opens the gallery, and the picture goes
   // through the Profile page's own resize ladder into the same profile field, then into the hero.
@@ -26022,7 +26232,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // makes for the coach's programme on a fresh install does not count: it is not switched on.
   function hasPlan(s) {
     try {
-      return !!((s.dietApplied && s.dietApplied.key) || (s.splitApplied && s.splitApplied.name));
+      if ((s.dietApplied && s.dietApplied.key) || (s.splitApplied && s.splitApplied.name)) return true;
+      var id = s.activePlanId;
+      if (!id) return false;
+      var list = s.customPlans || [];
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return true;
+      return id === 'ziad-plan';
     } catch (e) { return false; }
   }
   // The account copy keeps each section's fields under sec[name].data, so the same question has to be

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04176500">
-<meta name="lb-last" content="01759719">
+<meta name="lb-full" content="00000000">
+<meta name="lb-last" content="00000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2497,7 +2497,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="18:54">Xprove v208 - 20 Dec 2026, 18:54. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210" data-d="20 Dec 2026" data-t="22:30">Xprove v210 - 20 Dec 2026, 22:30. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3621,6 +3621,21 @@ let memory = { checks: {}, log: {}, sessions: {}, skips: {}, routine: {} };
 let storageMode = 'none';
 function loadState(){
   try {
+    // A phone that was signed in is not an ownerless phone. Its data belongs to the account, and the
+    // ownerless store beside it is somebody else's: it is never read into the page here. The account's
+    // own store is adopted the moment the account is known (lbAdoptOwnedStore, offline3.js). Until
+    // then the page runs on an empty ledger and writes nothing, because storageMode is 'deferred'.
+    if (window.localStorage.getItem('lbauth.last')) {
+      storageMode = 'deferred';
+      const empty = { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
+      // The language is a preference of this phone, not of any account, so it is safe to read now and
+      // it keeps the page from drawing in the wrong direction for a moment.
+      try {
+        const own = JSON.parse(window.localStorage.getItem(KEY) || 'null');
+        if (own && own.lang) empty.lang = own.lang;
+      } catch (e0) {}
+      return empty;
+    }
     const raw = window.localStorage.getItem(storeKeyNow());
     storageMode = 'local';
     if (!raw) return { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
@@ -5566,7 +5581,13 @@ function viewCalendar(){
 
   h += '<p class="label">' + shortDate(new Date(utc(openKey))) + (openKey === t.dateKey ? ' \u00b7 ' + CA('today', '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629') : '') + '</p>';
   const skipByChoice = Number(((state.skips) || {})[openKey]) > 0;
-  h += '<h2>' + (!openDay ? CA('Outside the plan', '\u0628\u0631\u0647 \u0627\u0644\u062e\u0637\u0629') : openKey > t.dateKey ? CA('The plan for this day', '\u062e\u0637\u0629 \u0627\u0644\u064a\u0648\u0645 \u062f\u0647') : (openState === 'skipped' ? (skipByChoice ? CA('Skipped on purpose', '\u0627\u062a\u062e\u0637\u0649 \u0628\u0642\u0635\u062f') : CA('Skipped', '\u0627\u062a\u062e\u0637\u0649')) : openState === 'empty' ? CA('Not logged', '\u0645\u0641\u064a\u0634 \u062a\u0633\u062c\u064a\u0644') : openState === 'rest' ? CA('A rest day', '\u064a\u0648\u0645 \u0631\u0627\u062d\u0629') : CA('What happened', '\u0627\u0644\u0644\u064a \u062d\u0635\u0644'))) + '</h2>';
+  // Today names its own session. The card used to fall straight to the record line ("nothing logged"),
+  // so on a training day the one thing he needs to see, what he is training, was missing from the top.
+  var openIsRest = !!(openDay && isRestName(openDay.session));
+  var openSessionName = (openDay && openDay.session && !openIsRest) ? String(openDay.session) : '';
+  var todayNamesSession = (openKey === t.dateKey) && !!openSessionName;
+  h += '<h2>' + (!openDay ? CA('Outside the plan', '\u0628\u0631\u0647 \u0627\u0644\u062e\u0637\u0629') : todayNamesSession ? esc(openSessionName) : openKey > t.dateKey ? CA('The plan for this day', '\u062e\u0637\u0629 \u0627\u0644\u064a\u0648\u0645 \u062f\u0647') : (openState === 'skipped' ? (skipByChoice ? CA('Skipped on purpose', '\u0627\u062a\u062e\u0637\u0649 \u0628\u0642\u0635\u062f') : CA('Skipped', '\u0627\u062a\u062e\u0637\u0649')) : openState === 'empty' ? CA('Not logged', '\u0645\u0641\u064a\u0634 \u062a\u0633\u062c\u064a\u0644') : openState === 'rest' ? CA('A rest day', '\u064a\u0648\u0645 \u0631\u0627\u062d\u0629') : CA('What happened', '\u0627\u0644\u0644\u064a \u062d\u0635\u0644'))) + '</h2>' +
+    (todayNamesSession && openState === 'empty' ? '<p class="cap">' + CA('Nothing recorded yet today.', '\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0645\u062a\u0633\u062c\u0644\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629 \u0644\u0633\u0647.') + '</p>' : '');
   if (openHit && !openHit.active) h += '<p class="cap">' + CA('This day is in ', '\u0627\u0644\u064a\u0648\u0645 \u062f\u0647 \u062c\u0648\u0651\u0647 ') + esc(openPlanName) + CA(', which is not the plan you are running.', '\u060c \u0648\u062f\u0647 \u0645\u0634 \u0627\u0644\u062e\u0637\u0629 \u0627\u0644\u0644\u064a \u0628\u062a\u0645\u0634\u064a \u0639\u0644\u064a\u0647\u0627.') + '</p>';
   if (!openDay) {
     const spans = calPlanSpans();
@@ -7155,34 +7176,120 @@ window.ZIAD_DAYS = [
 
 
 (function () {
-  // script 1 only restores checks and log, so pull the rest of the saved state back in
-  try {
-    var raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      var saved = JSON.parse(raw);
-      if (saved.theme) state.theme = saved.theme;
-      if (saved.work) state.work = saved.work;
-      // A session entry with nothing in it is not a record, it is a page having drawn a session
-      // nobody logged. They are dropped here so no day can be named after one.
-      try {
-        Object.keys(state.work || {}).forEach(function (dk) {
-          var rec = state.work[dk] || {};
-          if (!rec.sessions) return;
-          Object.keys(rec.sessions).forEach(function (sk) {
-            var w = rec.sessions[sk] || {};
-            var any = Object.keys(w.moves || {}).some(function (k) { return ((w.moves || {})[k] || []).length; });
-            var banked = Number(w.elapsed) || 0;
-            var rests = (w.rests && w.rests.length) || 0;
-            if (!any && !banked && !w.running && !rests) delete rec.sessions[sk];
-          });
+  // script 1 only restores checks and log, so pull the rest of the saved state back in.
+  // This used to read the ownerless key, so a second account on the same phone picked up the first
+  // one's theme, training log, rests, sleep, shopping list and skips before the account was even
+  // known. It restores only from the store that belongs to the account that is signed in, it waits
+  // for that account instead of guessing one, and it never reads the ownerless key: that key is the
+  // phone's own copy for a signed-out phone, not any account's store.
+  var OWNED = ['theme', 'work', 'rest', 'sleep', 'shop', 'skips'];
+  var restoredFor = '';
+  function ownerStore() {
+    try {
+      var s = window.lbSession && window.lbSession();
+      if (!s || !s.uid) return null;
+      var k = window.lbStoreKeyNow ? window.lbStoreKeyNow() : '';
+      if (!k || k === KEY) return null;
+      return { uid: s.uid, key: k };
+    } catch (e) { return null; }
+  }
+  function dropEmptySessions() {
+    // A session entry with nothing in it is not a record, it is a page having drawn a session
+    // nobody logged. They are dropped here so no day can be named after one.
+    try {
+      Object.keys(state.work || {}).forEach(function (dk) {
+        var rec = state.work[dk] || {};
+        if (!rec.sessions) return;
+        Object.keys(rec.sessions).forEach(function (sk) {
+          var w = rec.sessions[sk] || {};
+          var any = Object.keys(w.moves || {}).some(function (k) { return ((w.moves || {})[k] || []).length; });
+          var banked = Number(w.elapsed) || 0;
+          var rests = (w.rests && w.rests.length) || 0;
+          if (!any && !banked && !w.running && !rests) delete rec.sessions[sk];
         });
+      });
+    } catch (e) {}
+  }
+  // The account's own store replaces whatever this page started with, key for key. This is what makes
+  // a signed-in phone show only that account's data: the page no longer boots on the ownerless store,
+  // and even if it did, this replaces it before anything is painted.
+  function adopt(key) {
+    var raw = null;
+    try { raw = window.localStorage.getItem(key); } catch (e) { return false; }
+    var o = null;
+    if (raw) { try { o = JSON.parse(raw); } catch (e) { return false; } }
+    var keepLang = state.lang;
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { state[k] = o[k]; });
+    if (!state.lang && keepLang) state.lang = keepLang;
+    try { storageMode = 'local'; } catch (e) {}
+    return true;
+  }
+  // Data on a phone that was never signed in cannot be shown to belong to the first account that signs
+  // in. It is not copied, not merged and not deleted: it stays exactly where it is, and one marker
+  // records that it is being kept aside. The marker holds no account data at all, only a note of what
+  // was set aside and when, so nothing can read it as anybody's.
+  function quarantine(uid, key) {
+    try {
+      var own = window.localStorage.getItem(KEY);
+      if (!own) return;
+      if (window.localStorage.getItem(key)) return;      // this account has a store of its own: nothing to set aside
+      var data = null;
+      try { data = JSON.parse(own); } catch (e) { return; }
+      if (!data || typeof data !== 'object' || !Object.keys(data).length) return;
+      window.localStorage.setItem('leanbuild.quarantine.v2', JSON.stringify({
+        at: Date.now(), forUid: uid, reason: 'ownerless', bytes: own.length, keys: Object.keys(data).slice(0, 40)
+      }));
+    } catch (e) {}
+  }
+  // `force` is how the answer to the bring-in question reaches this layer: the phone's copy has just
+  // been written into the account's store, and the account's store has to be read again even though
+  // this uid was already restored once with an empty one.
+  function restoreOwned(force) {
+    var o = ownerStore();
+    if (!o || (restoredFor === o.uid && !force)) return false;
+    // Whatever this page started with, the account that has just been resolved is the only one whose
+    // data may be on the screen. Adoption comes first, before anything is read for the six fields.
+    adopt(o.key);
+    quarantine(o.uid, o.key);
+    var raw = null;
+    try { raw = window.localStorage.getItem(o.key); } catch (e) { return false; }
+    if (!raw) {
+      restoredFor = o.uid;
+      try { if (window.lbSyncBaselineReady) window.lbSyncBaselineReady(o.uid); } catch (e) {}
+      try {
+        var t0 = document.getElementById('lbTour');
+        if (!(t0 && t0.classList.contains('on')) && typeof render === 'function') render();
       } catch (e) {}
-      if (saved.rest) state.rest = saved.rest;
-      if (saved.sleep) state.sleep = saved.sleep;
-      if (saved.shop) state.shop = saved.shop;
-      if (saved.skips) state.skips = saved.skips;
+      return true;
     }
-  } catch (e) {}
+    var saved = null;
+    try { saved = JSON.parse(raw); } catch (e) { return false; }
+    if (!saved || typeof saved !== 'object') return false;
+    for (var i = 0; i < OWNED.length; i++) {
+      var f = OWNED[i];
+      // The account's own store is the only copy that may speak for these six: a field it carries is
+      // restored, and a field it does not carry is not this account's and is not left behind from
+      // whoever used the phone before.
+      if (saved[f]) state[f] = saved[f]; else delete state[f];
+    }
+    dropEmptySessions();
+    // The account's copy is on the state now: the plan's own calendar is built here, on that copy,
+    // not on the empty page that was up when the script first loaded.
+    try { if (window.lbEnsurePlan) window.lbEnsurePlan(); } catch (e) {}
+    restoredFor = o.uid;
+    try { if (window.lbSyncBaselineReady) window.lbSyncBaselineReady(o.uid); } catch (e) {}
+    try {
+      var t = document.getElementById('lbTour');
+      if (!(t && t.classList.contains('on')) && typeof render === 'function') render();
+    } catch (e) {}
+    return true;
+  }
+  window.lbRestoreOwned = restoreOwned;
+  // The account answers asynchronously and can change while the page is open. One light tick asks
+  // again, and it never guesses: with nobody signed in it does nothing at all.
+  try { setInterval(restoreOwned, 250); } catch (e) {}
+  try { document.addEventListener('visibilitychange', function () { restoreOwned(); }); } catch (e) {}
 
   // ---------------- market guide (Egypt) ----------------
   // v = 'label' when the numbers came from a label or the brand's own page,
@@ -8245,6 +8352,9 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   // scroll position it recorded there, which drops him back down the page after a menu item sends
   // him somewhere. The app keeps the scroll position itself, so the browser must not.
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  // The menu must be openable from anywhere, including a page that has no header to put the
+  // hamburger in. This is the one way in, and the bottom bar's More mark uses it.
+  window.lbMenuOpen = function () { if (menuOpen) return true; menuOpen = true; try { render(); } catch (e) {} return true; };
   window.lbMenuClose = function () { if (!menuOpen) return false; var my = window.pageYOffset || 0; menuOpen = false; try { render(); } catch (e) {} if (Math.abs((window.pageYOffset || 0) - my) > 1) { try { window.scrollTo(0, my); } catch (e) {} } return true; };
   window.lbMenuIsOpen = function () { return !!menuOpen; };
 
@@ -12786,6 +12896,10 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     baseRender6();
   };
 
+  // The plan is built from the state that is loaded at this moment, and on a signed-in phone that
+  // moment is an empty page: the account's copy arrives later, in the restore. Called again there, so
+  // the plan always carries its calendar instead of leaving a path to fall back on the weekdays.
+  window.lbEnsurePlan = function () { try { return ensurePlan(); } catch (e) { return false; } };
   // The first render of the page happens before this script loads, so draw it once more now.
   try { ensurePlan(); } catch (e) {}
   try { activate(); } catch (e) {}
@@ -18646,7 +18760,10 @@ window.LB_NUTRITION = {
   function verify(b) {
     if (typeof storageMode !== 'undefined' && storageMode !== 'local') return { ok: false, why: 'mode' };
     var raw = null;
-    try { raw = window.localStorage.getItem(KEY); } catch (e) { return { ok: false, why: 'read' }; }
+    // The save went to the account's own store when somebody is signed in, so the check reads the same
+    // key the save wrote. Reading the ownerless key here confirmed a copy that was not the one saved.
+    var _sk = (window.lbStoreKeyNow ? window.lbStoreKeyNow() : KEY);
+    try { raw = window.localStorage.getItem(_sk); } catch (e) { return { ok: false, why: 'read' }; }
     if (!raw) return { ok: false, why: 'empty' };
     var back = null;
     try { back = JSON.parse(raw); } catch (e) { return { ok: false, why: 'parse' }; }
@@ -20489,9 +20606,13 @@ window.LB_NUTRITION = {
   function prune() {
     var n = document.getElementById('nav');
     if (!n) return;
-    var allow = KEEP.concat([tab]);
+    // The more button is never pruned. It used to be: 'navmore' was not in the allowed list, so the
+    // strip deleted the one chip that reaches the menu, and with it the way to every page the strip
+    // does not carry and to the account row inside the menu.
+    var allow = KEEP.concat([tab, 'navmore']);
     Array.prototype.slice.call(n.querySelectorAll('button')).forEach(function (b) {
-      var id = b.getAttribute('data-navmore') ? 'navmore' : b.getAttribute('data-tab');
+      if (b.hasAttribute('data-navmore')) return;
+      var id = b.getAttribute('data-tab');
       if (allow.indexOf(id) < 0) b.parentNode.removeChild(b);
     });
     // the strip is a row that fits; it is not a scroller any more
@@ -20499,7 +20620,7 @@ window.LB_NUTRITION = {
     // If adding the page he is on made the row too wide, that chip goes: the more button still
     // reaches it, and a cut chip is worse than one tap.
     if (n.scrollWidth > n.clientWidth + 1) {
-      var cur = n.querySelector('button[aria-current="page"]');
+      var cur = n.querySelector('button[aria-current="page"]:not([data-navmore])');
       if (cur && KEEP.indexOf(cur.getAttribute('data-tab')) < 0) n.removeChild(cur);
     }
   }
@@ -20752,8 +20873,16 @@ window.LB_NUTRITION = {
     var t = e.target && e.target.closest ? e.target.closest('[data-lbbar]') : null;
     if (!t) return;
     var k = t.getAttribute('data-lbbar');
-    // The More tab is a page, not a second menu: it brings the More page up, with the account row at
-    // the top of it. The panel of every page stays where it belongs, on the hamburger.
+    // The More mark opens the menu itself: every page in one list, and the account row at its foot.
+    // It used to switch to a page called 'more' that nothing draws, so the tap left him on a page
+    // that was not there and the full menu was one hamburger away instead of one tap away.
+    if (k === 'more') {
+      var mb = document.getElementById('menuBtn');
+      if (mb) { mb.click(); return; }
+      // No hamburger on this page (the header is not drawn): the menu still has to open, because the
+      // account row lives in it and this is the only mark that reaches it.
+      if (window.lbMenuOpen) { window.lbMenuOpen(); return; }
+    }
     try { tab = k; message = ''; state.lbMealSheet = null; render(); window.scrollTo(0, 0); setTimeout(clearStrip, 60); } catch (er) {}
   }, false);
   // A tappable row must not sit under the bar when the page comes to rest: if the skipped-day strip
@@ -25809,6 +25938,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function afterAuth() {
     if (!user) return;
     var go = function () {
+      // Nothing about this person is decided until the account's copy has been read: not whether the
+      // details form is needed, not whether to go into the app. A read that failed, or one that has
+      // not finished, leaves the wait screen up with a Retry instead of a guess.
+      var st = '';
+      try { st = window.lbReadStatus ? window.lbReadStatus() : ''; } catch (e) { st = ''; }
+      if (st && st !== 'ok' && st !== 'missing') {
+        try { if (window.lbShowReadWait) window.lbShowReadWait(); } catch (e) {}
+        return;
+      }
       var need = false;
       try { need = !!(window.lbNeedProfile && window.lbNeedProfile()); } catch (e) {}
       if (need) { try { if (window.lbAcctProfile) window.lbAcctProfile(); } catch (e) {} return; }
@@ -25905,18 +26043,24 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   function signOut() {
     if (!auth) return;
-    // Nothing is deleted on this phone until the account has a confirmed copy of it. If the copy
-    // cannot be confirmed, the sign-out stops and says so rather than losing the plan with the
-    // session.
+    // Leaving is always possible, in every state of the data gate: an account that cannot be read is
+    // still an account the person is allowed to leave. The save is best effort and writes nothing
+    // when the account was never read in this session, and nothing on this phone is deleted here.
+    window.__lbSigningOut = true;
+    // Any read still in the air is invalidated now, before the session goes, so a late answer cannot
+    // reopen the account that is being left.
+    try { if (window.lbEndReadSession) window.lbEndReadSession(); } catch (e) {}
     var pre = null;
     try { pre = window.lbBeforeSignOut && window.lbBeforeSignOut(); } catch (e) {}
     var after = function (ok) {
-      if (!ok) { note('signout-unsaved'); return; }
       auth.signOut().then(function () {
         user = null;
         clearNote();
-        try { render(); } catch (e) {}
-      }).catch(function () {});
+        try { if (window.lbEndReadSession) window.lbEndReadSession(); } catch (e) {}
+        // The screen is the gate's to paint: signed out, that is the sign-in screen. The app is not
+        // repainted on the way out.
+        try { if (window.lbGateChanged) window.lbGateChanged(); } catch (e) {}
+      }).catch(function () { window.__lbSigningOut = false; });
     };
     if (pre && pre.then) pre.then(after, function () { after(false); }); else after(true);
   }
@@ -25927,16 +26071,28 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try {
       var p = document.getElementById('menuPanel');
       if (!p) return;
+      // One row, written once. It must be idempotent: this runs from a mutation observer on the whole
+      // body, so removing and re-adding the row every time would keep the observer firing for ever.
+      var want = user ? 'out' : 'in';
       var old = p.querySelector('[data-accountout]');
-      if (!user) { if (old) old.remove(); return; }
-      if (old) return;
+      if (old && old.getAttribute('data-accountkind') === want) return;
+      if (old) old.remove();
+      // The row is always there, signed in or not. It used to be removed when nobody was signed in,
+      // which left a phone that had already seen the welcome with no way back to sign in at all.
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'menuitem';
       btn.setAttribute('data-accountout', '1');
-      btn.setAttribute('data-closemenu', '1');
-      btn.textContent = T('Log out', 'تسجيل الخروج');
-      btn.addEventListener('click', function () { signOut(); });
+      btn.setAttribute('data-accountkind', want);
+      if (user) {
+        btn.setAttribute('data-closemenu', '1');
+        btn.textContent = T('Log out', 'تسجيل الخروج');
+        btn.addEventListener('click', function () { signOut(); });
+      } else {
+        btn.setAttribute('data-tour', 'signin');
+        btn.setAttribute('data-closemenu', '1');
+        btn.textContent = T('Sign in', 'تسجيل الدخول');
+      }
       var grid = p.querySelector('.menugrid');
       var foot = p.querySelector('.menufoot');
       if (grid) grid.appendChild(btn);
@@ -27710,14 +27866,30 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   window.lbHasPlan = function () { return hasPlan(state); };
 
+  // A section that moved while this account's copy had not been read: recorded, never sent.
+  function markDirty(names) {
+    if (!names || !names.length) return;
+    var m = meta();
+    m.dirtyUnread = m.dirtyUnread || {};
+    var t = nowMs();
+    names.forEach(function (n) { m.dirtyUnread[n] = t; });
+    save();
+  }
+  window.lbDirtyUnread = function () { try { return meta().dirtyUnread || {}; } catch (e) { return {}; } };
+
   // ---- a changed section gets a new timestamp, with no hooks in the writers ----
   var baselined = false;
+  // The detector does not guess when the phone's own store has finished loading: the load path says
+  // so, once, at the point every section has been applied. Until then nothing is marked, so a partial
+  // state can never turn the sections that arrive afterwards into edits.
+  var baselineReady = false;
   function detect() {
     var m = meta(), changed = [];
     // The first look after a page load only takes a baseline. The app normalises its own state as it
     // boots - plans are repaired, defaults are filled - and none of that is the person editing
     // anything. Without this line a reload would push every section as if it had just been changed.
     if (!baselined) {
+      if (!baselineReady) return changed;
       Object.keys(SECTIONS).forEach(function (name) {
         m.hash[name] = h(secJSON(name));
         if (!m.ts[name]) m.ts[name] = 0;
@@ -27727,10 +27899,43 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     }
     Object.keys(SECTIONS).forEach(function (name) {
       var hh = h(secJSON(name));
-      if (m.hash[name] !== hh) { m.hash[name] = hh; m.ts[name] = nowMs(); changed.push(name); }
+      if (m.hash[name] !== hh) { m.hash[name] = hh; m.ts[name] = nowMs(); if (isPending(name)) changed.push(name); }
     });
     return changed;
   }
+
+  // ---- the baseline, taken once, from a store that has actually finished loading -----------------
+  // Called by the load path at the moment every section of this account's own store has been applied.
+  // It sets the baseline and nothing else: it never clears a pending change, never resets a
+  // generation, never acknowledges a write, never sends anything. A section that was already pending
+  // keeps its pending state; a section that differs from the hashes this phone saved last time is a
+  // real edit made before the signal, so it is marked pending rather than absorbed.
+  window.lbSyncBaselineReady = function (uidv) {
+    var m = meta();
+    var u = String(uidv || '');
+    if (!u) return false;
+    if (String(uid() || '') !== u) return false;
+    if (baselineReady && String(m.baselineUid || '') === u) return true;
+    m.hash = m.hash || {}; m.gen = m.gen || {}; m.pending = m.pending || {};
+    Object.keys(SECTIONS).forEach(function (name) {
+      var hh = h(secJSON(name));
+      if (m.pending[name]) { m.hash[name] = hh; return; }
+      if (m.hash[name] !== undefined && m.hash[name] !== hh) {
+        // It changed since this phone last saved it, and the signal has only just arrived: that is a
+        // real edit made before the store finished loading, so it is recorded rather than absorbed.
+        m.dirtyUnread = m.dirtyUnread || {};
+        m.dirtyUnread[name] = nowMs();
+      }
+      m.hash[name] = hh;
+      if (!m.ts[name]) m.ts[name] = 0;
+    });
+    m.baselineUid = u;
+    baselined = true;
+    baselineReady = true;
+    save();
+    log('baseline taken from the loaded store');
+    return true;
+  };
 
   // ---- the wait screen: never show the previous person's numbers while another account loads ----
   var waiting = false;
@@ -27762,16 +27967,201 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   // ---- transport: one JSON blob per account, so the merge stays here and not in a query ----
   function url(u) { return BASE + '/projects/' + PROJECT + '/databases/(default)/documents/users/' + encodeURIComponent(u); }
-  function get(uidv) {
-    return token().then(function (t) {
-      return fetch(url(uidv), { headers: { Authorization: 'Bearer ' + t } });
-    }).then(function (r) {
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('get ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      if (!j || !j.fields || !j.fields.blob) return null;
-      try { return JSON.parse(j.fields.blob.stringValue); } catch (e) { return null; }
+  // ---- reading the account's copy: four outcomes, never a guess --------------------------------
+  // A null used to stand for four different things at once: a real 404, a document with no blob, a
+  // blob that would not parse, and a read that never happened. Everything that decides "is this a new
+  // account" reads this result and nothing else, so the four are now told apart:
+  //   ok       a document that is this account's own, in the shape this app writes
+  //   missing  two genuine 404s on the same path, with the identity and the path both checked
+  //   foreign  a document that exists but cannot be recognised as this account's
+  //   failed   the read could not be trusted: status, body, timeout, network, or a disagreement
+  var READ_ATTEMPT = 0;
+  var READ_UID = '';
+  var READ_TIMEOUT = 8000;
+  var MISSING_RECHECK_MS = 1500;
+  function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  // The identity a read may be made for is the one the token belongs to, never a value from storage.
+  function authUid() {
+    try { var u = window.firebase && firebase.auth && firebase.auth().currentUser; if (u && u.uid) return u.uid; } catch (e) {}
+    try { var s = window.lbSession && window.lbSession(); return (s && s.uid) || ''; } catch (e) { return ''; }
+  }
+  function withTimeout(p, ms) {
+    return new Promise(function (res, rej) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, ms);
+      Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } },
+                             function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    });
+  }
+  function readFailed(uidv, attempt, why, status) {
+    return { kind: 'failed', uid: uidv, attempt: attempt, status: status || 0, error: String(why || 'failed') };
+  }
+  function readForeign(uidv, attempt, why) {
+    return { kind: 'foreign', uid: uidv, attempt: attempt, status: 200, error: String(why || 'foreign') };
+  }
+  // What this app writes is { v, uid, savedAt, sec: { name: { ts, data } } } inside one string field.
+  // A document that does not carry an owner, or carries someone else's, is not this account's copy,
+  // however well formed the rest of it looks.
+  function classifyDoc(j, uidv, attempt) {
+    if (!isObj(j)) return readFailed(uidv, attempt, 'the body is not an object', 200);
+    var f = j.fields;
+    if (!isObj(f) || !f.blob || typeof f.blob.stringValue !== 'string') return readForeign(uidv, attempt, 'no blob field');
+    var doc = null;
+    try { doc = JSON.parse(f.blob.stringValue); } catch (e) { return readForeign(uidv, attempt, 'the blob is not json'); }
+    if (!isObj(doc)) return readForeign(uidv, attempt, 'the blob is not an object');
+    if (!isObj(doc.sec)) return readForeign(uidv, attempt, 'the blob carries no sections');
+    var owner = String(doc.uid || (doc.meta && doc.meta.owner) || '');
+    if (!owner) return readForeign(uidv, attempt, 'the copy names no owner');
+    if (owner !== uidv) return readForeign(uidv, attempt, 'the copy belongs to another account');
+    return { kind: 'ok', uid: uidv, attempt: attempt, status: 200, doc: doc, updateTime: String(j.updateTime || '') };
+  }
+  function readOnce(uidv, attempt) {
+    var who = authUid();
+    if (!who || who !== uidv) return Promise.resolve(readFailed(uidv, attempt, 'not the authenticated account', 0));
+    var U = url(uidv);
+    // The path is checked against the constants the app ships with, so a wrong project, database or
+    // document path cannot produce a read that looks like an answer.
+    if (U.indexOf('/projects/' + PROJECT + '/databases/(default)/documents/users/') < 0 ||
+        U.slice(-(String(uidv).length + 1)) !== '/' + encodeURIComponent(uidv)) {
+      return Promise.resolve(readFailed(uidv, attempt, 'the document path is not the expected one', 0));
+    }
+    return withTimeout(token().then(function (t) {
+      return fetch(U, { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store' });
+    }), READ_TIMEOUT).then(function (r) {
+      if (!r || typeof r.status !== 'number') return readFailed(uidv, attempt, 'no http response', 0);
+      if (r.status === 404) return { kind: 'missing', uid: uidv, attempt: attempt, status: 404 };
+      if (r.status === 401 || r.status === 403) return readFailed(uidv, attempt, 'not allowed: ' + r.status, r.status);
+      if (!r.ok) return readFailed(uidv, attempt, 'unexpected status ' + r.status, r.status);
+      return withTimeout(r.text(), READ_TIMEOUT).then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { return readFailed(uidv, attempt, 'the body is not json', r.status); }
+        return classifyDoc(j, uidv, attempt);
+      });
+    }).catch(function (e) { return readFailed(uidv, attempt, (e && e.message) || 'network', 0); });
+  }
+  // One read, and for a 404 a second read of the same path after a moment: a 404 on its own is a
+  // candidate for "no account", never proof of it. Every result carries the attempt and the uid it
+  // was started for, and a result whose attempt or uid is no longer current is thrown away.
+  function readAccount(uidv) {
+    var attempt = ++READ_ATTEMPT;
+    READ_UID = uidv;
+    function current() { return attempt === READ_ATTEMPT && READ_UID === uidv && authUid() === uidv; }
+    return readOnce(uidv, attempt).then(function (r1) {
+      if (!current()) return { kind: 'stale', uid: uidv, attempt: attempt };
+      if (r1.kind !== 'missing') return r1;
+      return new Promise(function (res) { setTimeout(res, MISSING_RECHECK_MS); }).then(function () {
+        if (!current()) return { kind: 'stale', uid: uidv, attempt: attempt };
+        return readOnce(uidv, attempt);
+      }).then(function (r2) {
+        if (!current()) return { kind: 'stale', uid: uidv, attempt: attempt };
+        if (r2.kind === 'missing') return { kind: 'missing', uid: uidv, attempt: attempt, status: 404, confirmed: 2 };
+        return readFailed(uidv, attempt, 'the second read did not agree: ' + r2.kind, r2.status);
+      });
+    });
+  }
+  window.lbReadAccount = readAccount;
+  window.lbReadState = function () { return { attempt: READ_ATTEMPT, uid: READ_UID }; };
+
+  // ---- the read session: one status per account, for this page load only ------------------------
+  // idle -> reading -> ok | missing | failed | foreign. Only ok and missing open the gate. The status
+  // is tied to the uid it was made for: a status belonging to another account is not this account's,
+  // and a phone that has never been read for this account has no status at all.
+  var READ = { uid: '', status: 'idle', attempt: 0, at: 0, error: '' };
+  function markRead(uidv, status, extra) {
+    READ.uid = uidv || ''; READ.status = status; READ.at = nowMs();
+    if (extra && extra.attempt) READ.attempt = extra.attempt;
+    READ.error = (extra && extra.error) ? String(extra.error) : '';
+  }
+  // The one question every writer asks: has this account's copy been read in this session, and was
+  // the answer an answer (a document, or a confirmed absence) rather than a failure?
+  function readGate(uidv) {
+    try {
+      if (!uidv) return false;
+      if (READ.uid !== uidv) return false;
+      if (READ.status !== 'ok' && READ.status !== 'missing') return false;
+      return authUid() === uidv;
+    } catch (e) { return false; }
+  }
+  window.lbReadStatus = function () {
+    var u = '';
+    try { u = authUid(); } catch (e) { u = ''; }
+    if (!u) return 'locked';
+    if (READ.uid !== u) return 'idle';
+    return READ.status;
+  };
+  window.lbReadFor = function (uidv) { return readGate(uidv); };
+  // A phone that already holds this account's own store can open on it without waiting for a read:
+  // that is the gym-at-two-in-the-morning case, and it is the only thing the wait screen must not block.
+  window.lbHasOwnCopy = function () {
+    try {
+      var k = window.lbStoreKeyNow ? window.lbStoreKeyNow() : '';
+      if (!k) return false;
+      return !!window.localStorage.getItem(k);
+    } catch (e) { return false; }
+  };
+  // The wait screen, with a Retry that starts a fresh read. It is the same overlay the sync already
+  // uses for another owner's copy, so there is one loading surface in the app, not two.
+  window.lbShowReadWait = function () {
+    wait(true, T('Getting your data', '\u0628\u0646\u062c\u0647\u0651\u0632 \u0628\u064a\u0627\u0646\u0627\u062a\u0643'));
+    var el = document.getElementById('lbSyncWait');
+    if (!el || el.querySelector('[data-lbretry]')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-lbretry', '1');
+    b.textContent = T('Try again', '\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a');
+    b.setAttribute('style', 'margin-top:6px;height:40px;padding:0 18px;border-radius:12px;border:1px solid rgba(216,164,92,.3);background:transparent;color:#cbbfa6;font:400 .8125rem CairoAR,sans-serif');
+    b.addEventListener('click', function () { window.lbRetryRead(); });
+    el.appendChild(b);
+  };
+  window.lbRetryRead = function () {
+    var uidv = uid();
+    if (!uidv) return Promise.resolve({ kind: 'stale' });
+    return readThenReconcile(uidv).then(function (res) {
+      try { if (window.lbGateChanged) window.lbGateChanged(); } catch (e) {}
+      if (readGate(uidv)) { wait(false); rerender(); }
+      return res;
+    });
+  };
+  // The one place a read becomes an action. A failed or foreign read never reaches reconcile, so it
+  // can never create an account, never authorise an upload and never be read as an empty account.
+  // A second initialization for the same account while the first is still reading joins the first
+  // instead of starting another: two reads would mean two reconciles, and two reconciles mean two
+  // pushes of the same copy.
+  var READ_INFLIGHT = null;
+  function readThenReconcile(uidv) {
+    if (READ_INFLIGHT && READ_INFLIGHT.uid === uidv) return READ_INFLIGHT.p;
+    var p = readThenReconcileNow(uidv);
+    READ_INFLIGHT = { uid: uidv, p: p };
+    var clear = function () { if (READ_INFLIGHT && READ_INFLIGHT.p === p) READ_INFLIGHT = null; };
+    p.then(clear, clear);
+    return p;
+  }
+  function readThenReconcileNow(uidv) {
+    markRead(uidv, 'reading');
+    return readAccount(uidv).then(function (read) {
+      if (!read || read.kind === 'stale') return { action: 'stale', uid: uidv };
+      if (read.kind === 'failed') {
+        markRead(uidv, 'failed', { error: read.error });
+        log('the account copy could not be read: ' + (read.error || 'unknown'));
+        return { action: 'offline', uid: uidv, error: read.error || 'read failed' };
+      }
+      if (read.kind === 'foreign') {
+        markRead(uidv, 'foreign', { error: read.error });
+        STOPPED = true;
+        state.__lbHidden = 1;
+        wait(true, T('The copy in this account is not in a shape this app can read. Nothing here was changed and nothing was sent.',
+                     '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0634 \u0628\u0627\u0644\u0634\u0643\u0644 \u0627\u0644\u0644\u064a \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u064a\u0642\u0631\u0627\u0647. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u063a\u064a\u0631\u062a \u0648\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u0628\u0639\u062a\u062a.'),
+             T('Show what is on this phone', '\u0648\u0631\u064a\u0646\u064a \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'));
+        rerender();
+        log('the account copy is foreign: ' + read.error);
+        return { action: 'foreign', uid: uidv, error: read.error };
+      }
+      markRead(uidv, read.kind);
+      try { if (read.updateTime) { var mm = meta(); mm.cloudUpdateTime = read.updateTime; save(); } } catch (e) {}
+      // The one question about the phone's own data comes before anything is decided for this account.
+      return askBringIn(uidv).then(function () {
+        return reconcile(uidv, read.kind === 'missing' ? null : read.doc, read.kind);
+      });
     });
   }
   // One document, one copy. The copy that a write replaces used to be kept beside it inside the same
@@ -27779,28 +28169,119 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // until it passed Firestore's 1 MiB limit and every write failed for good. The copy that must not be
   // lost is the one on the phone, and that one is already written aside under its own key before any
   // pull. So the account holds the copy, and nothing else.
-  function put(uidv, payload, keepCopy) {
-    if (STOPPED) return Promise.reject(new Error('stopped: the account copy belongs to another owner'));
+  // ---- the one write path: authorised here, not in the callers --------------------------------
+  // Every write in this file goes through put(), and put() checks the whole chain itself: a live
+  // authenticated user, the same uid on the target path, the same uid on the session, no STOPPED, a
+  // read authorisation for that uid, an attempt that still belongs to this session, and a token that
+  // belongs to the same user after it was acquired. A caller that forgets a check cannot write.
+  function authLiveUid() {
+    try {
+      var u = window.firebase && firebase.auth && firebase.auth().currentUser;
+      if (u && u.uid) return String(u.uid);
+    } catch (e) {}
+    return '';
+  }
+  function authFail(reason) {
+    var o = { ok: false, kind: 'auth', reason: reason };
+    log('write refused (' + reason + '): nothing was sent');
+    return o;
+  }
+  // The precondition the write carries comes from this session's own authorised read and nothing
+  // else: a confirmed absence becomes exists=false, a real document becomes the exact updateTime that
+  // read returned. A write with neither is not sent.
+  function preconditionFor(opts) {
+    if (opts && opts.mode === 'create') return 'currentDocument.exists=false';
+    var ut = (opts && opts.updateTime) || '';
+    if (!ut) { try { ut = meta().cloudUpdateTime || ''; } catch (e) { ut = ''; } }
+    if (!ut) return '';
+    return 'currentDocument.updateTime=' + encodeURIComponent(ut);
+  }
+  // 400 is not a synonym for conflict: FAILED_PRECONDITION is a conflict, INVALID_ARGUMENT is a bug in
+  // the request. 409 is a conflict. 412 is not used by this API and is never treated as one.
+  function classifyWrite(status, body) {
+    var code = '';
+    try { var j = JSON.parse(body); code = String((j && j.error && j.error.status) || ''); } catch (e) {}
+    if (status === 409) return { ok: false, kind: 'conflict', status: status, code: code || 'ALREADY_EXISTS/ABORTED' };
+    if (status === 400) {
+      if (code === 'FAILED_PRECONDITION') return { ok: false, kind: 'conflict', status: status, code: code };
+      return { ok: false, kind: 'invalid', status: status, code: code || 'INVALID_ARGUMENT' };
+    }
+    if (status === 412) return { ok: false, kind: 'unexpected', status: status, code: code };
+    if (status === 401) return { ok: false, kind: 'expired', status: status, code: code || 'UNAUTHENTICATED' };
+    if (status === 403) return { ok: false, kind: 'denied', status: status, code: code || 'PERMISSION_DENIED' };
+    if (status === 404) return { ok: false, kind: 'conflict', status: status, code: code || 'NOT_FOUND' };
+    return { ok: false, kind: 'unexpected', status: status, code: code };
+  }
+  // A permission denial belongs to the account that was refused and to the session that was refused.
+  // It is not cleared by a successful read: being allowed to read says nothing about being allowed to
+  // write. It goes away only when the account changes or the session ends.
+  var DENIED = { uid: '' };
+  function put(uidv, payload, opts) {
+    opts = opts || {};
+    var attempt = (opts.attempt || READ_ATTEMPT);
+    var live = authLiveUid();
+    if (!live) return Promise.resolve(authFail('no-signed-in-user'));
+    if (String(uidv) !== live) return Promise.resolve(authFail('target-is-not-the-signed-in-account'));
+    if (String(uid()) !== live) return Promise.resolve(authFail('session-uid-mismatch'));
+    if (STOPPED) return Promise.resolve({ ok: false, kind: 'stopped', reason: 'stopped' });
+    if (DENIED.uid && DENIED.uid === live) { log('write refused (denied): this account was not allowed to write in this session'); return Promise.resolve({ ok: false, kind: 'denied', reason: 'a permission denial stands for this account in this session' }); }
+    if (!readGate(uidv)) return Promise.resolve({ ok: false, kind: 'not-read', reason: 'this account has not been read in this session' });
+    if (attempt !== READ_ATTEMPT) return Promise.resolve({ ok: false, kind: 'stale-session', reason: 'the session moved on before this write' });
+    var pre = preconditionFor(opts);
+    if (!pre) return Promise.resolve({ ok: false, kind: 'no-version', reason: 'no document version to write against' });
+    var q = '?updateMask.fieldPaths=blob&updateMask.fieldPaths=updatedAt&' + pre;
     return token().then(function (t) {
-      // A document is 1 MiB, and a phone that cannot write is worse than one that leaves the photo out.
+      // The token was acquired asynchronously. If the person changed while that happened, this write
+      // belongs to nobody and is not sent.
+      if (authLiveUid() !== live || String(uid()) !== live || attempt !== READ_ATTEMPT) {
+        return { ok: false, kind: 'session-changed', reason: 'the account changed while the token was being acquired' };
+      }
       var blob = JSON.stringify(payload);
+      // A document is 1 MiB, and a phone that cannot write is worse than one that leaves the photo out.
       if (blob.length > 700000) {
         try {
           var ph = payload && payload.sec && payload.sec.profile && payload.sec.profile.data && payload.sec.profile.data.profile;
           if (ph && ph.photo) { delete ph.photo; blob = JSON.stringify(payload); log('the photo was left out of the account copy: the copy was too large'); }
         } catch (e) {}
       }
-      var fields = { blob: { stringValue: blob },
-                     updatedAt: { integerValue: String(nowMs()) } };
-      return fetch(url(uidv), {
+      var fields = { blob: { stringValue: blob }, updatedAt: { integerValue: String(nowMs()) } };
+      return fetch(url(uidv) + q, {
         method: 'PATCH',
         headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: fields })
+      }).then(function (r) {
+        return r.text().then(function (txt) {
+          if (!r.ok) {
+            var cls = classifyWrite(r.status, txt);
+            // Only a denial that belongs to the live session may be recorded, so a late answer from an
+            // account that has already been left can never block the account that is here now.
+            if (cls.kind === 'denied' && String(uid()) === live && attempt === READ_ATTEMPT) DENIED.uid = live;
+            return cls;
+          }
+          var ut = '';
+          try { var jj = JSON.parse(txt); ut = String((jj && jj.updateTime) || ''); } catch (e) {}
+          return { ok: true, status: r.status, updateTime: ut, uid: live, attempt: attempt };
+        });
       });
-    }).then(function (r) {
-      if (!r.ok) throw new Error('put ' + r.status);
-      return true;
+    }, function (e) {
+      return { ok: false, kind: 'expired', reason: 'no token: ' + String((e && e.message) || '') };
+    }).catch(function (e) {
+      // Sent, and no answer came back. Neither success nor failure: the caller must re-read.
+      return { ok: false, kind: 'doubt', reason: String((e && e.message) || 'network') };
     });
+  }
+
+  // A refused write keeps every pending change and says what it was. A conflict or an unknown outcome
+  // is never retried here: the next tick reads the account again before anything else is decided.
+  function refuseWrite(res) {
+    var m = meta();
+    var kind = (res && res.kind) || 'unknown';
+    m.pushFailedAt = nowMs();
+    m.pushError = kind + (res && res.status ? ' ' + res.status : '') + (res && res.code ? ' ' + res.code : '');
+    if (kind === 'doubt') m.writeInDoubt = { at: nowMs() };
+    save();
+    log('the write was refused (' + m.pushError + '): every pending change is kept');
+    throw new Error(m.pushError);
   }
 
   function secEmpty(name) {
@@ -27891,7 +28372,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var old = document.getElementById('lbSyncAsk'); if (old) old.remove();
     var el = document.createElement('div');
     el.id = 'lbSyncAsk';
-    el.setAttribute('style', 'position:fixed;inset:0;z-index:99998;background:rgba(6,5,4,.9);display:flex;' +
+    // Above everything the page can draw, the wait screen included: a question he cannot see is a
+    // question he cannot answer, and this one is the only way his own data reaches his account.
+    el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483000;background:rgba(6,5,4,.9);display:flex;' +
       'align-items:center;justify-content:center;padding:20px;font-family:\'CairoAR\',\'Cairo\',system-ui,sans-serif');
     el.innerHTML = '<div style="background:#141110;border:1px solid rgba(216,164,92,.3);border-radius:16px;' +
       'padding:20px;max-width:330px;width:100%;color:#f4ead9;text-align:start">' +
@@ -27916,7 +28399,98 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
 
   // ---- the one place that decides who wins ----
-  function reconcile(uidv, remote) {
+  // ---- the phone's own data, from before this account existed ------------------------------------
+  // A phone that has been used without an account holds its data under the bare key. A new account
+  // gets its own store beside it. Nothing is ever moved between them unless the person says so, and
+  // the answer is remembered for that account so the question is asked once and never again.
+  function ownerlessHasData() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      return !!(o && typeof o === 'object' && anyLocalIn(o));
+    } catch (e) { return false; }
+  }
+  function accountStoreEmpty(uidv) {
+    try {
+      var raw = window.localStorage.getItem(KEY + '::' + uidv);
+      if (!raw) return true;
+      var o = JSON.parse(raw);
+      return !(o && typeof o === 'object' && anyLocalIn(o));
+    } catch (e) { return true; }
+  }
+  // The answer is kept beside the stores, not inside the synced state: the pull replaces whole
+  // sections of that state, and a marker kept there was gone by the time the next run looked for it.
+  function bringMark() {
+    try {
+      var raw = window.localStorage.getItem('leanbuild.bring.v2');
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+  function bringMarked(uidv) {
+    var m = bringMark();
+    return !!uidv && m.uid === uidv;
+  }
+  function markBrought(uidv, answer) {
+    try { window.localStorage.setItem('leanbuild.bring.v2', JSON.stringify({ uid: uidv, answer: answer, at: nowMs() })); } catch (e) {}
+  }
+  // What is inside the phone's copy, said in his own words, read from the phone's store itself: the
+  // page has not loaded that data yet at the moment the question is asked, so it cannot be described
+  // from the state on screen.
+  function phoneSummary() {
+    var out = [];
+    try {
+      var o = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {};
+      var plans = o.customPlans || [];
+      var pid = o.activePlanId || '';
+      var pn = '';
+      for (var i = 0; i < plans.length; i++) { if (plans[i] && plans[i].id === pid) pn = plans[i].name || ''; }
+      if (!pn && plans.length) pn = (plans[0] && plans[0].name) || '';
+      if (pn) out.push(T('Your plan: ' + pn, '\u062e\u0637\u062a\u0643: ' + pn));
+      var prof = o.profile || {};
+      if (prof.kg || prof.cm) out.push(T('Your numbers: ' + (prof.kg || '-') + ' kg, ' + (prof.cm || '-') + ' cm',
+        '\u0628\u064a\u0627\u0646\u0627\u062a\u0643: ' + (prof.kg || '-') + ' \u0643\u062c\u060c ' + (prof.cm || '-') + ' \u0633\u0645'));
+      var ch = o.checks ? Object.keys(o.checks).length : 0;
+      if (ch) out.push(T('Days marked: ' + ch, '\u0623\u064a\u0627\u0645 \u0645\u062a\u0633\u062c\u0644\u0629: ' + ch));
+      var lg = o.log ? Object.keys(o.log).length : 0;
+      if (lg) out.push(T('Workouts logged: ' + lg, '\u062a\u0645\u0627\u0631\u064a\u0646 \u0645\u0633\u062c\u0644\u0629: ' + lg));
+    } catch (e) {}
+    return out;
+  }
+  function askBringIn(uidv) {
+    if (bringMarked(uidv)) return Promise.resolve({ action: 'answered', uid: uidv });
+    if (!ownerlessHasData() || !accountStoreEmpty(uidv)) return Promise.resolve({ action: 'nothing', uid: uidv });
+    return new Promise(function (res) {
+      ask(T('This phone has data from before you signed in', '\u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0641\u064a\u0647 \u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0646 \u0642\u0628\u0644 \u0645\u0627 \u062a\u062f\u062e\u0644 \u0628\u062d\u0633\u0627\u0628\u0643'),
+          phoneSummary(),
+          T('Yes, bring it into this account', '\u0623\u064a\u0648\u0647\u060c \u0627\u062c\u064a\u0628\u0647\u0627 \u0644\u0644\u062d\u0633\u0627\u0628 \u062f\u0647'),
+          T('No, leave it on the phone', '\u0644\u0623\u060c \u0633\u064a\u0628\u0647\u0627 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'),
+          function () {
+            var ok = false;
+            try {
+              var src = window.localStorage.getItem(KEY);
+              if (src) { window.localStorage.setItem(KEY + '::' + uidv, src); ok = true; }
+            } catch (e) { ok = false; }
+            markBrought(uidv, ok ? 'brought-in' : 'bring-failed');
+            log(ok ? 'the phone copy was brought into this account, once, on his answer' : 'the phone copy could not be brought in');
+            // The account's store now holds his data, so it is read again and becomes what is on the
+            // screen before anything is compared with the account copy. Without this the copy was
+            // merged from an empty page and his plan was overwritten by it.
+            try { if (ok && window.lbRestoreOwned) window.lbRestoreOwned(true); } catch (e) {}
+            res({ action: ok ? 'brought-in' : 'bring-failed', uid: uidv });
+          },
+          function () {
+            markBrought(uidv, 'left-on-phone');
+            log('he chose to leave the phone copy where it is');
+            res({ action: 'bring-declined', uid: uidv });
+          });
+    });
+  }
+  window.lbAskBringIn = askBringIn;
+
+  function reconcile(uidv, remote, readKind) {
+    var confirmedMissing = (readKind === 'missing');
     var m = meta();
     // The account copy names an owner that is not this account: stop, keep what is here.
     try {
@@ -27943,7 +28517,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // A choice already made that has not reached the account yet is retried here, quietly, on every
     // sync. It is never turned back into a question: the answer is his, and the network is not.
     if (m.owner === uidv && m.phoneWins) {
-      return pushPhone(uidv, remote).then(function () { return { action: 'pushed', uid: uidv }; },
+      return pushPhone(uidv, remote, 'update').then(function () { return { action: 'pushed', uid: uidv }; },
                                           function () { return { action: 'push-pending', uid: uidv }; });
     }
     if (m.owner === uidv && m.accountWins) {
@@ -27955,6 +28529,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!m.owner) {
       if (!anyLocal()) {
         if (remote) return download(uidv, remote).then(function (r) { return (r && r.action) ? r : { action: 'downloaded', uid: uidv }; });
+        // Only a read that was confirmed twice may say this account has no document. Anything else
+        // reaches this point with confirmedMissing false and is treated as "not settled yet".
+        if (!confirmedMissing) return Promise.resolve({ action: 'unsettled', uid: uidv });
         m.owner = uidv; save();
         return Promise.resolve({ action: 'nothing', uid: uidv });
       }
@@ -27968,11 +28545,13 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         });
       }
       // The account is empty and this phone holds data: that data is the account's first copy. It goes
-      // up once, by itself, with no question to answer.
+      // up once, by itself, with no question to answer. Only a confirmed 404 may start this, so an
+      // unread or unreadable account can never be filled from this phone.
+      if (!confirmedMissing) return Promise.resolve({ action: 'unsettled', uid: uidv });
       m.owner = uidv; m.chosenAt = nowMs(); m.phoneWins = nowMs();
       save();
       log('signed in on a phone that holds data, with an empty account: its copy goes up');
-      return pushPhone(uidv, remote).then(function () { return { action: 'pushed', uid: uidv }; },
+      return pushPhone(uidv, remote, 'create').then(function () { return { action: 'pushed', uid: uidv }; },
                                            function () { return { action: 'push-pending', uid: uidv }; });
     }
     return merge(uidv, remote);
@@ -28052,7 +28631,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   // The phone copy goes up as a whole, section by section: whatever the account holds for a section
   // the phone has, the phone's copy replaces it. A section the phone has never had is left alone.
-  function pushPhone(uidv, remote) {
+  function pushPhone(uidv, remote, mode) {
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     var payload = { v: 1, sec: {} };
     try { if (remote && remote.sec) payload.sec = JSON.parse(JSON.stringify(remote.sec)); } catch (e) { payload.sec = {}; }
     var snap = snapshot();
@@ -28061,7 +28641,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (sx && !secEmpty(n)) payload.sec[n] = { ts: sx.ts || nowMs(), data: sx.data };
     });
     payload.uid = uidv; payload.savedAt = nowMs();
-    return put(uidv, payload).then(function () {
+    var sent = sentIds(names);
+    return put(uidv, payload, { mode: (mode === 'create' ? 'create' : 'update') }).then(function (res) {
+      if (!res || !res.ok) refuseWrite(res);
+      ackWrite(res, sent);
       var m = meta();
       m.owner = uidv; delete m.phoneWins; delete m.accountWins; delete m.pushFailedAt; delete m.pushError;
       save(); log('the phone copy was written to the account'); rerender();
@@ -28077,6 +28660,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // The account copy comes down through the one pull that keeps this phone's copy aside first. When it
   // cannot land, nothing here is lost and the sync tries again by itself.
   function pullAccount(uidv, remote) {
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     return download(uidv, remote).then(function (r) {
       var m = meta();
       if (r && r.kept) {
@@ -28094,37 +28678,108 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     });
   }
 
+  // ---- the unified state: one content identity per section, and nothing decided by a clock --------
+  // For every section: base[name].h is the content identity this account is known to hold. A section
+  // is pending when the phone's content differs from that. A write captures the identity it sends and
+  // is acknowledged only if the phone's content is still exactly that when the answer comes back.
+  function canonHash(name, data) {
+    var keys = SECTIONS[name], o = {};
+    for (var i = 0; i < keys.length; i++) { var k = keys[i]; if (data && data[k] !== undefined) o[k] = data[k]; }
+    return h(JSON.stringify(o));
+  }
+  function secId(name) { return canonHash(name, secData(name)); }
+  function baseId(name) { var m = meta(); return (m.base && m.base[name] && m.base[name].h) || ''; }
+  function isPending(name) { return secId(name) !== baseId(name); }
+  function refreshPending() {
+    var m = meta();
+    m.pending = m.pending || {}; m.dirtyUnread = m.dirtyUnread || {};
+    Object.keys(SECTIONS).forEach(function (n) {
+      if (isPending(n)) { if (m.pending[n] === undefined) m.pending[n] = nowMs(); m.dirtyUnread[n] = m.dirtyUnread[n] || nowMs(); }
+      else { delete m.pending[n]; delete m.dirtyUnread[n]; }
+    });
+  }
+  window.lbPending = function () { try { refreshPending(); return meta().pending || {}; } catch (e) { return {}; } };
+  // Acknowledged only when the answer belongs to this session AND the phone still holds exactly what
+  // was sent. Anything else acknowledges nothing, so an edit made during the write stays pending.
+  function ackWrite(res, sent) {
+    if (!res || !res.ok) return false;
+    var m = meta();
+    if (String(res.uid || '') !== String(uid()) || res.attempt !== READ_ATTEMPT) return false;
+    m.cloudUpdateTime = res.updateTime || m.cloudUpdateTime || '';
+    m.base = m.base || {};
+    Object.keys(sent || {}).forEach(function (n) {
+      if (secId(n) === sent[n]) { m.base[n] = { h: sent[n] }; delete (m.pending || {})[n]; delete (m.dirtyUnread || {})[n]; }
+    });
+    save();
+    return true;
+  }
+  function sentIds(names) {
+    var o = {};
+    (names || []).forEach(function (n) { o[n] = secId(n); });
+    return o;
+  }
+
   function merge(uidv, remote) {
-    var m = meta(), push = {}, pulled = [], pushed = [];
-    // A phone holding nothing takes the account's copy and sends nothing up: an empty store is not
-    // newer than the account, whatever timestamps it carries. This is the empty phone that signs in.
-    var localEmpty = !anyLocal();
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
+    var m = meta(), push = {}, pushed = [], pulled = [], conflicts = [], same = [];
+    m.base = m.base || {};
     Object.keys(SECTIONS).forEach(function (name) {
-      var r = (remote.sec && remote.sec[name]) || null;
-      var lts = m.ts[name] || 0;
-      var rts = r ? (r.ts || 0) : 0;
-      if (r && (localEmpty ? true : rts > lts)) { applySectionSafe(name, r.data); m.ts[name] = rts; m.hash[name] = h(secJSON(name)); pulled.push(NAME[name]); }
-      else if (!localEmpty && lts > rts && (lts || r)) { push[name] = { ts: lts, data: secData(name) }; pushed.push(NAME[name]); }
+      var r = (remote && remote.sec && remote.sec[name]) || null;
+      var rh = r ? canonHash(name, r.data) : '';
+      var lh = secId(name);
+      var bh = baseId(name);
+      var localChanged = lh !== bh;
+      var remoteChanged = !!r && rh !== bh;
+      if (!localChanged && !remoteChanged) return;
+      if (localChanged && !remoteChanged) {
+        // Only the phone moved. An empty section is not a deletion: it is left alone, and it is only
+        // worth stopping for when the account actually holds something there.
+        if (secEmpty(name)) { if (bh || r) conflicts.push(name); return; }
+        push[name] = { ts: m.ts[name] || nowMs(), data: secData(name) };
+        pushed.push(NAME[name]);
+        return;
+      }
+      if (!localChanged && remoteChanged) {
+        applySectionSafe(name, r.data);
+        m.ts[name] = r.ts || 0; m.base[name] = { h: rh }; m.hash[name] = h(secJSON(name));
+        pulled.push(NAME[name]);
+        return;
+      }
+      // Both moved. Identical content needs no write; anything else keeps both sides and stops.
+      if (lh === rh) { m.base[name] = { h: rh }; m.ts[name] = r.ts || 0; m.hash[name] = h(secJSON(name)); same.push(NAME[name]); return; }
+      conflicts.push(name);
     });
     m.owner = uidv;
     var done = function (act) {
-      save();
+      refreshPending(); save();
       if (pulled.length) log('came down: ' + pulled.join(', '));
       if (pushed.length) log('went up: ' + pushed.join(', '));
-      return { action: act, uid: uidv, pulled: pulled, pushed: pushed };
+      return { action: act, uid: uidv, pulled: pulled, pushed: pushed, conflicts: conflicts };
     };
+    if (conflicts.length) {
+      m.conflict = { at: nowMs(), uid: uidv, sections: conflicts.slice() };
+      save();
+      log('both sides changed: ' + conflicts.join(', ') + '. Nothing was written; both copies are kept.');
+      return Promise.resolve({ action: 'conflict', uid: uidv, conflicts: conflicts });
+    }
     if (!Object.keys(push).length) return Promise.resolve(done('pulled'));
-    var payload = remote;
+    var payload = JSON.parse(JSON.stringify(remote || { v: 1, sec: {} }));
+    if (!payload.sec) payload.sec = {};
     Object.keys(push).forEach(function (n) { payload.sec[n] = push[n]; });
     payload.uid = uidv; payload.savedAt = nowMs();
-    return put(uidv, payload).then(function () { return done('merged'); });
+    var sent = sentIds(Object.keys(push));
+    return put(uidv, payload, { mode: 'update' }).then(function (res) {
+      if (!res || !res.ok) refuseWrite(res);
+      ackWrite(res, sent);
+      return done('merged');
+    });
   }
-
   // A pull runs in one order, and the order is the whole point: the account copy is proved to hold
   // data first, this phone's store is written aside second, and the store that is left is read back
   // and checked against what came down. Nothing here clears a phone on the strength of a copy that
   // turned out to be empty or unreadable.
   function download(uidv, remote) {
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     remote = remote || { sec: {} };
     if (!remoteHasAny(remote)) {
       // An account can answer with nothing in it for a moment. That is not a reason to clear a phone.
@@ -28159,6 +28814,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (otherOwner) clearSection(n);
       applySectionSafe(n, r.data);
       m.ts[n] = r.ts || 0; m.hash[n] = h(secJSON(n));
+      m.base = m.base || {};
+      m.base[n] = { h: canonHash(n, r.data) };
     });
     state.lbSync = m;
     if (keep.lang) state.lang = keep.lang;
@@ -28199,6 +28856,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // the copy that just came down, or the account's data sits in the store while his old day stays
     // on the screen.
     try { if (window.lbRepointPlan) window.lbRepointPlan(); } catch (e) {}
+    // The pull has landed and been read back: what is on the phone now is the stable, complete state
+    // this account holds. That is the only moment a fresh baseline may be taken from it. It is taken
+    // through the same function the load path uses, which refuses a uid that is not the live session,
+    // so a download for one account can never set another account's baseline. Nothing is cleared,
+    // nothing is acknowledged, nothing is sent.
+    try { window.lbSyncBaselineReady(uidv); } catch (e) {}
     return Promise.resolve(true);
   }
 
@@ -28237,22 +28900,17 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }
       try { window.lbBackupNotice && window.lbBackupNotice(); } catch (e) {}
     }
-    // The store key follows the account: a signed-in phone writes to its own key. This phone's own copy
-    // is carried into that key now, so a reload before the person answers the save question still opens
-    // on their own data. Nothing goes to the server here; the question is still the gate.
-    try {
-      if (!m.owner) {
-        var kk = storeKey(), ownRaw = localStorage.getItem(STORE), accRaw = localStorage.getItem(kk);
-        if (kk !== STORE && ownRaw && !accRaw) localStorage.setItem(kk, ownRaw);
-      }
-    } catch (e) {}
+    // This used to carry the ownerless store into the account's key the moment an account signed in.
+    // That assumed the data on the phone belonged to whoever signed in first, which is exactly what
+    // must never be assumed: on a shared phone it hands one person's training log to another. Nothing
+    // is copied now. The ownerless store stays where it is, untouched, and is marked as quarantined
+    // (leanbuild.quarantine.v2) by the adoption code so it can be offered later and never read as
+    // anybody's data. The account's own store is the only thing this phone shows for that account.
     var other = !!(m.owner && m.owner !== uidv);
     var unknown = !m.owner && hasPlan(state) && !window.lbHasProfile;
     // A phone that already holds data, signed in as someone it cannot name: wait, do not show it.
     if (other) { state.__lbHidden = 1; wait(true); }
-    return get(uidv).then(function (remote) {
-      return reconcile(uidv, remote);
-    }).then(function (res) {
+    return readThenReconcile(uidv).then(function (res) {
       if (res && res.action === 'owner-mismatch') {
         state.__lbHidden = 1;
         wait(true, T('The copy in this account belongs to someone else. Nothing was changed here, and nothing was sent.',
@@ -28269,6 +28927,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         rerender();
         return res;
       }
+      // A stale answer is an answer to a question this session no longer asks: it must not repaint
+      // anything, because the account it belongs to may already have been left.
+      if (res && res.action === 'stale') return res;
+      // A copy this app cannot read, and an account that is not settled yet, both keep the phone's
+      // own copy hidden and the wait screen up: neither is a reason to show the app or to write.
+      if (res && (res.action === 'foreign' || res.action === 'unsettled')) { rerender(); return res; }
       wait(false); state.__lbHidden = 0;
       rerender();
       try { window.lbAfterSync && window.lbAfterSync(res); } catch (e) {}
@@ -28290,29 +28954,43 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   window.lbOnAuth = onAuth;
 
-  // ---- sign-out: the copy goes up and is confirmed before anything is deleted here ----
+  // ---- sign-out: nothing goes up, nothing is deleted, and the person can always leave ----
+  // A sign-out is never held hostage by the data gate, and it never writes: nothing goes up to the
+  // account, nothing on this phone is deleted, and the quarantine marker is left alone. Whatever is on
+  // the phone stays on the phone under this account's own key, and the next sign-in for this account is
+  // what decides what to do with it.
   window.lbBeforeSignOut = function () {
-    var uidv = uid(), m = meta();
-    if (!uidv) return Promise.resolve(true);
-    if (!m.owner || m.owner !== uidv) return Promise.resolve(true);
-    detect();
-    return put(uidv, snapshot()).then(function () {
-      wipeLocal();
-      return true;
-    }).catch(function (e) {
-      log('sign-out stopped: the copy could not be confirmed (' + (e && e.message || 'offline') + ')');
-      return false;
-    });
+    // Every door out calls this one: the sheet, the menu, anything added later. Ending the read
+    // session here is what makes the sign-out safe on every path, and it happens before the session
+    // goes, so no answer that is still in the air can reopen the account being left.
+    try { window.lbEndReadSession(); } catch (e) {}
+    log('sign-out: nothing was written and nothing was deleted');
+    return Promise.resolve(true);
   };
+
+  // Ending the read session: every read still in the air is invalidated, the status goes back to
+  // idle, and the STOPPED flag that belongs to the account being left is cleared so the next account
+  // is judged on its own read rather than on the one before it.
+  window.lbEndReadSession = function () {
+    READ_ATTEMPT++;
+    READ_UID = '';
+    READ = { uid: '', status: 'idle', attempt: 0, at: 0, error: '' };
+    READ_INFLIGHT = null;
+    STOPPED = false;
+    DENIED.uid = '';
+    try { wait(false); } catch (e) {}
+  };
+
 
   // ---- after the app is up: keep the two copies level while the app is open ----
   var timer = null, busy = false;
   function tick() {
     var uidv = uid();
     if (!uidv || busy || document.hidden) return;
+    if (STOPPED) return;
     busy = true;
     detect();
-    get(uidv).then(function (remote) { return reconcile(uidv, remote); })
+    readThenReconcile(uidv)
       .then(function (res) { if (res && (res.pulled || []).length) rerender(); })
       .catch(function () {})
       .then(function () { busy = false; });
@@ -28330,7 +29008,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!uidv) return;
     var m = meta();
     if (m.owner !== uidv || !anyLocal()) return;
-    put(uidv, snapshot(), null).catch(function () {});
+    // A lifecycle event is not a reason to write. This used to send the phone's whole snapshot, which
+    // carried every empty or missing section as {ts:0,data:{}} and could clear a populated section in
+    // the account on the way out of the page. Nothing is sent from here any more, under any gate: what
+    // moved is recorded, and the next authorised read builds the payload from the account's copy as
+    // well as this phone's, so an absent local section can never read as a deletion.
+    var moved = detect();
+    refreshPending();
+    if (moved.length) log('the page is closing: ' + moved.join(', ') + ' kept pending for the next read');
   }
   window.lbSyncFlush = flush;
   function start() {
@@ -28526,8 +29211,28 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (i) i.textContent = '';
   };
 
+  // A signed-in phone whose account has not been read yet is not ready to show anything: the app's
+  // own empty ledger is not this person's data, and painting it is what made a slow read look like a
+  // new account. While the read is in flight, or after it failed, the wait screen holds the place -
+  // unless this phone already holds this account's own copy, in which case it opens on that.
+  function readBlocked() {
+    try {
+      var st = window.lbReadStatus ? window.lbReadStatus() : '';
+      if (st !== 'idle' && st !== 'reading' && st !== 'failed' && st !== 'foreign') return false;
+      if (window.lbHasOwnCopy && window.lbHasOwnCopy()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   window.lbGateChanged = function () {
-    try { if (window.lbGateLocked()) window.lbPaintLock(); else { document.body.classList.remove('lb-locked'); render(); } } catch (e) {}
+    try {
+      if (window.lbGateLocked()) { window.lbPaintLock(); return; }
+      if (readBlocked()) {
+        document.body.classList.remove('lb-locked');
+        if (window.lbShowReadWait) window.lbShowReadWait();
+        return;
+      }
+      document.body.classList.remove('lb-locked'); render();
+    } catch (e) {}
   };
 
   // The pages are not reachable while the lock is up, whatever asks for them.
@@ -28557,6 +29262,11 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try {
       var now = !!window.lbSignedIn();
       if (last === null) { last = now; return; }
+      // The tick never repaints over a read in flight: the wait screen is up for a reason, and a
+      // repaint here is what used to put the empty app on screen mid-read.
+      var st = '';
+      try { st = window.lbReadStatus ? window.lbReadStatus() : ''; } catch (e) { st = ''; }
+      if (st === 'reading') return;
       if (now !== last) { last = now; window.lbGateChanged(); }
       if (!now) shutWelcome();
     } catch (e) {}

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04396049">
-<meta name="lb-last" content="01702686">
+<meta name="lb-full" content="04410104">
+<meta name="lb-last" content="01714036">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2455,7 +2455,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="07:50">Xprove v208 - 20 Dec 2026, 07:50. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="08:35">Xprove v208 - 20 Dec 2026, 08:35. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3245,6 +3245,52 @@ function trainingOffsetFor(n){
 let PLAN = BUILTIN_PLAN;
 let planToday = builtinPlanToday;
 
+// The built-in plan carries the dates it was written with, and those dates belong to the person it
+// was written for. A phone that has never had a plan of its own must not inherit them: the first
+// person to open the app gets a plan whose day one is the day they set it up, and whose weeks run
+// from there. The anchor is stored once, on the phone's own store, so it never moves again.
+function lbPhoneDayStart(){
+  var now = new Date();
+  var local = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // The app's day turns at 1 pm, so a person setting up at nine in the morning is still inside the
+  // day that began yesterday, and that is the day their plan has to start on.
+  if (now.getHours() < 13) local.setDate(local.getDate() - 1);
+  return isoOf(local);
+}
+function lbBuiltinDated(){
+  var anchor = (state && state.planStart) || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(anchor)) {
+    anchor = lbPhoneDayStart();
+    try { state.planStart = anchor; } catch (e) {}
+  }
+  var shift = Math.round((utc(anchor) - utc(BUILTIN_PLAN.start)) / DAY);
+  if (!shift || !isFinite(shift)) return BUILTIN_PLAN;
+  var out = {};
+  Object.keys(BUILTIN_PLAN).forEach(function (k) { out[k] = BUILTIN_PLAN[k]; });
+  out.start = anchor;
+  out.__dated = true;
+  ['coreStart', 'end'].forEach(function (k) {
+    if (BUILTIN_PLAN[k]) out[k] = isoOf(new Date(utc(BUILTIN_PLAN[k]) + shift * DAY));
+  });
+  // The day objects are copied, not shared: a system he applies rewrites the day's meals, and that
+  // must never reach back into the constant the app falls back to. Each day is given its own date and
+  // the weekday that date really falls on, and its session comes from the plan's week: moving the
+  // start without moving the days left day one on the weekday of a plan that began in January, so the
+  // Today page and the food page named different sessions for the same date.
+  out.days = (BUILTIN_PLAN.days || []).map(function (d, i) {
+    var c = {};
+    Object.keys(d).forEach(function (k) { c[k] = d[k]; });
+    var dt = new Date(utc(anchor) + i * DAY);
+    var wd = WD_FULL[dt.getUTCDay()];
+    c.d = isoOf(dt); c.wd = wd;
+    c.session = (BUILTIN_PLAN.week && BUILTIN_PLAN.week[wd]) || 'Rest';
+    return c;
+  });
+  out.weeks = (BUILTIN_PLAN.weeks || []).map(function (w) { var c = {}; Object.keys(w).forEach(function (k) { c[k] = w[k]; }); return c; });
+  return out;
+}
+window.lbBuiltinDated = lbBuiltinDated;
+
 
 // A plan entered by hand has fixed dates and a fixed session on each training day, so its Today is a
 // straight lookup: no shifting queue, and a missed day stays on the day it was due.
@@ -3413,7 +3459,7 @@ function applyActivePlan(){
   var id = state.activePlanId;
   var found = null;
   (state.customPlans || []).forEach(function(p){ if (p.id === id) found = p; });
-  if (!found) { PLAN = BUILTIN_PLAN; planToday = builtinPlanToday; try { lbReapplySplit(); } catch (e) {} return; }
+  if (!found) { PLAN = lbBuiltinDated(); planToday = builtinPlanToday; try { lbReapplySplit(); } catch (e) {} return; }
   var shaped = planLike(found);
   PLAN = shaped;
   // A plan that has run out does not go on owning today: once its last day has passed, today is
@@ -3423,7 +3469,7 @@ function applyActivePlan(){
     var t = customPlanToday(shaped);
     if (t.after) {
       var b = builtinPlanToday();
-      if (!b.pre && !b.after) { PLAN = BUILTIN_PLAN; planToday = builtinPlanToday; return b; }
+      if (!b.pre && !b.after) { PLAN = lbBuiltinDated(); planToday = builtinPlanToday; return b; }
     }
     return t;
   };
@@ -4811,7 +4857,8 @@ function viewLog(){
   const wkTotal = (PLAN && PLAN.weeks && PLAN.weeks.length) || 4;
   const wkLabel = (PLAN.custom ? vT('Targets \u00b7 week ', '\u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u00b7 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 ') : vT('Week ', '\u0627\u0644\u0623\u0633\u0628\u0648\u0639 ')) +
     t.week + vT(' of ', ' \u0645\u0646 ') + wkTotal;
-  let h = '<p class="label">' + wkLabel + '</p><h2>' + vT('Friday weigh-in', '\u0648\u0632\u0646\u0629 \u0627\u0644\u062c\u0645\u0639\u0629') + '</h2>' +
+  let h = (window.lbAccountRow ? window.lbAccountRow() : '') +
+    '<p class="label">' + wkLabel + '</p><h2>' + vT('Friday weigh-in', '\u0648\u0632\u0646\u0629 \u0627\u0644\u062c\u0645\u0639\u0629') + '</h2>' +
     '<p>' + vT('Weigh yourself before you eat and measure your waist at the navel. One morning is noise; the four-week trend is the signal.',
       '\u0627\u062a\u0648\u0632\u0646 \u0642\u0628\u0644 \u0645\u0627 \u062a\u0627\u0643\u0644 \u0648\u0642\u064a\u0633 \u0648\u0633\u0637\u0643 \u0639\u0646\u062f \u0627\u0644\u0633\u0631\u0629. \u0635\u0628\u0627\u062d \u0648\u0627\u062d\u062f \u0645\u0634 \u0625\u0634\u0627\u0631\u0629\u061b \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0639\u0644\u0649 \u0664 \u0623\u0633\u0627\u0628\u064a\u0639 \u0647\u0648 \u0627\u0644\u0625\u0634\u0627\u0631\u0629.') + '</p>';
   // The plan's expected range, not his own weight: sitting beside his logged figure under the label
@@ -4891,8 +4938,11 @@ function calPlanSpans(){
     out.push({ name: p.name || 'your plan', start: p.start, end: days[days.length - 1].d, len: days.length,
                active: !!activeId && p.id === activeId, plan: p, builtin: false });
   });
-  if (!BUILTIN_PLAN.empty) out.push({ name: BUILTIN_PLAN.name || 'Your plan', start: BUILTIN_PLAN.start,
-             end: isoOf(new Date(utc(BUILTIN_PLAN.start) + (TOTAL_DAYS - 1) * DAY)), len: TOTAL_DAYS,
+  // On a phone with no plan of its own the built-in one is dated to that phone, and the calendar has
+  // to read the same dates the Today page does.
+  const bStart = (PLAN && PLAN.__dated && PLAN.start) ? PLAN.start : BUILTIN_PLAN.start;
+  if (!BUILTIN_PLAN.empty) out.push({ name: BUILTIN_PLAN.name || 'Your plan', start: bStart,
+             end: isoOf(new Date(utc(bStart) + (TOTAL_DAYS - 1) * DAY)), len: TOTAL_DAYS,
              active: !activeId, plan: BUILTIN_PLAN, builtin: true });
   out.sort(function(a, b){ return utc(a.start) - utc(b.start); });
   return out;
@@ -20562,11 +20612,8 @@ window.LB_NUTRITION = {
     var t = e.target && e.target.closest ? e.target.closest('[data-lbbar]') : null;
     if (!t) return;
     var k = t.getAttribute('data-lbbar');
-    if (k === 'more') {
-      var mb = document.getElementById('menuBtn');
-      if (mb) mb.click();
-      return;
-    }
+    // The More tab is a page, not a second menu: it brings the More page up, with the account row at
+    // the top of it. The panel of every page stays where it belongs, on the hamburger.
     try { tab = k; message = ''; state.lbMealSheet = null; render(); window.scrollTo(0, 0); setTimeout(clearStrip, 60); } catch (er) {}
   }, false);
   // A tappable row must not sit under the bar when the page comes to rest: if the skipped-day strip
@@ -25404,12 +25451,37 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var b = el('lbAuth');
     if (b) { b.className = 'lbauth'; b.innerHTML = ''; }
     try { document.body.classList.remove('lba-open'); } catch (e) {}
+    uncover();
   }
 
   function field(id, label, type, autocomplete) {
     return '<label class="lba-field"><span>' + label + '</span>' +
       '<input id="' + id + '" type="' + type + '" autocomplete="' + autocomplete + '" dir="ltr" ' +
       'inputmode="' + (type === 'email' ? 'email' : 'text') + '"></label>';
+  }
+
+  function escT(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  // A sheet drawn over the welcome leaves the welcome's own buttons alive under it: they were still
+  // visible, and a tap that missed the panel landed on one of them. While the sheet is up, whatever
+  // it covers is taken out of the page, and closing it puts that back exactly as it was.
+  var covered = [];
+  function coverBehind() {
+    try {
+      var t = document.getElementById('lbTour');
+      if (t && t.classList.contains('on') && t.style.display !== 'none') {
+        t.style.display = 'none';
+        covered.push(t);
+      }
+      var sh = document.getElementById('sheet');
+      if (sh && String(sh.className).indexOf('is-open') >= 0 && sh.style.display !== 'none') {
+        sh.style.display = 'none';
+        covered.push(sh);
+      }
+    } catch (e) {}
+  }
+  function uncover() {
+    try { covered.forEach(function (n) { n.style.display = ''; }); } catch (e) {}
+    covered = [];
   }
 
   function paint() {
@@ -25444,8 +25516,16 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         '<p class="lba-row"><span>' + T('Confirmed', 'متأكد') + '</span><b>' + (cu && cu.emailVerified ? T('Yes', 'أيوه') : T('Not yet', 'لسه')) + '</b></p>' +
         (window.lbSyncUnsaved && window.lbSyncUnsaved()
           ? '<p class="cap lba-unsaved">' + T('This phone\u2019s data is not on your account yet.', '\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643.') + '</p>' : '') +
+        // A save that did not go through is said here, once, quietly. It is never a modal and never a
+        // question, and it goes away on its own the next time the write lands.
+        (window.lbSyncPushNote && window.lbSyncPushNote()
+          ? '<p class="cap lba-unsaved">' + escT(window.lbSyncPushNote()) + '</p>' : '') +
         (cu && cu.emailVerified ? '' : '<button type="button" class="mini lba-alt" data-lba="verify">' + T('Send the confirmation again', 'ابعت التأكيد تاني') + '</button>') +
         '<button type="button" class="primary lba-go" data-lba="save">' + T('Save to my account now', 'احفظ على حسابي دلوقتي') + '</button>' +
+        // The copy a pull kept aside is the phone's own copy. This is the way back to it, and it only
+        // appears when such a copy is actually there.
+        (window.lbSyncHasPrev && window.lbSyncHasPrev()
+          ? '<button type="button" class="mini lba-alt" data-lba="prev">' + T('Put back what was on this phone', 'رجّع اللي كان على التليفون') + '</button>' : '') +
         '<button type="button" class="mini lba-alt" data-lba="out">' + T('Log out', 'تسجيل الخروج') + '</button>' +
         '<button type="button" class="mini ghost lba-alt" data-lba="del">' + T('Delete the account', 'امسح الحساب') + '</button>' +
         '<p class="cap lba-warn" id="lbaWarn" hidden></p>';
@@ -25465,6 +25545,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       (msg && lastRaw ? '<p class="cap lba-code" dir="ltr">' + String(lastRaw).replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }) + '</p>' : '') +
       '<p class="cap lba-foot">' + T('The app works without an account. An account is how your data follows you to a new phone.',
         'التطبيق شغال من غير حساب. الحساب هو اللي بيخلي بياناتك تمشي معاك على تليفون جديد.') + '</p></div>';
+    coverBehind();
     b.className = 'lbauth is-open';
     // The welcome's poster and text go while the form is up: the form takes their place rather
     // than floating over them, and closing it puts the welcome back exactly as it was.
@@ -25520,6 +25601,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (act === 'to-up') { STATE = 'up'; msg = ''; paint(); return; }
     if (act === 'to-reset') { STATE = 'reset'; msg = ''; paint(); return; }
     if (act === 'close') { close(); return; }
+    if (act === 'open') { window.lbAuthOpen('in'); return; }
+    if (act === 'accountopen') { window.lbAuthAccount(); return; }
     if (act === 'verify') { STATE = 'verify'; paint(); return; }
     var a = auth();
     lastRaw = '';
@@ -25585,6 +25668,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       else { busy = false; say(T('Nothing to save yet.', 'مفيش حاجة تتحفظ لسه.')); }
       return;
     }
+    if (act === 'prev') {
+      var okp = false;
+      try { okp = !!(window.lbSyncRestorePrev && window.lbSyncRestorePrev()); } catch (e) { okp = false; }
+      busy = false;
+      say(okp ? T('The copy that was on this phone is back. It is this phone\u2019s copy again, and the account follows it.',
+                  'النسخة اللي كانت على التليفون رجعت. بقت نسخة التليفون تاني، والحساب بيمشي وراها.')
+                : T('There is no copy set aside on this phone.', 'مفيش نسخة محتفظ بيها على التليفون ده.'));
+      return;
+    }
     if (act === 'out') {
       try { if (window.lbBeforeSignOut) window.lbBeforeSignOut(); } catch (e) {}
       a.signOut().then(function () { done(null); }).catch(done);
@@ -25614,6 +25706,31 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (b) { e.preventDefault(); doAct(b.getAttribute('data-lba')); return; }
     if (t.closest('#lbAuth') && !t.closest('.lbacard')) { close(); }
   }, true);
+
+  // A row a person can find without knowing a trick: on the page that holds their own things, above
+  // the weigh-in. It says which account, whether this phone's copy is on it, and whether the last save
+  // went through. It opens the same sheet the welcome's buttons open.
+  window.lbAccountRow = function () {
+    var signed = false, who = '';
+    try { var ss = window.lbSession && window.lbSession(); signed = !!ss; who = (ss && (ss.email || ss.name)) || ''; } catch (e) {}
+    var note;
+    if (!signed) {
+      note = T('The app works without an account. Sign in and your data follows you to a new phone.',
+               '\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0634\u063a\u0627\u0644 \u0645\u0646 \u063a\u064a\u0631 \u062d\u0633\u0627\u0628. \u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628 \u062e\u0644\u064a \u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u062a\u0645\u0634\u064a \u0645\u0639\u0627\u0643 \u0639\u0644\u0649 \u062a\u0644\u064a\u0641\u0648\u0646 \u062c\u062f\u064a\u062f.');
+    } else if (window.lbSyncUnsaved && window.lbSyncUnsaved()) {
+      note = T('This phone\u2019s data is not on your account yet.', '\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643.');
+    } else if (window.lbSyncPushNote && window.lbSyncPushNote()) {
+      note = window.lbSyncPushNote();
+    } else {
+      note = T('Saved on your account.', '\u0645\u062d\u0641\u0648\u0638 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643.');
+    }
+    return '<p class="label">' + T('Your account', '\u062d\u0633\u0627\u0628\u0643') + '</p>' +
+      '<div class="lbwblock lbacctblock"><div class="row"><div class="main">' +
+        '<div class="title" dir="auto">' + escT(signed ? (who || T('Signed in', '\u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) : T('Not signed in', '\u0645\u0634 \u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) + '</div>' +
+        '<div class="sub">' + escT(note) + '</div></div>' +
+        '<div class="lbwact"><button type="button" class="lbmbtn" data-lba="' + (signed ? 'accountopen' : 'open') + '">' +
+          escT(signed ? T('Account', '\u0627\u0644\u062d\u0633\u0627\u0628') : T('Sign in', '\u062f\u062e\u0648\u0644')) + '</button></div></div></div>';
+  };
 
   window.lbAuthOpen = function (state) {
     STATE = state || 'in';
@@ -27155,7 +27272,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try { var s = window.lbSession && window.lbSession(); return (s && (s.email || s.name)) || ''; } catch (e) { return ''; }
   }
   // One question, in the app's own surface, before anything is copied anywhere.
-  function ask(title, lines, yes, no, onYes, onNo) {
+  function ask(title, lines, yes, no, onYes, onNo, later, onLater) {
     var old = document.getElementById('lbSyncAsk'); if (old) old.remove();
     var el = document.createElement('div');
     el.id = 'lbSyncAsk';
@@ -27170,13 +27287,16 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       'background:rgba(216,164,92,.14);color:#f4ead9;font:600 .875rem CairoAR,sans-serif">' + esc2(yes) + '</button>' +
       '<button type="button" data-sy="no" style="height:40px;border-radius:12px;border:1px solid rgba(216,164,92,.18);' +
       'background:transparent;color:#9a8a6a;font:400 .8125rem CairoAR,sans-serif">' + esc2(no) + '</button>' +
+      (later ? '<button type="button" data-sy="later" style="height:40px;border-radius:12px;border:0;' +
+      'background:transparent;color:#7d6f56;font:400 .8125rem CairoAR,sans-serif">' + esc2(later) + '</button>' : '') +
       '</div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', function (e) {
       var b = e.target && e.target.closest && e.target.closest('[data-sy]');
       if (!b) return;
       el.remove();
-      if (b.getAttribute('data-sy') === 'yes') onYes(); else onNo();
+      var sy = b.getAttribute('data-sy');
+      if (sy === 'yes') onYes(); else if (sy === 'later' && onLater) onLater(); else onNo();
     });
   }
 
@@ -27205,6 +27325,16 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         return { action: 'switched', uid: uidv };
       });
     }
+    // A choice already made that has not reached the account yet is retried here, quietly, on every
+    // sync. It is never turned back into a question: the answer is his, and the network is not.
+    if (m.owner === uidv && m.phoneWins) {
+      return pushPhone(uidv, remote).then(function () { return { action: 'pushed', uid: uidv }; },
+                                          function () { return { action: 'push-pending', uid: uidv }; });
+    }
+    if (m.owner === uidv && m.accountWins) {
+      return pullAccount(uidv, remote).then(function (r) { return { action: 'pulled', uid: uidv }; },
+                                            function () { return { action: 'pull-pending', uid: uidv }; });
+    }
     // No marker: whatever is on this phone is unclaimed. It stays unclaimed until the person says
     // yes to copying it, and the question names the account and what would be copied.
     if (!m.owner) {
@@ -27231,23 +27361,32 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         T('Save them to my account', '\u0627\u062d\u0641\u0638\u0647\u0627 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u064a'),
         T('Not now', '\u0645\u0634 \u062f\u0644\u0648\u0642\u062a\u064a'),
         function () {
-          put(uidv, snapshot(), remote || null).then(function () {
-            meta().owner = uidv; save(); log('imported by confirmation'); rerender();
-          }).catch(function (e) { log('import failed: ' + (e && e.message || 'offline')); });
+          // His answer is written down here, at the tap, before any network call. A failed write
+          // must never turn the answer back into a question on the next load.
+          var mm = meta();
+          mm.owner = uidv; mm.chosenAt = nowMs(); mm.phoneWins = nowMs();
+          delete mm.askDismissedAt;
+          save(); log('imported by confirmation: this phone\u2019s copy goes to the account');
+          rerender();
+          pushPhone(uidv, remote || null).catch(function () {});
         },
         function () {
           declinedThisRun = true;
           var mm = meta();
+          mm.askDismissedAt = nowMs();
           mm.declinedAt = nowMs();
           delete mm.declined;
           save();
-          log('import declined: nothing was sent, and it will be offered again');
+          log('import declined: nothing was sent, and the question stays put off');
           try { paintUnsaved(); } catch (e) {}
         });
     return { action: 'asked-import', uid: uidv };
   }
 
   function askChoice(uidv, remote) {
+    // Asked once, and only when there is a real question. A question he put off does not come back on
+    // its own on the next refresh: the account row keeps the way back to it.
+    if (meta().askDismissedAt) return Promise.resolve({ action: 'declined', uid: uidv });
     ask(T('There is data here and in the account', '\u0641\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0647\u0646\u0627 \u0648\u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628'),
         [T('Nothing is merged. Whichever you pick, this phone keeps its own copy.',
            '\u0645\u0641\u064a\u0634 \u062f\u0645\u062c. \u0623\u064a \u0646\u0627\u062d\u064a\u0629 \u062a\u062e\u062a\u0627\u0631\u0647\u0627\u060c \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u0628\u064a\u0641\u0636\u0644 \u0645\u062d\u062a\u0641\u0638 \u0628\u0646\u0633\u062e\u062a\u0647.')]
@@ -27255,17 +27394,76 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         T('Use what is on this phone', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'),
         T('Use the account copy', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0628'),
         function () {
-          put(uidv, snapshot(), remote).then(function () {
-            meta().owner = uidv; save(); log('the phone copy was chosen and written to the account; this phone keeps its own copy'); rerender();
-          }).catch(function (e) { log('choice failed: ' + (e && e.message || 'offline')); });
+          // The answer is his decision, and it is recorded here and now, before anything goes to the
+          // network. This is the line that was missing: the decision used to be written only inside
+          // the write's own success, so a write that failed asked the same question on every refresh.
+          var mm = meta();
+          mm.owner = uidv; mm.chosenAt = nowMs(); mm.phoneWins = nowMs();
+          delete mm.askDismissedAt;
+          save(); log('the phone copy was chosen: this phone keeps it, and the account follows it');
+          rerender();
+          pushPhone(uidv, remote).catch(function () {});
         },
         function () {
-          download(uidv, remote).then(function () {
-            log('the account copy was chosen; this phone\u2019s copy was kept aside');
-            rerender();
-          });
+          var mm = meta();
+          mm.owner = uidv; mm.chosenAt = nowMs(); mm.accountWins = nowMs();
+          delete mm.askDismissedAt;
+          save(); log('the account copy was chosen: this phone\u2019s own copy is kept aside');
+          pullAccount(uidv, remote).catch(function () {});
+        },
+        T('Not now', '\u0645\u0634 \u062f\u0644\u0648\u0642\u062a\u064a'),
+        function () {
+          var mm = meta();
+          mm.askDismissedAt = nowMs();
+          save(); log('the question was put off: this phone keeps its own copy, and the account row keeps the way to save');
+          rerender();
+          try { paintUnsaved(); } catch (e) {}
         });
     return { action: 'asked-choice', uid: uidv };
+  }
+
+  // The phone copy goes up as a whole, section by section: whatever the account holds for a section
+  // the phone has, the phone's copy replaces it. A section the phone has never had is left alone.
+  function pushPhone(uidv, remote) {
+    var payload = { v: 1, sec: {} };
+    try { if (remote && remote.sec) payload.sec = JSON.parse(JSON.stringify(remote.sec)); } catch (e) { payload.sec = {}; }
+    var snap = snapshot();
+    Object.keys(SECTIONS).forEach(function (n) {
+      var sx = snap.sec[n];
+      if (sx && !secEmpty(n)) payload.sec[n] = { ts: sx.ts || nowMs(), data: sx.data };
+    });
+    payload.uid = uidv; payload.savedAt = nowMs();
+    return put(uidv, payload).then(function () {
+      var m = meta();
+      m.owner = uidv; delete m.phoneWins; delete m.accountWins; delete m.pushFailedAt; delete m.pushError;
+      save(); log('the phone copy was written to the account'); rerender();
+      return true;
+    }).catch(function (e) {
+      var m = meta();
+      m.pushFailedAt = nowMs(); m.pushError = String((e && e.message) || 'offline');
+      save(); log('the phone copy could not be written to the account yet: ' + m.pushError);
+      throw e;
+    });
+  }
+
+  // The account copy comes down through the one pull that keeps this phone's copy aside first. When it
+  // cannot land, nothing here is lost and the sync tries again by itself.
+  function pullAccount(uidv, remote) {
+    return download(uidv, remote).then(function (r) {
+      var m = meta();
+      if (r && r.kept) {
+        log('the account copy did not come down yet: this phone keeps its own copy');
+        return r;
+      }
+      m.owner = uidv; delete m.accountWins; delete m.phoneWins; delete m.pushFailedAt; delete m.pushError;
+      save(); rerender();
+      return r;
+    }).catch(function (e) {
+      var m = meta();
+      m.pushFailedAt = nowMs(); m.pushError = String((e && e.message) || 'offline');
+      save(); log('the account copy could not come down: ' + m.pushError);
+      throw e;
+    });
   }
 
   function merge(uidv, remote) {
@@ -27410,7 +27608,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (res && res.action === 'owner-mismatch') {
         state.__lbHidden = 1;
         wait(true, T('The copy in this account belongs to someone else. Nothing was changed here, and nothing was sent.',
-                     '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0644\u0643 \u062d\u062f \u062a\u0627\u0646\u064a. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u063a\u064a\u0631\u062a \u0647\u0646\u0627\u060c \u0648\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u0628\u0639\u062a\u062a.'));
+                     '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0644\u0643 \u062d\u062f \u062a\u0627\u0646\u064a. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u063a\u064a\u0631\u062a \u0647\u0646\u0627\u060c \u0648\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u0628\u0639\u062a\u062a.'),
+             T('Show what is on this phone', '\u0648\u0631\u064a\u0646\u064a \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'));
         rerender();
         return res;
       }
@@ -27471,7 +27670,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       .then(function () { busy = false; });
   }
   window.lbSyncNow = tick;
-  window.lbSyncSaveNow = function () { declinedThisRun = false; return tick(); };
+  window.lbSyncSaveNow = function () {
+    declinedThisRun = false;
+    // He pressed save: the question is welcome again, once.
+    try { var m = meta(); delete m.askDismissedAt; save(); } catch (e) {}
+    return tick();
+  };
   function flush() {
     if (STOPPED) return;
     var uidv = uid();
@@ -27491,6 +27695,39 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     setTimeout(tick, 1200);
   }
   window.lbSyncStart = start;
+
+  // A failed account write is never a modal and never a question. It is one quiet line, in the account
+  // row, where the account already lives.
+  window.lbSyncPushNote = function () {
+    try {
+      var m = meta();
+      if (!m.pushFailedAt) return '';
+      return T('The last save to your account did not go through. It tries again by itself, and this phone keeps its own copy.',
+        '\u0622\u062e\u0631 \u062d\u0641\u0638 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643 \u0645\u0627\u0646\u0641\u0630\u0634. \u0628\u064a\u062d\u0627\u0648\u0644 \u0644\u0648\u062d\u062f\u0647\u060c \u0648\u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u0645\u062d\u062a\u0641\u0638 \u0628\u0646\u0633\u062e\u062a\u0647.');
+    } catch (e) { return ''; }
+  };
+  // The copy a pull keeps aside is the phone's own copy. It is not a leftover: it is the way back.
+  window.lbSyncHasPrev = function () {
+    try { return !!localStorage.getItem(prevKeyOf(storeKey())); } catch (e) { return false; }
+  };
+  window.lbSyncRestorePrev = function () {
+    try {
+      var key = storeKey(), pk = prevKeyOf(key), raw = localStorage.getItem(pk);
+      if (!raw) return false;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return false;
+      localStorage.setItem(key, raw);
+      Object.keys(state).forEach(function (k) { delete state[k]; });
+      Object.keys(o).forEach(function (k) { state[k] = o[k]; });
+      var m = meta();
+      m.owner = uid() || m.owner; m.chosenAt = nowMs(); m.phoneWins = nowMs();
+      delete m.accountWins; delete m.askDismissedAt;
+      save();
+      log('the copy that was on this phone before the account copy came down was put back');
+      rerender();
+      return true;
+    } catch (e) { return false; }
+  };
 
   // ---- the standing line: this phone's data is not on the account yet ----
   // One test for every place that says it, so the account row, the menu and Today can never disagree.

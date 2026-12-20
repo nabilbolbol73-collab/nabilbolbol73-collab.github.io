@@ -2497,7 +2497,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210" data-d="21 Dec 2026" data-t="00:46">Xprove v210 - 21 Dec 2026, 00:46. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210" data-d="21 Dec 2026" data-t="00:59">Xprove v210 - 21 Dec 2026, 00:59. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3689,6 +3689,18 @@ function loadState(){
   }
 }
 let state = loadState();
+// An older store can be missing a section this build expects. Every section it reads is made to exist
+// here, once, so a page can never crash on a section that was simply never written.
+function lbEnsureShape(o) {
+  try {
+    ['checks', 'log', 'sessions', 'work', 'sleep', 'skips', 'routine', 'meas', 'shop', 'it', 'eats'].forEach(function (k) {
+      if (!o[k] || typeof o[k] !== 'object') o[k] = {};
+    });
+  } catch (e) {}
+  return o;
+}
+window.lbEnsureShape = lbEnsureShape;
+lbEnsureShape(state);
 let storageFull = false;
 
 // ---- the automatic local backup ----
@@ -5993,7 +6005,9 @@ document.addEventListener('click', function(e){
     const id = tk.getAttribute('data-tick');
     const day = state.checks[t.dateKey] || {};
     if (day[id]) delete day[id]; else day[id] = 1;
-    state.checks[t.dateKey] = day;
+    // A day with nothing left in it is not a day: the key goes, so an untick cannot leave an empty
+    // object behind for ever in a store that is pushed whole to the account.
+    if (Object.keys(day).length) state.checks[t.dateKey] = day; else delete state.checks[t.dateKey];
     saveState();
     render();
     return;
@@ -7258,6 +7272,9 @@ window.ZIAD_DAYS = [
     Object.keys(state).forEach(function (k) { delete state[k]; });
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { state[k] = o[k]; });
     if (!state.lang && keepLang) state.lang = keepLang;
+    // The account's copy can be missing a section this build reads. Make them exist here too, or a
+    // page crashes on a section that was simply never written.
+    try { if (window.lbEnsureShape) window.lbEnsureShape(state); } catch (e) {}
     try { storageMode = 'local'; } catch (e) {}
     return true;
   }
@@ -7721,20 +7738,20 @@ function skipBlock(t, tr){
     } catch (e) {}
     if (setsToday > 0) {
       h += '<h2>' + LB('sk.loggedtitle') + '</h2><p>' + LBf('sk.logged', { n: setsToday + (setsToday === 1 ? ' set' : ' sets'),
-          s: (window.lbSession ? lbSession(tr.name) : esc(tr.name)) }) + '</p>' +
+          s: esc(tr.name) }) + '</p>' +
         '<div class="skipbtns"><button type="button" class="mini ghost" data-skipundo="1">' + LB('sk.undo') + '</button></div>';
       return h + '</div>';
     }
-    h += '<h2>' + LB('sk.done') + '</h2><p>' + LBf('sk.donenote', { s: (window.lbSession ? lbSession(tr.name) : esc(tr.name)) }) + '</p>' +
+    h += '<h2>' + LB('sk.done') + '</h2><p>' + LBf('sk.donenote', { s: esc(tr.name) }) + '</p>' +
       '<div class="skipbtns"><button type="button" class="mini ghost" data-skipundo="1">' + LB('sk.undo') + '</button></div>';
     return h + '</div>';
   }
   if (skipAsk) {
-    h += '<h2>' + LB('sk.titleq') + '</h2><p>' + LBf('sk.asknote', { s: (window.lbSession ? lbSession(tr.name) : esc(tr.name)) }) + '</p>' +
+    h += '<h2>' + LB('sk.titleq') + '</h2><p>' + LBf('sk.asknote', { s: esc(tr.name) }) + '</p>' +
       '<div class="skipbtns"><button type="button" class="mini" data-skipyes="1">' + LB('sk.yes') + '</button><button type="button" class="mini ghost" data-skipno="1">' + LB('sk.no') + '</button></div>';
     return h + '</div>';
   }
-  h += '<h2>' + LB('sk.title') + '</h2><p>' + LBf('sk.note', { s: (window.lbSession ? lbSession(tr.name) : esc(tr.name)) }) + '</p>' +
+  h += '<h2>' + LB('sk.title') + '</h2><p>' + LBf('sk.note', { s: esc(tr.name) }) + '</p>' +
     '<button type="button" class="primary" data-skipask="1">' + LB('sk.title') + '</button>';
   return h + '</div>';
 }
@@ -22060,6 +22077,8 @@ window.LB_NUTRITION = {
   function ar() { return window.LB_LANG && window.LB_LANG() === 'ar'; }
   function T(en, a) { return ar() ? a : en; }
   function N(x) { return window.lbNum ? window.lbNum(x) : String(x); }
+  // A figure that cannot be worked out yet is a dash, never the word null on a page he reads.
+  function NN(x) { var v = Number(x); return (x == null || x === '' || !isFinite(v)) ? '\u2014' : N(x); }
   function r1(x) { return Math.round(Number(x) * 10) / 10; }
   function mins(t) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
@@ -22330,7 +22349,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       fieldHTML('dp-main', T('Maintenance, kcal', '\u0627\u0644\u0635\u0631\u0641\u060c \u0643\u0627\u0644\u0648\u0631\u064a'), p.maintain, '') +
       '</div>' +
       '<p class="cap">' + T('BMR ' + N(Math.round(bmr)) + ' kcal from your height, weight, age and sex; maintenance ' + lbNum(Number(p.maintain).toLocaleString('en-US')) + ' kcal (the formula gives ' + lbNum(Number(auto).toLocaleString('en-US')) + ' at this activity). The systems work from the day of the plan you are running; maintenance is what they fall back to when no plan is running, and you can type your own.',
-        '\u0627\u0644\u062d\u0631\u0642 \u0627\u0644\u0623\u0633\u0627\u0633\u064a ' + (bmr == null ? '\u2014' : N(bmr)) + ' \u0643\u0627\u0644\u0648\u0631\u064a \u0645\u0646 \u0637\u0648\u0644\u0643 \u0648\u0648\u0632\u0646\u0643 \u0648\u0639\u0645\u0631\u0643\u060c \u0648\u0627\u0644\u0635\u0631\u0641 ' + N(p.maintain) + ' \u0643\u0627\u0644\u0648\u0631\u064a (\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 \u0628\u062a\u062f\u064a ' + N(auto) + ' \u0639\u0644\u0649 \u0627\u0644\u0646\u0634\u0627\u0637 \u062f\u0647). \u0627\u0644\u0623\u0646\u0638\u0645\u0629 \u0628\u062a\u0634\u062a\u063a\u0644 \u0645\u0646 \u0631\u0642\u0645 \u0627\u0644\u0635\u0631\u0641\u060c \u0648\u062a\u0642\u062f\u0631 \u062a\u0643\u062a\u0628 \u0631\u0642\u0645\u0643.') + '</p>' +
+        '\u0627\u0644\u062d\u0631\u0642 \u0627\u0644\u0623\u0633\u0627\u0633\u064a ' + (bmr == null ? '\u2014' : N(bmr)) + ' \u0643\u0627\u0644\u0648\u0631\u064a \u0645\u0646 \u0637\u0648\u0644\u0643 \u0648\u0648\u0632\u0646\u0643 \u0648\u0639\u0645\u0631\u0643\u060c \u0648\u0627\u0644\u0635\u0631\u0641 ' + NN(p.maintain) + ' \u0643\u0627\u0644\u0648\u0631\u064a (\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 \u0628\u062a\u062f\u064a ' + NN(auto) + ' \u0639\u0644\u0649 \u0627\u0644\u0646\u0634\u0627\u0637 \u062f\u0647). \u0627\u0644\u0623\u0646\u0638\u0645\u0629 \u0628\u062a\u0634\u062a\u063a\u0644 \u0645\u0646 \u0631\u0642\u0645 \u0627\u0644\u0635\u0631\u0641\u060c \u0648\u062a\u0642\u062f\u0631 \u062a\u0643\u062a\u0628 \u0631\u0642\u0645\u0643.') + '</p>' +
       '<div class="btnrow"><button type="button" class="primary" data-dietpsave="1">' + T('Save my numbers', '\u0627\u062d\u0641\u0637 \u0623\u0631\u0642\u0627\u0645\u064a') + '</button>' +
       '<button type="button" class="mini" data-dietpauto="1">' + T('Work out maintenance for me', '\u0627\u062d\u0633\u0628 \u0627\u0644\u0635\u0631\u0641 \u0644\u064a\u0627') + '</button></div></div>';
     return h;
@@ -26943,7 +26962,21 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   };
   // What this person's own details are still missing, in the app's words, for the in-place ask.
   window.lbProfileMissing = function () {
-    try { if (!window.lbSession || !window.lbSession()) return []; return acctMissing(); } catch (e) { return []; }
+    try {
+      if (!window.lbSession || !window.lbSession()) return [];
+      // What the app can work out for itself is not asked for: the weight is the latest weigh-in, and
+      // the English name is the one Google already gave us.
+      try {
+        var p = prof();
+        if (!(Number(p.kg) > 0)) {
+          var ks = Object.keys(state.meas || {}).filter(function (k) { var e = state.meas[k]; return e && e.w != null && Number(e.w) > 0; });
+          if (ks.length) { ks.sort(); p.kg = Number(state.meas[ks[ks.length - 1]].w); save(); }
+        }
+        var sn = null; try { sn = window.lbSession(); } catch (e1) { sn = null; }
+        if (!String(p.name || '').trim() && sn && sn.name) { p.name = String(sn.name); save(); }
+      } catch (e2) {}
+      return acctMissing();
+    } catch (e) { return []; }
   };
 
   function acctMissing() {

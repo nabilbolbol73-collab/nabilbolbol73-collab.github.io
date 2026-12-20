@@ -1,6 +1,6 @@
 /* Xprove: one file, cached whole, so it opens with no connection. The cache name carries the build,
    so a phone that already has an older one picks this one up on the next visit. */
-const CACHE = 'xprove-v208-1';
+const CACHE = 'xprove-v208-4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

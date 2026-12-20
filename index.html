@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04146126">
-<meta name="lb-last" content="01734045">
+<meta name="lb-full" content="00000000">
+<meta name="lb-last" content="00000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1812,9 +1812,13 @@ html.light .lbauthor{color:#a97430}
 .dietcard .lbdietnow{color:var(--gold);font-size:0.7812rem}
 .dietform{margin:8px 0 2px}
 .dietgrid{display:flex;flex-wrap:wrap;gap:10px 14px;margin:6px 0 10px}
-.dietgrid label{display:flex;flex-direction:column;gap:5px;min-width:96px}
-.dietgrid label span{font-size:0.6562rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
-.dietgrid input{width:112px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit}
+/* Two fields to a row on a phone: 96 px forced a 112 px field, so a label like "Maintenance, kcal"
+   wrapped mid-phrase and the Sex row put two buttons in 112 px. 132 px gives 148 px a field at 360 px. */
+.dietgrid label{display:flex;flex-direction:column;gap:5px;min-width:132px;flex:1 1 132px;max-width:220px}
+.dietgrid label span{font-size:0.6875rem;letter-spacing:.04em;color:var(--ink2);overflow-wrap:anywhere}
+.dietgrid input{width:100%;min-width:0;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit}
+.dietcard h3,.dietcard .lbdietnow{overflow-wrap:anywhere}
+@media (min-width:700px){ .dietgrid label{flex:0 1 200px} }
 .lbdietstrip{border:1px solid rgba(216,164,92,.32);border-radius:10px;padding:9px 12px;margin:12px 0 6px;background:rgba(216,164,92,.07)}
 .lbdietstrip .t{font-size:0.6562rem;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
 .lbdietstrip .b{font-size:0.8125rem;line-height:1.4615;color:var(--ink);margin-top:3px}
@@ -2030,7 +2034,10 @@ select::-ms-expand { display: none; }
   -webkit-tap-highlight-color: transparent; transition: background .12s ease, border-color .12s ease, color .12s ease; }
 #lbTour .lbt-choice:last-child { border-bottom: 0; }
 #lbTour .lbt-choice > span:nth-child(2) { display: block; }
-#lbTour .lbt-choice small { display: block; margin-top: 5px; font-family:ManropeL,CairoAR,var(--tsans); font-size: .8125rem;
+/* The row is a two-column grid: the radio, then the text. The description is the row's third child,
+   so without an explicit column it landed under the radio in the 18 px column and wrapped one word per
+   line. It belongs in the text column, on its own line, at full width. */
+#lbTour .lbt-choice small { grid-column: 2; width: 100%; display: block; margin-top: 5px; font-family:ManropeL,CairoAR,var(--tsans); font-size: .8125rem;
   color: var(--ink3); letter-spacing: .02em; line-height: 1.35; }
 /* the press is a flash of the row's own surface and nothing else: it is gone when the finger lifts,
    so it can never be read as the choice that was made */
@@ -2329,6 +2336,29 @@ body.lba-open #lbTour .lbt-screen.on { filter: brightness(.32) saturate(.7); poi
 .lbauth .lba-foot { margin-top: 14px; font-size: .75rem; color: rgba(245,240,230,.45); }
 .lbauth .lba-rule { margin: -6px 0 12px; font-family:ManropeL,CairoAR,var(--tsans); font-size: .6875rem; letter-spacing: .02em; color: rgba(245,240,230,.42); }
 
+/* Phase 2b: the mark on a day whose items are not all complete. It sits directly under the calorie and
+   macro rows, is a real tap target, and opens the list of the exact items that are short a figure. */
+.lbapprox{display:inline-flex;align-items:center;gap:7px;margin:10px 0 0;padding:7px 13px;min-height:36px;
+  border-radius:999px;border:1px solid rgba(216,164,92,.55);background:rgba(216,164,92,.10);
+  color:var(--gold);font:inherit;font-size:.75rem;letter-spacing:.03em;cursor:pointer;text-align:start}
+.lbapprox b{font-weight:600;font-variant-numeric:tabular-nums}
+.lbapprox span{color:var(--ink2);font-size:.6875rem;letter-spacing:.02em}
+.lbapprox:active{background:rgba(216,164,92,.20)}
+.lbapproxcard .lbapproxlist{display:grid;gap:8px;margin:10px 0 12px}
+.lbapproxcard .lbapproxrow{padding:10px 12px;border:1px solid rgba(245,240,230,.14);border-radius:10px;background:rgba(255,255,255,.03)}
+.lbapproxcard .lbapproxrow b{display:block;font-size:.875rem;color:#efe6da}
+.lbapproxcard .lbapproxrow span{display:block;font-size:.75rem;color:#9a8a6a;margin-top:3px;line-height:1.45}
+.lbapprox.is-card{margin:10px 0 2px;padding:5px 11px;min-height:30px;font-size:.6875rem}
+.lbapprox.is-card b{font-size:.6875rem}
+.lbqty{margin:14px 0 0}
+.lbqty .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.lbqty .btnrow button{flex:1 1 auto;min-width:140px}
+
+/* Phase 3: the same column, a little wider on a large screen. The page was capped at 620 px including
+   its padding, so a 1280 px window showed a 580 px strip with empty space either side. 720 keeps the
+   type scale and the measure comfortable while using the room. */
+@media (min-width:900px){ .wrap{max-width:720px} }
+
 </style><style id="clean-css">
 #lbTour .lbt-vbig .lbt-ph { font-size: 1.375rem; font-weight: 400; color: #8a8a8a; font-family:ManropeL,CairoAR,var(--tsans); }
 #lbTour .lbt-vsmall .lbt-ph { font-size: .9375rem; font-weight: 400; color: #8a8a8a; }
@@ -2467,7 +2497,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="17:31">Xprove v208 - 20 Dec 2026, 17:31. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="21:29">Xprove v208 - 20 Dec 2026, 21:29. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3591,6 +3621,21 @@ let memory = { checks: {}, log: {}, sessions: {}, skips: {}, routine: {} };
 let storageMode = 'none';
 function loadState(){
   try {
+    // A phone that was signed in is not an ownerless phone. Its data belongs to the account, and the
+    // ownerless store beside it is somebody else's: it is never read into the page here. The account's
+    // own store is adopted the moment the account is known (lbAdoptOwnedStore, offline3.js). Until
+    // then the page runs on an empty ledger and writes nothing, because storageMode is 'deferred'.
+    if (window.localStorage.getItem('lbauth.last')) {
+      storageMode = 'deferred';
+      const empty = { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
+      // The language is a preference of this phone, not of any account, so it is safe to read now and
+      // it keeps the page from drawing in the wrong direction for a moment.
+      try {
+        const own = JSON.parse(window.localStorage.getItem(KEY) || 'null');
+        if (own && own.lang) empty.lang = own.lang;
+      } catch (e0) {}
+      return empty;
+    }
     const raw = window.localStorage.getItem(storeKeyNow());
     storageMode = 'local';
     if (!raw) return { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
@@ -3896,7 +3941,9 @@ function dayMacros(day) {
       return { carbs: pl0.c, fat: pl0.f, derived: pl0.missing > 0, missing: pl0.missing, fibre: pl0.fibre, fibMissing: pl0.fibMissing };
     }
   }
-  if (day && day.carbs != null && day.fat != null) return { carbs: day.carbs, fat: day.fat, derived: false, missing: 0, fibre: fib, fibMissing: fbMissing };
+  // The stored pair is a preserved historical value, not a measurement of today's food, so it is
+  // returned marked approximate: nothing that fell back to an older figure is ever printed as exact.
+  if (day && day.carbs != null && day.fat != null) return { carbs: day.carbs, fat: day.fat, derived: true, missing: 0, fibre: fib, fibMissing: fbMissing };
   var c = 0, f = 0, missing = 0;
   ((day && day.meals) || []).forEach((m) => (m.items || []).forEach((it) => {
     const r = itemMacros(it);
@@ -4439,15 +4486,36 @@ function viewToday(){
     var band2 = function (v, tg) { if (!(tg > 0)) return 'under'; var r = v / tg; if (r > 1.05) return 'over'; if (r >= 0.95) return 'eq'; return 'under'; };
     var gn = function (x) { return (Math.round(x * 10) / 10).toLocaleString('en-US'); };
     var cell = function (lab, v, tg, mk) {
-      var p = tg > 0 ? Math.round(v / tg * 100) : null, st = band2(v, tg);
+      // A macro the plan does not declare a target for shows what has been eaten and no denominator:
+      // the app never turns the day's own food into the goal it is measured against.
+      var hasTg = (tg != null && tg > 0);
+      var p = hasTg ? Math.round(v / tg * 100) : null, st = hasTg ? band2(v, tg) : 'under';
       return '<div class="lbnc"><div class="lbnl"><svg viewBox="0 0 24 24" aria-hidden="true">' + mk + '</svg><span>' + esc(lab) + '</span></div>' +
-        '<div class="lbnf">' + gn(v) + (tg > 0 ? '<i>/' + gn(tg) + ' ' + esc(LB('bar.unit.g')) + '</i>' : '<i> ' + esc(LB('dash.notarget')) + '</i>') + '</div>' +
-        '<div class="lbbar"><span class="' + (st === 'under' ? '' : st) + '" style="width:' + (p == null ? 0 : Math.max(0, Math.min(100, p))) + '%"></span></div></div>';
+        '<div class="lbnf">' + gn(v) + (hasTg ? '<i>/' + gn(tg) + ' ' + esc(LB('bar.unit.g')) + '</i>' : '<i> ' + esc(LB('dash.notarget')) + '</i>') + '</div>' +
+        (hasTg ? '<div class="lbbar"><span class="' + (st === 'under' ? '' : st) + '" style="width:' + (p == null ? 0 : Math.max(0, Math.min(100, p))) + '%"></span></div>' : '') + '</div>';
     };
     return '<div class="pcard lbcard" id="lbnutricard">' +
       '<div class="lbh"><span class="lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-9 0-15 4.4-15 10.5A5.5 5.5 0 0010.5 20C16.6 20 20 13 20 4z"/><path d="M4.5 19.5C8 15 12 11.5 17 9"/></svg><span>' + esc(LB('dash.nutrition')) + '</span></span>' +
       '<span class="lbh-r">' + esc(LB('dash.ofgoal')) + '</span></div>' +
-      '<div class="lbng">' + cell(LB('bar.protein'), DL.eaten.p, DL.req.p, ARM) + cell(LB('bar.carbs'), DL.eaten.c, DL.req.c, WHEAT) + cell(LB('bar.fat'), DL.eaten.f, DL.req.f, DROP) + '</div></div>';
+      '<div class="lbng">' + cell(LB('bar.protein'), DL.eaten.p, DL.req.p, ARM) + cell(LB('bar.carbs'), DL.eaten.c, DL.req.c, WHEAT) + cell(LB('bar.fat'), DL.eaten.f, DL.req.f, DROP) + '</div>' +
+      // The plan's own food against the plan's own target, as its own fact. It is not what he ate and
+      // it does not move when he swaps, skips or leaves an item: this is the day the plan wrote.
+      (function () {
+        try {
+          var pk = DL.planItems, wk = DL.week;
+          if (!pk || wk == null || !(wk.k > 0)) return '';
+          var gk = Math.round(pk.k), tk = Math.round(wk.k);
+          var gp = Math.round(pk.p * 10) / 10, tp = Math.round(wk.p * 10) / 10;
+          // the page's own language, read from the same flag every other label uses
+          var ar0 = false; try { ar0 = !!(window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e2) { ar0 = false; }
+          return '<p class="cap lbplancap">' + esc(ar0 ? '\u0623\u0643\u0644 \u0627\u0644\u062e\u0637\u0629 \u0646\u0641\u0633\u0647' : 'The plan\u2019s own food') +
+            ' \u00b7 ' + lbNum(gk.toLocaleString('en-US')) + ' ' + LB('bar.of') + ' ' + lbNum(tk.toLocaleString('en-US')) + ' ' + LB('bar.kcal') +
+            ' \u00b7 ' + lbNum(gp) + ' ' + LB('bar.of') + ' ' + lbNum(tp) + ' ' + LB('bar.unit.g') + '</p>';
+        } catch (e) { return ''; }
+      })() +
+      // The same mark the Food page carries, beside the same figures, because the day's totals are the
+      // day's totals wherever they are printed.
+      (function () { try { var d0 = PLAN.days[planToday().index]; return window.lbApproxHTML ? window.lbApproxHTML(d0, 'card') : ''; } catch (e) { return ''; } })() + '</div>';
   };
   // ---- the last seven weigh-ins, from the same weekly log the Log page writes ----
   // ---- the measurement: one entry per day, every InBody field optional, ranges kept with it ----
@@ -4836,6 +4904,9 @@ function viewFood(){
   var targetP = (DMf && DMf.targetProtein != null) ? DMf.targetProtein : (Number(fd.targetProtein) || Number(fd.protein) || 0);
   var gapK0 = Math.round(listK - targetK);
   var bothK = (Math.round(listK) !== Math.round(targetK)) ? (lbNum(listK.toLocaleString('en-US')) + ' ' + LB('bar.of') + ' ' + lbNum(targetK.toLocaleString('en-US')) + ' ' + LB('bar.kcal') + ' \u00b7 ' + (gapK0 > 0 ? '+' : '\u2212') + lbNum(Math.abs(gapK0))) : null;
+  // A day whose items are not all complete is marked where the totals are, and the mark says why.
+  var partialDay = !!(DMf && DMf.missing);
+  if (partialDay) { if (bothK) bothK = '\u2248 ' + bothK; }
   var bothP = (Math.round(listP * 10) !== Math.round(targetP * 10)) ? (lbNum(listP) + ' ' + LB('bar.of') + ' ' + lbNum(targetP) + ' ' + LB('bar.unit.g')) : null;
   h += facts([[LB('food.day'), shortDate(date) + ' \u00b7 ' + LBf('food.week', { n: lbNum(day.week || week), coach: day.week ? 1 : 0 })], // The session's name, whatever shape the day carries: a name, or a split entry with one inside. It
 // used to call lbSession(), which is the account session's getter in this file, so a signed-in phone
@@ -4857,11 +4928,15 @@ function viewFood(){
       // a figure the plan does not carry prints a dash, never a zero and never a blank
       function mn(v) { var n = Number(v); return (v == null || v === '' || !isFinite(n) || n === 0) ? '\u2014' : lbNum(n); }
       var s = (bothP || (lbNum(fd.protein) + ' ' + LB('bar.protein')));
-      if (fdm.carbs != null) s += ' \u00b7 ' + (mn(fdm.carbs) === '\u2014' ? '' : (fdm.derived ? '\u2248' : '')) + mn(fdm.carbs) + ' ' + LB('bar.carbs') +
-        ' \u00b7 ' + (mn(fdm.fat) === '\u2014' ? '' : (fdm.derived ? '\u2248' : '')) + mn(fdm.fat) + ' ' + LB('bar.fat');
-      s += ' \u00b7 ' + (mn(fdm.fibre) === '\u2014' ? '' : (fdm.fibMissing ? '\u2248' : '')) + mn(fdm.fibre) + ' ' + LB('bar.fibre');
+      if (partialDay) s = '\u2248 ' + s;
+      // one mark per row, not one per figure: when the row already carries the mark, the figures inside
+      // it do not each need their own.
+      var dmark = (fdm.derived && !partialDay) ? '\u2248' : '';
+      if (fdm.carbs != null) s += ' \u00b7 ' + (mn(fdm.carbs) === '\u2014' ? '' : dmark) + mn(fdm.carbs) + ' ' + LB('bar.carbs') +
+        ' \u00b7 ' + (mn(fdm.fat) === '\u2014' ? '' : dmark) + mn(fdm.fat) + ' ' + LB('bar.fat');
+      s += ' \u00b7 ' + mn(fdm.fibre) + ' ' + LB('bar.fibre');
       return s;
-    })()]]);
+    })()]]) + (window.lbApproxHTML ? window.lbApproxHTML(fd) : '');
   if (week < 5) if (!PLAN.custom) h += '<p class="cap">' + LB('food.ramp') + '</p>';
   const fmeals = fd.meals || [];
   var dayIsFuture = String(dayKey) > String((typeof realTodayKey === 'function') ? realTodayKey() : t.dateKey);
@@ -7095,34 +7170,114 @@ window.ZIAD_DAYS = [
 
 
 (function () {
-  // script 1 only restores checks and log, so pull the rest of the saved state back in
-  try {
-    var raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      var saved = JSON.parse(raw);
-      if (saved.theme) state.theme = saved.theme;
-      if (saved.work) state.work = saved.work;
-      // A session entry with nothing in it is not a record, it is a page having drawn a session
-      // nobody logged. They are dropped here so no day can be named after one.
-      try {
-        Object.keys(state.work || {}).forEach(function (dk) {
-          var rec = state.work[dk] || {};
-          if (!rec.sessions) return;
-          Object.keys(rec.sessions).forEach(function (sk) {
-            var w = rec.sessions[sk] || {};
-            var any = Object.keys(w.moves || {}).some(function (k) { return ((w.moves || {})[k] || []).length; });
-            var banked = Number(w.elapsed) || 0;
-            var rests = (w.rests && w.rests.length) || 0;
-            if (!any && !banked && !w.running && !rests) delete rec.sessions[sk];
-          });
+  // script 1 only restores checks and log, so pull the rest of the saved state back in.
+  // This used to read the ownerless key, so a second account on the same phone picked up the first
+  // one's theme, training log, rests, sleep, shopping list and skips before the account was even
+  // known. It restores only from the store that belongs to the account that is signed in, it waits
+  // for that account instead of guessing one, and it never reads the ownerless key: that key is the
+  // phone's own copy for a signed-out phone, not any account's store.
+  var OWNED = ['theme', 'work', 'rest', 'sleep', 'shop', 'skips'];
+  var restoredFor = '';
+  function ownerStore() {
+    try {
+      var s = window.lbSession && window.lbSession();
+      if (!s || !s.uid) return null;
+      var k = window.lbStoreKeyNow ? window.lbStoreKeyNow() : '';
+      if (!k || k === KEY) return null;
+      return { uid: s.uid, key: k };
+    } catch (e) { return null; }
+  }
+  function dropEmptySessions() {
+    // A session entry with nothing in it is not a record, it is a page having drawn a session
+    // nobody logged. They are dropped here so no day can be named after one.
+    try {
+      Object.keys(state.work || {}).forEach(function (dk) {
+        var rec = state.work[dk] || {};
+        if (!rec.sessions) return;
+        Object.keys(rec.sessions).forEach(function (sk) {
+          var w = rec.sessions[sk] || {};
+          var any = Object.keys(w.moves || {}).some(function (k) { return ((w.moves || {})[k] || []).length; });
+          var banked = Number(w.elapsed) || 0;
+          var rests = (w.rests && w.rests.length) || 0;
+          if (!any && !banked && !w.running && !rests) delete rec.sessions[sk];
         });
+      });
+    } catch (e) {}
+  }
+  // The account's own store replaces whatever this page started with, key for key. This is what makes
+  // a signed-in phone show only that account's data: the page no longer boots on the ownerless store,
+  // and even if it did, this replaces it before anything is painted.
+  function adopt(key) {
+    var raw = null;
+    try { raw = window.localStorage.getItem(key); } catch (e) { return false; }
+    var o = null;
+    if (raw) { try { o = JSON.parse(raw); } catch (e) { return false; } }
+    var keepLang = state.lang;
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { state[k] = o[k]; });
+    if (!state.lang && keepLang) state.lang = keepLang;
+    try { storageMode = 'local'; } catch (e) {}
+    return true;
+  }
+  // Data on a phone that was never signed in cannot be shown to belong to the first account that signs
+  // in. It is not copied, not merged and not deleted: it stays exactly where it is, and one marker
+  // records that it is being kept aside. The marker holds no account data at all, only a note of what
+  // was set aside and when, so nothing can read it as anybody's.
+  function quarantine(uid, key) {
+    try {
+      var own = window.localStorage.getItem(KEY);
+      if (!own) return;
+      if (window.localStorage.getItem(key)) return;      // this account has a store of its own: nothing to set aside
+      var data = null;
+      try { data = JSON.parse(own); } catch (e) { return; }
+      if (!data || typeof data !== 'object' || !Object.keys(data).length) return;
+      window.localStorage.setItem('leanbuild.quarantine.v2', JSON.stringify({
+        at: Date.now(), forUid: uid, reason: 'ownerless', bytes: own.length, keys: Object.keys(data).slice(0, 40)
+      }));
+    } catch (e) {}
+  }
+  function restoreOwned() {
+    var o = ownerStore();
+    if (!o || restoredFor === o.uid) return false;
+    // Whatever this page started with, the account that has just been resolved is the only one whose
+    // data may be on the screen. Adoption comes first, before anything is read for the six fields.
+    adopt(o.key);
+    quarantine(o.uid, o.key);
+    var raw = null;
+    try { raw = window.localStorage.getItem(o.key); } catch (e) { return false; }
+    if (!raw) {
+      restoredFor = o.uid;
+      try { if (window.lbSyncBaselineReady) window.lbSyncBaselineReady(o.uid); } catch (e) {}
+      try {
+        var t0 = document.getElementById('lbTour');
+        if (!(t0 && t0.classList.contains('on')) && typeof render === 'function') render();
       } catch (e) {}
-      if (saved.rest) state.rest = saved.rest;
-      if (saved.sleep) state.sleep = saved.sleep;
-      if (saved.shop) state.shop = saved.shop;
-      if (saved.skips) state.skips = saved.skips;
+      return true;
     }
-  } catch (e) {}
+    var saved = null;
+    try { saved = JSON.parse(raw); } catch (e) { return false; }
+    if (!saved || typeof saved !== 'object') return false;
+    for (var i = 0; i < OWNED.length; i++) {
+      var f = OWNED[i];
+      // The account's own store is the only copy that may speak for these six: a field it carries is
+      // restored, and a field it does not carry is not this account's and is not left behind from
+      // whoever used the phone before.
+      if (saved[f]) state[f] = saved[f]; else delete state[f];
+    }
+    dropEmptySessions();
+    restoredFor = o.uid;
+    try { if (window.lbSyncBaselineReady) window.lbSyncBaselineReady(o.uid); } catch (e) {}
+    try {
+      var t = document.getElementById('lbTour');
+      if (!(t && t.classList.contains('on')) && typeof render === 'function') render();
+    } catch (e) {}
+    return true;
+  }
+  window.lbRestoreOwned = restoreOwned;
+  // The account answers asynchronously and can change while the page is open. One light tick asks
+  // again, and it never guesses: with nobody signed in it does nothing at all.
+  try { setInterval(restoreOwned, 250); } catch (e) {}
+  try { document.addEventListener('visibilitychange', function () { restoreOwned(); }); } catch (e) {}
 
   // ---------------- market guide (Egypt) ----------------
   // v = 'label' when the numbers came from a label or the brand's own page,
@@ -18586,7 +18741,10 @@ window.LB_NUTRITION = {
   function verify(b) {
     if (typeof storageMode !== 'undefined' && storageMode !== 'local') return { ok: false, why: 'mode' };
     var raw = null;
-    try { raw = window.localStorage.getItem(KEY); } catch (e) { return { ok: false, why: 'read' }; }
+    // The save went to the account's own store when somebody is signed in, so the check reads the same
+    // key the save wrote. Reading the ownerless key here confirmed a copy that was not the one saved.
+    var _sk = (window.lbStoreKeyNow ? window.lbStoreKeyNow() : KEY);
+    try { raw = window.localStorage.getItem(_sk); } catch (e) { return { ok: false, why: 'read' }; }
     if (!raw) return { ok: false, why: 'empty' };
     var back = null;
     try { back = JSON.parse(raw); } catch (e) { return { ok: false, why: 'parse' }; }
@@ -18828,10 +18986,14 @@ window.LB_NUTRITION = {
     if (!day) return out;
     // the plan's own day totals, which is what required is built from
     var dmD = (window.dayMacros ? dayMacros(day) : null);
-    out.week = { k: num(day.targetKcal) || num(day.kcal) || (dmD && dmD.kcal) || 0,
-      p: num(day.targetProtein) || num(day.protein) || (dmD && dmD.protein) || 0,
-      c: (dmD && dmD.carbs != null) ? dmD.carbs : (num(day.carbs) || 0),
-      f: (dmD && dmD.fat != null) ? dmD.fat : (num(day.fat) || 0) };
+    // The denominator is what the plan declares, and nothing else. A plate figure is never used as a
+    // target: before this, carbs and fat fell back to the day's food, so the bar's "of" figure moved
+    // with whatever he ate and a swap could never show him short or over. A plan that declares no
+    // carb or fat target gets no denominator for it, not one invented from the food.
+    out.week = { k: num(day.targetKcal) != null ? num(day.targetKcal) : num(day.kcal),
+      p: num(day.targetProtein) != null ? num(day.targetProtein) : num(day.protein),
+      c: num(day.targetCarbs) != null ? num(day.targetCarbs) : num(day.carbs),
+      f: num(day.targetFat) != null ? num(day.targetFat) : num(day.fat) };
     var rdm = (window.ramadanDay ? ramadanDay(dk) : null);
     out.fasting = !!rdm;
     if (rdm) {
@@ -18933,11 +19095,12 @@ window.LB_NUTRITION = {
       // an item he is not eating, not something eaten off the plan. Those move eaten alone.
       out.req[x] = out.week[x];
       out.eaten[x] = e + off.eaten[x];
-      out.rem[x] = out.req[x] - out.eaten[x];
+      // no declared target, no arithmetic: the eaten figure still stands on its own
+      out.rem[x] = (out.req[x] == null) ? null : out.req[x] - out.eaten[x];
       // The gap is what the day's own items are against the week figure: over it means cut,
       // under it means add. It was req - week, and req is set to week three lines up, so it was
       // always 0 and the suggestion it feeds could never fire.
-      out.gap[x] = out.planItems[x] - out.week[x];
+      out.gap[x] = (out.week[x] == null) ? null : out.planItems[x] - out.week[x];
       out.todo[x] = 0;
     });
     out.lines.forEach(function (l) { if (l.kind === 'todo') ['k', 'p', 'c', 'f'].forEach(function (x) { if (l.m[x] != null) out.todo[x] += l.m[x]; }); });
@@ -19065,6 +19228,13 @@ window.LB_NUTRITION = {
     // wants to check one
     h += '<details class="lgdetails"><summary class="lgsum">' + LB('bar.details') + '</summary>' + receiptHTML(L, dk) + '</details>';
     function row(name, a, b, c, unit, tap) {
+      if (a == null) {
+        // the plan declares no target for this macro, so the bar does not invent one: eaten stands,
+        // required and left read as a dash
+        return '<div class="lgrow"><span class="lgname">' + name + '</span>' +
+          '<b class="lv none">\u2014</b><b class="lv">' + r0(b) + '<i>' + unit + '</i></b>' +
+          '<b class="lv none">\u2014</b></div>';
+      }
       var over = r0(c) < 0;
       var cls = over ? 'over' : '';
       return '<div class="lgrow"><span class="lgname">' + name + '</span>' +
@@ -19194,8 +19364,8 @@ window.LB_NUTRITION = {
     };
     h += eq(LB('bar.kcal'), L.req.k, L.eaten.k, L.rem.k, '');
     h += eq(LB('bar.protein'), L.req.p, L.eaten.p, L.rem.p, LB('bar.unit.g'));
-    h += eq(LB('bar.carbs'), L.req.c, L.eaten.c, L.rem.c, LB('bar.unit.g'));
-    h += eq(LB('bar.fat'), L.req.f, L.eaten.f, L.rem.f, LB('bar.unit.g'));
+    if (L.req.c != null) h += eq(LB('bar.carbs'), L.req.c, L.eaten.c, L.rem.c, LB('bar.unit.g'));
+    if (L.req.f != null) h += eq(LB('bar.fat'), L.req.f, L.eaten.f, L.rem.f, LB('bar.unit.g'));
     if (L.mismatch) h += '<p class="lgrwarn">' + LB('rec.warn') + '</p>';
     h += '</div>';
     return h + '</div>';
@@ -21964,8 +22134,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
         mm.items = (m.items || []).map(function (it) { var x = {}; Object.keys(it).forEach(function (k) { x[k] = it[k]; }); return x; });
         return mm;
       });
-      if (window.lbSetDayMeals) window.lbSetDayMeals(d, cloned, 'diet', { confirm: true });
-      else d.meals = cloned;
+      window.lbSetDayMeals(d, cloned, 'diet', { confirm: true });
       if (day.targetKcal != null && isFinite(Number(day.targetKcal))) d.targetKcal = Math.round(Number(day.targetKcal) + kd);
       if (day.targetProtein != null && isFinite(Number(day.targetProtein))) d.targetProtein = r1(Number(day.targetProtein) + pd);
       // The day's own figure moves with the system as well. It is the number the Today card prints,
@@ -22398,7 +22567,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
         var footHTML = foot ? foot.outerHTML : '';
         view.innerHTML = (tab === 'sysedit'
           ? (window.viewSysEdit ? window.viewSysEdit() : '')
-          : window.viewDietPlan()) + footHTML;
+          : window.viewDietPlan() + (window.lbQtyCard ? window.lbQtyCard() : '')) + footHTML;
         var intro = document.getElementById('introLine');
         if (intro) intro.textContent = (tab === 'sysedit')
           ? T('Every day, every meal, every item: change it here and the day adds up again.',
@@ -22743,8 +22912,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       if (own) { sd.targetK = Math.round(tK); sd.targetP = Math.round(tP * 10) / 10; }
       // One writer. His own edited copy comes back as his ('user'); a system menu is 'system', and a
       // day he edited is kept rather than replaced unless the apply carries a confirmation.
-      if (window.lbSetDayMeals) window.lbSetDayMeals(day, sd.meals, own ? 'user' : 'system', { confirm: !!own });
-      else { day.meals = sd.meals; day.carbs = sd.plate.c; day.fat = sd.plate.f; }
+      window.lbSetDayMeals(day, sd.meals, own ? 'user' : 'system', { confirm: !!own });
       day.targetKcal = sd.targetK;
       day.targetProtein = sd.targetP;
       var from = mins(f.from), to = mins(f.to);
@@ -22823,14 +22991,18 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   // could supply, so a day that cannot be totalled exactly says so instead of looking complete.
   window.lbDayPlate = function (day) {
     var k = 0, p = 0, c = 0, f = 0, fib = 0, items = 0, missing = 0, fibMissing = 0;
+    var missingList = [];
     ((day && day.meals) || []).forEach(function (m) {
       (m && m.items || []).forEach(function (it) {
         items++;
         var v = itemVals(it);
-        if (v.k == null) missing++; else k += v.k;
-        if (v.p == null) missing++; else p += v.p;
-        if (v.c == null) missing++; else c += v.c;
-        if (v.f == null) missing++; else f += v.f;
+        var miss = [];
+        if (v.k == null) { missing++; miss.push('k'); } else k += v.k;
+        if (v.p == null) { missing++; miss.push('p'); } else p += v.p;
+        if (v.c == null) { missing++; miss.push('c'); } else c += v.c;
+        if (v.f == null) { missing++; miss.push('f'); } else f += v.f;
+        if (miss.length) missingList.push({ slot: String(m.title || m.slot || ''), name: String(it.n || it.name || ''),
+          q: String(it.q || (it.raw ? it.raw + ' g' : '')), fields: miss });
         if (typeof itemMacros === 'function') {
           var mm = null;
           try { mm = itemMacros(it); } catch (e) { mm = null; }
@@ -22839,7 +23011,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       });
     });
     return { k: Math.round(k), p: r1(p), c: r1(c), f: r1(f),
-      items: items, missing: missing, fibre: r1(fib), fibMissing: fibMissing };
+      items: items, missing: missing, missingList: missingList, fibre: r1(fib), fibMissing: fibMissing };
   };
 
   // One day, one answer. The target is the day's own stated target (targetKcal, falling back to kcal
@@ -22852,7 +23024,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     var macroKcal = Math.round(pl.p * 4 + pl.c * 4 + pl.f * 9);
     return {
       kcal: pl.k, protein: pl.p, carbs: pl.c, fat: pl.f,
-      items: pl.items, missing: pl.missing, fibre: pl.fibre, fibMissing: pl.fibMissing,
+      items: pl.items, missing: pl.missing, missingList: pl.missingList, fibre: pl.fibre, fibMissing: pl.fibMissing,
       macroKcal: macroKcal,
       targetKcal: tk == null ? null : Math.round(tk),
       targetProtein: tp == null ? null : r1(tp),
@@ -22877,18 +23049,16 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     }
     day.meals = meals || [];
     day.mealsSrc = String(src || '');
+    delete day.mealsKept;                 // a real write means the earlier refusal no longer stands
     if (src === 'user') day.mealsUser = true;
     if (opts.clearUser) delete day.mealsUser;
-    // The day's four figures come from its own food, in the same step that writes the food, so no
-    // figure is left behind by a writer that ran earlier. A day whose items cannot all be totalled
-    // keeps its stored figures and is marked partial instead of being written down.
+    // The plate is kept beside the plan, never on top of it. day.kcal, day.protein, day.carbs and
+    // day.fat are what the plan declares and are the only denominators the app may use; the food's
+    // own totals live in day.plate and are computed live by lbDayPlate. Writing them into the declared
+    // fields is what made a target move when the food moved.
     var m = window.lbDayMath(day);
-    if (!m.missing) {
-      day.kcal = m.kcal; day.protein = m.protein; day.carbs = m.carbs; day.fat = m.fat;
-      delete day.platePartial;
-    } else {
-      day.platePartial = m.missing;
-    }
+    day.plate = { k: m.kcal, p: m.protein, c: m.carbs, f: m.fat, missing: m.missing, at: Date.now() };
+    if (m.missing) day.platePartial = m.missing; else delete day.platePartial;
     return { applied: true, kept: false, src: src, plate: m };
   };
 
@@ -22900,6 +23070,267 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     m.staleProtein = (day && day.protein != null && Math.abs(Number(day.protein) - m.protein) > 0.5);
     return m;
   };
+})();
+
+/* ==================================================================================================
+   Phase 2b — the day whose data is not all there says so, and says which items are short.
+
+   The plate counts every figure no source could supply. When that count is not zero, the Food page
+   prints a chip under the calorie and macro rows, the totals carry a "≈", and the chip opens the list
+   of the exact items and which of the four figures each one is missing. When every item is complete
+   the chip is not rendered at all, so it removes itself without anything having to clean it up.
+   Nothing is filled in, nothing is guessed, and no item or stored figure is touched.
+   ================================================================================================== */
+(function () {
+  'use strict';
+  var lastDay = null;
+  function A() { try { return !!(window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e) { return false; } }
+  function T(en, ar) { return A() ? ar : en; }
+  function esc3(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function LBf(k, en, ar) { try { if (window.LB) return window.LB(k); } catch (e) {} return A() ? ar : en; }
+  function fieldName(f) {
+    if (f === 'k') return LBf('bar.kcal', 'calories', '\u0627\u0644\u0633\u0639\u0631\u0627\u062a');
+    if (f === 'p') return LBf('bar.protein', 'protein', '\u0627\u0644\u0628\u0631\u0648\u062a\u064a\u0646');
+    if (f === 'c') return LBf('bar.carbs', 'carbs', '\u0627\u0644\u0643\u0627\u0631\u0628');
+    return LBf('bar.fat', 'fat', '\u0627\u0644\u062f\u0647\u0648\u0646');
+  }
+
+  // platePartial is recalculated from the day's own items every time the day is looked at, so it can
+  // never be left behind by a writer that ran earlier: a day that gains complete data loses the mark,
+  // and a day that loses it gains the mark, with nothing having to remember to update a flag.
+  window.lbRefreshDay = function (day) {
+    if (!day) return 0;
+    var pl = window.lbDayPlate(day);
+    if (pl.missing) day.platePartial = pl.missing; else delete day.platePartial;
+    return pl.missing;
+  };
+
+  // The chip, or nothing at all when the day is complete. It is driven by platePartial, refreshed here.
+  window.lbApproxHTML = function (day, mode) {
+    if (day) lastDay = day;
+    var d = day || lastDay;
+    if (window.lbRefreshDay) window.lbRefreshDay(d);
+    var pl = window.lbDayPlate(d);
+    if (!pl.missing) return '';
+    if (mode === 'card') {
+      return '<button type="button" class="lbapprox is-card" data-lbapprox="1" aria-haspopup="dialog">' +
+        '<b>\u2248 ' + esc3(T('Approximate', '\u062a\u0642\u0631\u064a\u0628\u064a')) + '</b></button>';
+    }
+    return '<button type="button" class="lbapprox" data-lbapprox="1" aria-haspopup="dialog">' +
+      '<b>\u2248 ' + esc3(T('Approximate', '\u062a\u0642\u0631\u064a\u0628\u064a')) + '</b>' +
+      '<span>' + esc3(T('some items have no figures', '\u0641\u064a\u0647 \u0623\u0635\u0646\u0627\u0641 \u0646\u0627\u0642\u0635\u0629 \u0628\u064a\u0627\u0646\u0627\u062a')) + '</span></button>';
+  };
+
+  window.lbApproxSheetHTML = function (day) {
+    var pl = window.lbDayPlate(day || lastDay);
+    var rows = pl.missingList || [];
+    var h = '<div class="sheetcard lbapproxcard" role="dialog" aria-modal="true"' + (A() ? ' dir="rtl"' : '') + '>' +
+      '<div class="sheethead"><div><p class="label">' + esc3(T('Incomplete data', '\u0628\u064a\u0627\u0646\u0627\u062a \u0646\u0627\u0642\u0635\u0629')) + '</p>' +
+      '<h3>' + esc3(T('What is missing from this day', '\u0627\u0644\u0646\u0627\u0642\u0635 \u0641\u064a \u0627\u0644\u064a\u0648\u0645 \u062f\u0647')) + '</h3></div>' +
+      '<button type="button" class="sheetx" data-lbapproxclose aria-label="' + esc3(T('Close', '\u0627\u0642\u0641\u0644')) + '">\u2715</button></div>' +
+      '<p class="cap">' + esc3(T('The totals on this page are estimates, not exact figures. The items below have no value for at least one of calories, protein, carbs or fat, so they add less than the day really holds. Nothing is guessed to fill the gap.',
+        '\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u0627\u062a \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u062f\u064a \u062a\u0642\u062f\u064a\u0631\u064a\u0629 \u0645\u0634 \u062f\u0642\u064a\u0642\u0629. \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0627\u0644\u0644\u064a \u062a\u062d\u062a \u0645\u0641\u064a\u0647\u0627\u0634 \u0642\u064a\u0645\u0629 \u0644\u0648\u0627\u062d\u062f \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u0633\u0639\u0631\u0627\u062a \u0623\u0648 \u0627\u0644\u0628\u0631\u0648\u062a\u064a\u0646 \u0623\u0648 \u0627\u0644\u0643\u0627\u0631\u0628 \u0623\u0648 \u0627\u0644\u062f\u0647\u0648\u0646\u060c \u0641\u0628\u062a\u0636\u064a\u0641 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u0644\u064a \u0627\u0644\u064a\u0648\u0645 \u0641\u064a\u0647 \u0641\u0639\u0644\u0627\u064b. \u0648\u0645\u0641\u064a\u0634 \u0631\u0642\u0645 \u0627\u062a\u062e\u0645\u0651\u0646 \u0639\u0634\u0627\u0646 \u064a\u062a\u0642\u0641\u0644 \u0627\u0644\u0641\u0631\u0642.')) + '</p>';
+    if (!rows.length) {
+      h += '<p class="cap">' + esc3(T('Every item on this day carries all four figures.', '\u0643\u0644 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0641\u064a \u0627\u0644\u064a\u0648\u0645 \u062f\u0647 \u0641\u064a\u0647\u0627 \u0627\u0644\u0623\u0631\u0628\u0639 \u0623\u0631\u0642\u0627\u0645.')) + '</p>';
+    } else {
+      h += '<div class="lbapproxlist">';
+      rows.forEach(function (r) {
+        var names = (r.fields || []).map(fieldName).join(A() ? '\u060c ' : ', ');
+        h += '<div class="lbapproxrow"><b>' + esc3(r.name || '') + '</b>' +
+          '<span>' + esc3([r.slot, r.q].filter(Boolean).join(' \u00b7 ')) + '</span>' +
+          '<span>' + esc3(T('Missing: ', '\u0627\u0644\u0646\u0627\u0642\u0635: ') + names) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+    return h;
+  };
+
+  window.lbApproxOpen = function (day) {
+    var s = document.getElementById('sheet');
+    if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.appendChild(s); }
+    s.className = 'sheet is-open';
+    s.innerHTML = window.lbApproxSheetHTML(day || lastDay);
+  };
+  function closeApprox() {
+    var s = document.getElementById('sheet');
+    if (s) { s.className = 'sheet'; s.innerHTML = ''; }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-lbapprox]')) { e.preventDefault(); window.lbApproxOpen(lastDay); return; }
+    if (t.closest('[data-lbapproxclose]')) { e.preventDefault(); closeApprox(); return; }
+  }, false);
+})();
+
+/* Adjusted quantities: the plan's own food, weighed so each day reaches its declared targets.
+   Targets never move. Originals are copied before the first change; one tap restores them. */
+(function () {
+  'use strict';
+  var QTY = {"2026-12-12": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-13": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-14": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-15": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-16": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-17": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-18": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 24.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 60}}, "2026-12-19": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-20": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-21": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-22": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-23": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-24": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-25": {"Meal 2#Rice, cooked": 120.0, "Meal 2#Banana": 120.0, "Meal 2#Mixed nuts, oil roasted": 32.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD_E": {"slot": "Meal 1", "n": "Egg, whole", "g": 61}}, "2026-12-26": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2026-12-27": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2026-12-28": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2026-12-29": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2026-12-30": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2026-12-31": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2027-01-01": {"Meal 2#Rice, cooked": 90.0, "Meal 2#Olive oil": 18.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}}, "2027-01-02": {"Meal 2#Olive oil": 16.0, "Meal 2#Rice, cooked": 90.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 39}}, "2027-01-03": {"Meal 2#Olive oil": 16.0, "Meal 2#Rice, cooked": 90.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 39}}, "2027-01-04": {"Meal 2#Olive oil": 16.0, "Meal 2#Rice, cooked": 90.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 39}}, "2027-01-05": {"Meal 2#Olive oil": 16.0, "Meal 2#Rice, cooked": 90.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 39}}, "2027-01-06": {"Meal 2#Olive oil": 16.0, "Meal 2#Rice, cooked": 90.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 39}}, "2027-01-07": {"Meal 2#Olive oil": 16.0, "Meal 2#Rice, cooked": 90.0, "Meal 2#Mixed nuts, oil roasted": 12.0, "Meal 2#Banana": 120.0, "ADD_Y": {"slot": "Meal 1", "n": "YOPOLIS PRO", "g": 165}, "ADD": {"slot": "Meal 2", "n": "Chicken breast", "g": 39}}};
+  var PG = { 'YOPOLIS PRO': [0.958, 0.121, 0.048, 0.031],
+             'Egg, whole':  [1.43, 0.125, 0.007, 0.095],
+             'Chicken breast': [1.653, 0.31, 0.0, 0.036] };
+  var ARN = { 'YOPOLIS PRO': '\u064a\u0648\u0628\u0648\u0644\u064a\u0633 \u0628\u0631\u0648',
+              'Egg, whole': '\u0628\u064a\u0636\u0629 \u0643\u0627\u0645\u0644\u0629',
+              'Chicken breast': '\u0635\u062f\u0631 \u0641\u0631\u0627\u062e' };
+  function A() { try { return !!(window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e) { return false; } }
+  function T(en, ar) { return A() ? ar : en; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  function planObj() {
+    try {
+      var cp = state.customPlans || {};
+      if (Array.isArray(cp)) { for (var i = 0; i < cp.length; i++) if (cp[i] && cp[i].id === state.activePlanId) return cp[i]; return cp[0]; }
+      return cp[state.activePlanId] || cp[Object.keys(cp)[0]];
+    } catch (e) { return null; }
+  }
+  function dayLists() {
+    var out = [], P = planObj();
+    if (P && P.days && P.days.length) out.push(P.days);
+    try {
+      var L = (typeof PLAN !== 'undefined' && PLAN) ? PLAN.days : null;
+      if (L && L.length && out.indexOf(L) < 0) out.push(L);
+      if (L && L.__own && out.indexOf(L.__own) < 0) out.push(L.__own);
+    } catch (e) {}
+    return out;
+  }
+  function eachItem(fn) {
+    dayLists().forEach(function (days) {
+      days.forEach(function (day) {
+        (day.meals || []).forEach(function (m) { (m.items || []).forEach(function (it) { fn(day, m, it); }); });
+      });
+    });
+  }
+
+  window.lbFixApple = function () {
+    var n = 0;
+    eachItem(function (day, m, it) {
+      if (String(it.n || '').toLowerCase() !== 'apple') return;
+      if (Number(it.raw) > 0) return;
+      it.raw = 182; it.g = 182;
+      if (!it.q || !/\d/.test(String(it.q))) it.q = '182 g';
+      n++;
+    });
+    if (n) { try { saveState(); } catch (e) {} }
+    return n;
+  };
+
+  function addItem(day, add) {
+    var target = null;
+    (day.meals || []).forEach(function (m) { if (!target && String(m.slot) === String(add.slot)) target = m; });
+    if (!target) target = (day.meals || [])[0];
+    if (!target) return false;
+    var exists = (target.items || []).filter(function (x) { return x && x.n === add.n && x.lbAdded; })[0];
+    if (exists) return false;
+    var g = Math.round(add.g);
+    var it = { n: add.n, ar: ARN[add.n] || '', q: g + ' g', raw: g, g: g, lbAdded: true };
+    var pg = PG[add.n];
+    if (pg) {
+      it.kcal = Math.round(g * pg[0]);
+      it.protein = Math.round(g * pg[1] * 10) / 10;
+      it.cb = Math.round(g * pg[2] * 10) / 10;
+      it.f = Math.round(g * pg[3] * 10) / 10;
+    }
+    target.items = target.items || [];
+    target.items.push(it);
+    return true;
+  }
+
+  window.lbQtyOn = function () { try { return !!state.qtyAdjusted; } catch (e) { return false; } };
+
+  window.lbQtyApply = function () {
+    try { window.lbFixApple(); } catch (e) {}
+    var moved = 0;
+    state.qtyOrig = state.qtyOrig || {};
+    dayLists().forEach(function (days) {
+      days.forEach(function (day) {
+        var tbl = day && QTY[day.d];
+        if (!tbl) return;
+        var orig = state.qtyOrig[day.d] = state.qtyOrig[day.d] || {};
+        (day.meals || []).forEach(function (m) {
+          (m.items || []).forEach(function (it) {
+            var k = m.slot + '#' + it.n;
+            if (tbl[k] == null) return;
+            var was = Number(it.raw != null ? it.raw : it.g) || 0;
+            if (!was) return;
+            if (!(k in orig)) orig[k] = { g: was, k: it.kcal, p: it.protein, cb: it.cb, f: it.f, q: it.q };
+            var g = Math.round(tbl[k]);
+            if (g === was) return;
+            var r = g / was;
+            it.raw = g; it.g = g;
+            it.q = g + (/ml/i.test(String(it.q || '')) ? ' ml' : ' g');
+            if (it.kcal != null) it.kcal = Math.round(Number(it.kcal) * r);
+            if (it.protein != null) it.protein = Math.round(Number(it.protein) * r * 10) / 10;
+            if (it.cb != null) it.cb = Math.round(Number(it.cb) * r * 10) / 10;
+            if (it.f != null) it.f = Math.round(Number(it.f) * r * 10) / 10;
+            moved++;
+          });
+        });
+        ['ADD_Y', 'ADD_E', 'ADD'].forEach(function (ak) {
+          if (!tbl[ak]) return;
+          if (addItem(day, tbl[ak])) {
+            orig.__added = orig.__added || [];
+            if (orig.__added.indexOf(tbl[ak].slot + '#' + tbl[ak].n) < 0) orig.__added.push(tbl[ak].slot + '#' + tbl[ak].n);
+            moved++;
+          }
+        });
+      });
+    });
+    state.qtyAdjusted = 1;
+    try { saveState(); } catch (e) {}
+    try { render(); } catch (e) {}
+    return { ok: true, moved: moved };
+  };
+
+  window.lbQtyRevert = function () {
+    var orig = state.qtyOrig || {}, back = 0;
+    dayLists().forEach(function (days) {
+      days.forEach(function (day) {
+        var o = orig[day && day.d]; if (!o) return;
+        if (o.__added) (day.meals || []).forEach(function (m) { m.items = (m.items || []).filter(function (x) { return !(x && x.lbAdded); }); });
+        (day.meals || []).forEach(function (m) {
+          (m.items || []).forEach(function (it) {
+            var k = m.slot + '#' + it.n;
+            if (o[k] == null) return;
+            var rec = (typeof o[k] === 'object') ? o[k] : { g: o[k] };
+            it.raw = rec.g; it.g = rec.g;
+            it.q = (rec.q != null) ? rec.q : (rec.g + (/ml/i.test(String(it.q || '')) ? ' ml' : ' g'));
+            if (rec.k !== undefined) it.kcal = rec.k;
+            if (rec.p !== undefined) it.protein = rec.p;
+            if (rec.cb !== undefined) it.cb = rec.cb;
+            if (rec.f !== undefined) it.f = rec.f;
+            back++;
+          });
+        });
+      });
+    });
+    state.qtyAdjusted = 0;
+    try { saveState(); } catch (e) {}
+    try { render(); } catch (e) {}
+    return { ok: true, back: back };
+  };
+
+  window.lbQtyCard = function () {
+    var on = window.lbQtyOn();
+    return '<div class="pcard lbqty" id="lbqtycard"><div class="lbh"><span class="lbl">' +
+      esc(T('Adjusted quantities', '\u0643\u0645\u064a\u0627\u062a \u0645\u0639\u062f\u0651\u0644\u0629')) + '</span></div>' +
+      '<p class="cap">' + esc(T('The targets stay as the plan declares them. This weighs the plan\u2019s own foods so each day reaches 1,600 kcal, 169 g protein, 121 g carbs and 50 g fat, with one cup of Greek yoghurt, an egg where it helps and chicken for the rest. Nothing is removed and no target moves.',
+        '\u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u0632\u064a \u0645\u0627 \u0627\u0644\u062e\u0637\u0629 \u0628\u062a\u0642\u0648\u0644. \u062f\u0647 \u0628\u064a\u0639\u062f\u0651\u0644 \u0648\u0632\u0646 \u0623\u0643\u0644 \u0627\u0644\u062e\u0637\u0629 \u0646\u0641\u0633\u0647 \u0639\u0634\u0627\u0646 \u0643\u0644 \u064a\u0648\u0645 \u064a\u0648\u0635\u0644 1,600 \u0633\u0639\u0631\u0629 \u0648 169 \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646 \u0648 121 \u0643\u0627\u0631\u0628 \u0648 50 \u062f\u0647\u0648\u0646\u060c \u0628\u0643\u0648\u0628 \u0632\u0628\u0627\u062f\u064a \u064a\u0648\u0646\u0627\u0646\u064a \u0648\u0628\u064a\u0636\u0629 \u0644\u0648 \u0644\u0632\u0645 \u0648\u0641\u0631\u0627\u062e \u0644\u0644\u0628\u0627\u0642\u064a. \u0645\u0641\u064a\u0634 \u0635\u0646\u0641 \u0628\u064a\u062a\u0634\u0627\u0644 \u0648\u0645\u0641\u064a\u0634 \u0647\u062f\u0641 \u0628\u064a\u062a\u062d\u0631\u0643.')) + '</p>' +
+      '<div class="btnrow">' + (on
+        ? '<button type="button" class="primary" data-lbqty="revert">' + esc(T('Back to the original grams', '\u0631\u062c\u0648\u0639 \u0644\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0623\u0635\u0644\u064a\u0629')) + '</button>'
+        : '<button type="button" class="primary" data-lbqty="apply">' + esc(T('Use the adjusted grams', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0645\u0639\u062f\u0651\u0644\u0629')) + '</button>') +
+      '</div><p class="cap">' + esc(on ? T('On now. The original grams are kept.', '\u0645\u062a\u0641\u0639\u0651\u0644\u0629 \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u0645\u062d\u0641\u0648\u0638\u0629.') : T('Off. The plan is as Ziad wrote it.', '\u0645\u0637\u0641\u064a\u0629. \u0627\u0644\u062e\u0637\u0629 \u0632\u064a \u0645\u0627 \u0632\u064a\u0627\u062f \u0643\u062a\u0628\u0647\u0627.')) + '</p></div>';
+  };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('[data-lbqty]'); if (!b) return;
+    e.preventDefault();
+    if (b.getAttribute('data-lbqty') === 'apply') window.lbQtyApply(); else window.lbQtyRevert();
+  }, false);
+  try { if (document.readyState !== 'loading') window.lbFixApple(); else document.addEventListener('DOMContentLoaded', function () { window.lbFixApple(); }); } catch (e) {}
 })();
 
 /* ---- nuts and Ramadan drinks (16 Dec 2026): the nuts section and the drinks he asked for ----
@@ -25476,6 +25907,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function afterAuth() {
     if (!user) return;
     var go = function () {
+      // Nothing about this person is decided until the account's copy has been read: not whether the
+      // details form is needed, not whether to go into the app. A read that failed, or one that has
+      // not finished, leaves the wait screen up with a Retry instead of a guess.
+      var st = '';
+      try { st = window.lbReadStatus ? window.lbReadStatus() : ''; } catch (e) { st = ''; }
+      if (st && st !== 'ok' && st !== 'missing') {
+        try { if (window.lbShowReadWait) window.lbShowReadWait(); } catch (e) {}
+        return;
+      }
       var need = false;
       try { need = !!(window.lbNeedProfile && window.lbNeedProfile()); } catch (e) {}
       if (need) { try { if (window.lbAcctProfile) window.lbAcctProfile(); } catch (e) {} return; }
@@ -25572,18 +26012,24 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   function signOut() {
     if (!auth) return;
-    // Nothing is deleted on this phone until the account has a confirmed copy of it. If the copy
-    // cannot be confirmed, the sign-out stops and says so rather than losing the plan with the
-    // session.
+    // Leaving is always possible, in every state of the data gate: an account that cannot be read is
+    // still an account the person is allowed to leave. The save is best effort and writes nothing
+    // when the account was never read in this session, and nothing on this phone is deleted here.
+    window.__lbSigningOut = true;
+    // Any read still in the air is invalidated now, before the session goes, so a late answer cannot
+    // reopen the account that is being left.
+    try { if (window.lbEndReadSession) window.lbEndReadSession(); } catch (e) {}
     var pre = null;
     try { pre = window.lbBeforeSignOut && window.lbBeforeSignOut(); } catch (e) {}
     var after = function (ok) {
-      if (!ok) { note('signout-unsaved'); return; }
       auth.signOut().then(function () {
         user = null;
         clearNote();
-        try { render(); } catch (e) {}
-      }).catch(function () {});
+        try { if (window.lbEndReadSession) window.lbEndReadSession(); } catch (e) {}
+        // The screen is the gate's to paint: signed out, that is the sign-in screen. The app is not
+        // repainted on the way out.
+        try { if (window.lbGateChanged) window.lbGateChanged(); } catch (e) {}
+      }).catch(function () { window.__lbSigningOut = false; });
     };
     if (pre && pre.then) pre.then(after, function () { after(false); }); else after(true);
   }
@@ -26014,8 +26460,41 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // The profile form is step 1 whenever the profile is not complete, accounts or not: the app cannot
   // compute a day without height, weight, age and sex, so the first thing after the welcome is the
   // form, then the diet, then the training. When the profile is already there the counter skips it.
-  function stepOffNow() { return profComplete() ? 1 : 2; }
-  function stepsTotalNow() { return IDS.length + (profComplete() ? 0 : 1); }
+  // One flow, one total. The profile screen is the first step only when the profile is missing, and
+  // the wizard's own steps follow it. Before this, the account form printed a hardcoded "1 of 3" while
+  // the wizard computed its own total, so the same flow read 1 of 3, then 1 of 2, then 2 of 2.
+  function stepOffNow() { return profComplete() ? 0 : 1; }
+  function stepsTotalNow() { return stepOffNow() + IDS.length; }
+  // The flow's length is frozen the moment the profile screen is shown, and every later screen reads
+  // that stored number. Computing it live from profComplete() made the total shrink from 3 to 2 the
+  // instant the profile was saved, so the counter moved under him mid-flow.
+  function flowTotal() {
+    var t = 0, on = null;
+    try { on = state.onboard || null; t = Number(on && on.total) || 0; } catch (e) { t = 0; }
+    if (!t || (on && on.active === false)) t = stepsTotalNow();
+    return t;
+  }
+  // The offset is frozen with the total, for the same reason and at the same moment. Reading it live
+  // from profComplete() took it from 1 to 0 the instant the details form was filled, so the screen
+  // after the form restarted at 1 of 3 and the last screen said 2 of 3 while its button already said
+  // Open the app. Three screens are three steps: 1 of 3 details, 2 of 3 diet, 3 of 3 training.
+  function flowOff() {
+    var on = null, t = 0;
+    try { on = state.onboard || null; t = Number(on && on.total) || 0; } catch (e) { on = null; t = 0; }
+    if (on && typeof on.off === 'number') return on.off;
+    if (t) return Math.max(0, t - IDS.length);
+    return stepOffNow();
+  }
+  // A run that is starting now writes its own length and offset; a run that is being resumed reads
+  // the ones it already wrote. Called from the two places a run can start.
+  function flowBegin() {
+    var o = ob();
+    if (!o.total || typeof o.off !== 'number') {
+      o.total = stepsTotalNow();
+      o.off = stepOffNow();
+    }
+    return o;
+  }
 
   var COPY = {
     profile: { why: ['Your details set your food and your training, and they stay on your phone.',
@@ -26329,9 +26808,11 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var missing = acctMissing();
     var g = null;
     try { g = window.lbSession && window.lbSession(); } catch (e) {}
+    // the flow starts here: its length is written down once and never recomputed
+    try { flowBegin(); } catch (e) {}
     return '<div class="lbt-screen on lbt-acctscr" data-scr="acctprofile">' +
       '<div class="lbt-acctbody">' +
-        '<p class="lbt-wkick">' + esc(T('Step 1 of 3 \u00b7 Your details', '\u0627\u0644\u062e\u0637\u0648\u0629 1 \u0645\u0646 3 \u00b7 \u0628\u064a\u0627\u0646\u0627\u062a\u0643')) + '</p>' +
+        '<p class="lbt-wkick">' + esc(T('Step 1 of ' + flowTotal() + ' \u00b7 Your details', '\u0627\u0644\u062e\u0637\u0648\u0629 1 \u0645\u0646 ' + flowTotal() + ' \u00b7 \u0628\u064a\u0627\u0646\u0627\u062a\u0643')) + '</p>' +
         '<h1 class="lbt-wname lbt-wname2">' + esc(T('Once, and it stays on your phone', '\u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0648\u0628\u062a\u0641\u0636\u0644 \u0639\u0644\u0649 \u062a\u0644\u064a\u0641\u0648\u0646\u0643')) + '</h1>' +
         '<div class="lbt-pfp">' +
           '<button type="button" class="lbt-avabig" data-tour="acctphoto">' +
@@ -26458,13 +26939,13 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   function barHTML(i) {
     var dots = '';
-    var nOff = stepOffNow(), nTotal = stepsTotalNow();
-    for (var k = 0; k < nTotal; k++) dots += '<i class="' + (k === i + nOff - 1 ? 'on' : '') + '"></i>';
+    var nOff = flowOff(), nTotal = flowTotal();
+    for (var k = 0; k < nTotal; k++) dots += '<i class="' + (k === i + nOff ? 'on' : '') + '"></i>';
     return '<div class="lbt-top">' +
       '<button type="button" class="lbt-back" data-tour="back" aria-label="' + esc(T('Back', 'رجوع')) + '">' +
         (isAr() ? '&#8594;' : '&#8592;') + '</button>' +
-      '<div class="lbt-dots"><b>' + esc(isAr() ? 'الخطوة ' + N(i + nOff) + ' من ' + N(nTotal)
-                                               : 'Step ' + (i + nOff) + ' of ' + nTotal) + '</b>' + dots + '</div>' +
+      '<div class="lbt-dots"><b>' + esc(isAr() ? 'الخطوة ' + N(i + nOff + 1) + ' من ' + N(nTotal)
+                                               : 'Step ' + (i + nOff + 1) + ' of ' + nTotal) + '</b>' + dots + '</div>' +
       (IDS[i] === 'diet' || IDS[i] === 'splits'
         ? '<span class="lbt-skip2 lbt-skipgone" aria-hidden="true"></span>'
         : '<button type="button" class="lbt-skip2" data-tour="skip">' + esc(T('Skip', '\u062a\u062e\u0637\u064a')) + '</button>') + '</div>';
@@ -26732,9 +27213,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   function go(i) {
     var o = ob();
+    var starting = !o.active;
     o.active = true;
     o.seen = true;
     o.step = Math.max(0, Math.min(IDS.length - 1, i));
+    if (starting) { o.total = 0; o.off = undefined; }
+    if (starting) flowBegin();
     save();
     tab = 'welcome';
     show(i);
@@ -27115,7 +27599,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         go(Math.max(0, Math.min(IDS.length - 1, Number(o0.step) || 0)));
         return;
       }
-      o0.active = true; o0.seen = true; o0.step = 0;
+      o0.active = true; o0.seen = true; o0.step = 0; o0.total = 0; o0.off = undefined; flowBegin();
       save();
       tab = 'welcome';
       showWelcome();
@@ -27339,14 +27823,30 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   window.lbHasPlan = function () { return hasPlan(state); };
 
+  // A section that moved while this account's copy had not been read: recorded, never sent.
+  function markDirty(names) {
+    if (!names || !names.length) return;
+    var m = meta();
+    m.dirtyUnread = m.dirtyUnread || {};
+    var t = nowMs();
+    names.forEach(function (n) { m.dirtyUnread[n] = t; });
+    save();
+  }
+  window.lbDirtyUnread = function () { try { return meta().dirtyUnread || {}; } catch (e) { return {}; } };
+
   // ---- a changed section gets a new timestamp, with no hooks in the writers ----
   var baselined = false;
+  // The detector does not guess when the phone's own store has finished loading: the load path says
+  // so, once, at the point every section has been applied. Until then nothing is marked, so a partial
+  // state can never turn the sections that arrive afterwards into edits.
+  var baselineReady = false;
   function detect() {
     var m = meta(), changed = [];
     // The first look after a page load only takes a baseline. The app normalises its own state as it
     // boots - plans are repaired, defaults are filled - and none of that is the person editing
     // anything. Without this line a reload would push every section as if it had just been changed.
     if (!baselined) {
+      if (!baselineReady) return changed;
       Object.keys(SECTIONS).forEach(function (name) {
         m.hash[name] = h(secJSON(name));
         if (!m.ts[name]) m.ts[name] = 0;
@@ -27356,10 +27856,43 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     }
     Object.keys(SECTIONS).forEach(function (name) {
       var hh = h(secJSON(name));
-      if (m.hash[name] !== hh) { m.hash[name] = hh; m.ts[name] = nowMs(); changed.push(name); }
+      if (m.hash[name] !== hh) { m.hash[name] = hh; m.ts[name] = nowMs(); if (isPending(name)) changed.push(name); }
     });
     return changed;
   }
+
+  // ---- the baseline, taken once, from a store that has actually finished loading -----------------
+  // Called by the load path at the moment every section of this account's own store has been applied.
+  // It sets the baseline and nothing else: it never clears a pending change, never resets a
+  // generation, never acknowledges a write, never sends anything. A section that was already pending
+  // keeps its pending state; a section that differs from the hashes this phone saved last time is a
+  // real edit made before the signal, so it is marked pending rather than absorbed.
+  window.lbSyncBaselineReady = function (uidv) {
+    var m = meta();
+    var u = String(uidv || '');
+    if (!u) return false;
+    if (String(uid() || '') !== u) return false;
+    if (baselineReady && String(m.baselineUid || '') === u) return true;
+    m.hash = m.hash || {}; m.gen = m.gen || {}; m.pending = m.pending || {};
+    Object.keys(SECTIONS).forEach(function (name) {
+      var hh = h(secJSON(name));
+      if (m.pending[name]) { m.hash[name] = hh; return; }
+      if (m.hash[name] !== undefined && m.hash[name] !== hh) {
+        // It changed since this phone last saved it, and the signal has only just arrived: that is a
+        // real edit made before the store finished loading, so it is recorded rather than absorbed.
+        m.dirtyUnread = m.dirtyUnread || {};
+        m.dirtyUnread[name] = nowMs();
+      }
+      m.hash[name] = hh;
+      if (!m.ts[name]) m.ts[name] = 0;
+    });
+    m.baselineUid = u;
+    baselined = true;
+    baselineReady = true;
+    save();
+    log('baseline taken from the loaded store');
+    return true;
+  };
 
   // ---- the wait screen: never show the previous person's numbers while another account loads ----
   var waiting = false;
@@ -27391,16 +27924,198 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   // ---- transport: one JSON blob per account, so the merge stays here and not in a query ----
   function url(u) { return BASE + '/projects/' + PROJECT + '/databases/(default)/documents/users/' + encodeURIComponent(u); }
-  function get(uidv) {
-    return token().then(function (t) {
-      return fetch(url(uidv), { headers: { Authorization: 'Bearer ' + t } });
-    }).then(function (r) {
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error('get ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      if (!j || !j.fields || !j.fields.blob) return null;
-      try { return JSON.parse(j.fields.blob.stringValue); } catch (e) { return null; }
+  // ---- reading the account's copy: four outcomes, never a guess --------------------------------
+  // A null used to stand for four different things at once: a real 404, a document with no blob, a
+  // blob that would not parse, and a read that never happened. Everything that decides "is this a new
+  // account" reads this result and nothing else, so the four are now told apart:
+  //   ok       a document that is this account's own, in the shape this app writes
+  //   missing  two genuine 404s on the same path, with the identity and the path both checked
+  //   foreign  a document that exists but cannot be recognised as this account's
+  //   failed   the read could not be trusted: status, body, timeout, network, or a disagreement
+  var READ_ATTEMPT = 0;
+  var READ_UID = '';
+  var READ_TIMEOUT = 8000;
+  var MISSING_RECHECK_MS = 1500;
+  function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  // The identity a read may be made for is the one the token belongs to, never a value from storage.
+  function authUid() {
+    try { var u = window.firebase && firebase.auth && firebase.auth().currentUser; if (u && u.uid) return u.uid; } catch (e) {}
+    try { var s = window.lbSession && window.lbSession(); return (s && s.uid) || ''; } catch (e) { return ''; }
+  }
+  function withTimeout(p, ms) {
+    return new Promise(function (res, rej) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, ms);
+      Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } },
+                             function (e) { if (!done) { done = true; clearTimeout(t); rej(e); } });
+    });
+  }
+  function readFailed(uidv, attempt, why, status) {
+    return { kind: 'failed', uid: uidv, attempt: attempt, status: status || 0, error: String(why || 'failed') };
+  }
+  function readForeign(uidv, attempt, why) {
+    return { kind: 'foreign', uid: uidv, attempt: attempt, status: 200, error: String(why || 'foreign') };
+  }
+  // What this app writes is { v, uid, savedAt, sec: { name: { ts, data } } } inside one string field.
+  // A document that does not carry an owner, or carries someone else's, is not this account's copy,
+  // however well formed the rest of it looks.
+  function classifyDoc(j, uidv, attempt) {
+    if (!isObj(j)) return readFailed(uidv, attempt, 'the body is not an object', 200);
+    var f = j.fields;
+    if (!isObj(f) || !f.blob || typeof f.blob.stringValue !== 'string') return readForeign(uidv, attempt, 'no blob field');
+    var doc = null;
+    try { doc = JSON.parse(f.blob.stringValue); } catch (e) { return readForeign(uidv, attempt, 'the blob is not json'); }
+    if (!isObj(doc)) return readForeign(uidv, attempt, 'the blob is not an object');
+    if (!isObj(doc.sec)) return readForeign(uidv, attempt, 'the blob carries no sections');
+    var owner = String(doc.uid || (doc.meta && doc.meta.owner) || '');
+    if (!owner) return readForeign(uidv, attempt, 'the copy names no owner');
+    if (owner !== uidv) return readForeign(uidv, attempt, 'the copy belongs to another account');
+    return { kind: 'ok', uid: uidv, attempt: attempt, status: 200, doc: doc, updateTime: String(j.updateTime || '') };
+  }
+  function readOnce(uidv, attempt) {
+    var who = authUid();
+    if (!who || who !== uidv) return Promise.resolve(readFailed(uidv, attempt, 'not the authenticated account', 0));
+    var U = url(uidv);
+    // The path is checked against the constants the app ships with, so a wrong project, database or
+    // document path cannot produce a read that looks like an answer.
+    if (U.indexOf('/projects/' + PROJECT + '/databases/(default)/documents/users/') < 0 ||
+        U.slice(-(String(uidv).length + 1)) !== '/' + encodeURIComponent(uidv)) {
+      return Promise.resolve(readFailed(uidv, attempt, 'the document path is not the expected one', 0));
+    }
+    return withTimeout(token().then(function (t) {
+      return fetch(U, { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store' });
+    }), READ_TIMEOUT).then(function (r) {
+      if (!r || typeof r.status !== 'number') return readFailed(uidv, attempt, 'no http response', 0);
+      if (r.status === 404) return { kind: 'missing', uid: uidv, attempt: attempt, status: 404 };
+      if (r.status === 401 || r.status === 403) return readFailed(uidv, attempt, 'not allowed: ' + r.status, r.status);
+      if (!r.ok) return readFailed(uidv, attempt, 'unexpected status ' + r.status, r.status);
+      return withTimeout(r.text(), READ_TIMEOUT).then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { return readFailed(uidv, attempt, 'the body is not json', r.status); }
+        return classifyDoc(j, uidv, attempt);
+      });
+    }).catch(function (e) { return readFailed(uidv, attempt, (e && e.message) || 'network', 0); });
+  }
+  // One read, and for a 404 a second read of the same path after a moment: a 404 on its own is a
+  // candidate for "no account", never proof of it. Every result carries the attempt and the uid it
+  // was started for, and a result whose attempt or uid is no longer current is thrown away.
+  function readAccount(uidv) {
+    var attempt = ++READ_ATTEMPT;
+    READ_UID = uidv;
+    function current() { return attempt === READ_ATTEMPT && READ_UID === uidv && authUid() === uidv; }
+    return readOnce(uidv, attempt).then(function (r1) {
+      if (!current()) return { kind: 'stale', uid: uidv, attempt: attempt };
+      if (r1.kind !== 'missing') return r1;
+      return new Promise(function (res) { setTimeout(res, MISSING_RECHECK_MS); }).then(function () {
+        if (!current()) return { kind: 'stale', uid: uidv, attempt: attempt };
+        return readOnce(uidv, attempt);
+      }).then(function (r2) {
+        if (!current()) return { kind: 'stale', uid: uidv, attempt: attempt };
+        if (r2.kind === 'missing') return { kind: 'missing', uid: uidv, attempt: attempt, status: 404, confirmed: 2 };
+        return readFailed(uidv, attempt, 'the second read did not agree: ' + r2.kind, r2.status);
+      });
+    });
+  }
+  window.lbReadAccount = readAccount;
+  window.lbReadState = function () { return { attempt: READ_ATTEMPT, uid: READ_UID }; };
+
+  // ---- the read session: one status per account, for this page load only ------------------------
+  // idle -> reading -> ok | missing | failed | foreign. Only ok and missing open the gate. The status
+  // is tied to the uid it was made for: a status belonging to another account is not this account's,
+  // and a phone that has never been read for this account has no status at all.
+  var READ = { uid: '', status: 'idle', attempt: 0, at: 0, error: '' };
+  function markRead(uidv, status, extra) {
+    READ.uid = uidv || ''; READ.status = status; READ.at = nowMs();
+    if (extra && extra.attempt) READ.attempt = extra.attempt;
+    READ.error = (extra && extra.error) ? String(extra.error) : '';
+  }
+  // The one question every writer asks: has this account's copy been read in this session, and was
+  // the answer an answer (a document, or a confirmed absence) rather than a failure?
+  function readGate(uidv) {
+    try {
+      if (!uidv) return false;
+      if (READ.uid !== uidv) return false;
+      if (READ.status !== 'ok' && READ.status !== 'missing') return false;
+      return authUid() === uidv;
+    } catch (e) { return false; }
+  }
+  window.lbReadStatus = function () {
+    var u = '';
+    try { u = authUid(); } catch (e) { u = ''; }
+    if (!u) return 'locked';
+    if (READ.uid !== u) return 'idle';
+    return READ.status;
+  };
+  window.lbReadFor = function (uidv) { return readGate(uidv); };
+  // A phone that already holds this account's own store can open on it without waiting for a read:
+  // that is the gym-at-two-in-the-morning case, and it is the only thing the wait screen must not block.
+  window.lbHasOwnCopy = function () {
+    try {
+      var k = window.lbStoreKeyNow ? window.lbStoreKeyNow() : '';
+      if (!k) return false;
+      return !!window.localStorage.getItem(k);
+    } catch (e) { return false; }
+  };
+  // The wait screen, with a Retry that starts a fresh read. It is the same overlay the sync already
+  // uses for another owner's copy, so there is one loading surface in the app, not two.
+  window.lbShowReadWait = function () {
+    wait(true, T('Getting your data', '\u0628\u0646\u062c\u0647\u0651\u0632 \u0628\u064a\u0627\u0646\u0627\u062a\u0643'));
+    var el = document.getElementById('lbSyncWait');
+    if (!el || el.querySelector('[data-lbretry]')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('data-lbretry', '1');
+    b.textContent = T('Try again', '\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a');
+    b.setAttribute('style', 'margin-top:6px;height:40px;padding:0 18px;border-radius:12px;border:1px solid rgba(216,164,92,.3);background:transparent;color:#cbbfa6;font:400 .8125rem CairoAR,sans-serif');
+    b.addEventListener('click', function () { window.lbRetryRead(); });
+    el.appendChild(b);
+  };
+  window.lbRetryRead = function () {
+    var uidv = uid();
+    if (!uidv) return Promise.resolve({ kind: 'stale' });
+    return readThenReconcile(uidv).then(function (res) {
+      try { if (window.lbGateChanged) window.lbGateChanged(); } catch (e) {}
+      if (readGate(uidv)) { wait(false); rerender(); }
+      return res;
+    });
+  };
+  // The one place a read becomes an action. A failed or foreign read never reaches reconcile, so it
+  // can never create an account, never authorise an upload and never be read as an empty account.
+  // A second initialization for the same account while the first is still reading joins the first
+  // instead of starting another: two reads would mean two reconciles, and two reconciles mean two
+  // pushes of the same copy.
+  var READ_INFLIGHT = null;
+  function readThenReconcile(uidv) {
+    if (READ_INFLIGHT && READ_INFLIGHT.uid === uidv) return READ_INFLIGHT.p;
+    var p = readThenReconcileNow(uidv);
+    READ_INFLIGHT = { uid: uidv, p: p };
+    var clear = function () { if (READ_INFLIGHT && READ_INFLIGHT.p === p) READ_INFLIGHT = null; };
+    p.then(clear, clear);
+    return p;
+  }
+  function readThenReconcileNow(uidv) {
+    markRead(uidv, 'reading');
+    return readAccount(uidv).then(function (read) {
+      if (!read || read.kind === 'stale') return { action: 'stale', uid: uidv };
+      if (read.kind === 'failed') {
+        markRead(uidv, 'failed', { error: read.error });
+        log('the account copy could not be read: ' + (read.error || 'unknown'));
+        return { action: 'offline', uid: uidv, error: read.error || 'read failed' };
+      }
+      if (read.kind === 'foreign') {
+        markRead(uidv, 'foreign', { error: read.error });
+        STOPPED = true;
+        state.__lbHidden = 1;
+        wait(true, T('The copy in this account is not in a shape this app can read. Nothing here was changed and nothing was sent.',
+                     '\u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0634 \u0628\u0627\u0644\u0634\u0643\u0644 \u0627\u0644\u0644\u064a \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u064a\u0642\u0631\u0627\u0647. \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u063a\u064a\u0631\u062a \u0648\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0627\u062a\u0628\u0639\u062a\u062a.'),
+             T('Show what is on this phone', '\u0648\u0631\u064a\u0646\u064a \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'));
+        rerender();
+        log('the account copy is foreign: ' + read.error);
+        return { action: 'foreign', uid: uidv, error: read.error };
+      }
+      markRead(uidv, read.kind);
+      try { if (read.updateTime) { var mm = meta(); mm.cloudUpdateTime = read.updateTime; save(); } } catch (e) {}
+      return reconcile(uidv, read.kind === 'missing' ? null : read.doc, read.kind);
     });
   }
   // One document, one copy. The copy that a write replaces used to be kept beside it inside the same
@@ -27408,28 +28123,119 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // until it passed Firestore's 1 MiB limit and every write failed for good. The copy that must not be
   // lost is the one on the phone, and that one is already written aside under its own key before any
   // pull. So the account holds the copy, and nothing else.
-  function put(uidv, payload, keepCopy) {
-    if (STOPPED) return Promise.reject(new Error('stopped: the account copy belongs to another owner'));
+  // ---- the one write path: authorised here, not in the callers --------------------------------
+  // Every write in this file goes through put(), and put() checks the whole chain itself: a live
+  // authenticated user, the same uid on the target path, the same uid on the session, no STOPPED, a
+  // read authorisation for that uid, an attempt that still belongs to this session, and a token that
+  // belongs to the same user after it was acquired. A caller that forgets a check cannot write.
+  function authLiveUid() {
+    try {
+      var u = window.firebase && firebase.auth && firebase.auth().currentUser;
+      if (u && u.uid) return String(u.uid);
+    } catch (e) {}
+    return '';
+  }
+  function authFail(reason) {
+    var o = { ok: false, kind: 'auth', reason: reason };
+    log('write refused (' + reason + '): nothing was sent');
+    return o;
+  }
+  // The precondition the write carries comes from this session's own authorised read and nothing
+  // else: a confirmed absence becomes exists=false, a real document becomes the exact updateTime that
+  // read returned. A write with neither is not sent.
+  function preconditionFor(opts) {
+    if (opts && opts.mode === 'create') return 'currentDocument.exists=false';
+    var ut = (opts && opts.updateTime) || '';
+    if (!ut) { try { ut = meta().cloudUpdateTime || ''; } catch (e) { ut = ''; } }
+    if (!ut) return '';
+    return 'currentDocument.updateTime=' + encodeURIComponent(ut);
+  }
+  // 400 is not a synonym for conflict: FAILED_PRECONDITION is a conflict, INVALID_ARGUMENT is a bug in
+  // the request. 409 is a conflict. 412 is not used by this API and is never treated as one.
+  function classifyWrite(status, body) {
+    var code = '';
+    try { var j = JSON.parse(body); code = String((j && j.error && j.error.status) || ''); } catch (e) {}
+    if (status === 409) return { ok: false, kind: 'conflict', status: status, code: code || 'ALREADY_EXISTS/ABORTED' };
+    if (status === 400) {
+      if (code === 'FAILED_PRECONDITION') return { ok: false, kind: 'conflict', status: status, code: code };
+      return { ok: false, kind: 'invalid', status: status, code: code || 'INVALID_ARGUMENT' };
+    }
+    if (status === 412) return { ok: false, kind: 'unexpected', status: status, code: code };
+    if (status === 401) return { ok: false, kind: 'expired', status: status, code: code || 'UNAUTHENTICATED' };
+    if (status === 403) return { ok: false, kind: 'denied', status: status, code: code || 'PERMISSION_DENIED' };
+    if (status === 404) return { ok: false, kind: 'conflict', status: status, code: code || 'NOT_FOUND' };
+    return { ok: false, kind: 'unexpected', status: status, code: code };
+  }
+  // A permission denial belongs to the account that was refused and to the session that was refused.
+  // It is not cleared by a successful read: being allowed to read says nothing about being allowed to
+  // write. It goes away only when the account changes or the session ends.
+  var DENIED = { uid: '' };
+  function put(uidv, payload, opts) {
+    opts = opts || {};
+    var attempt = (opts.attempt || READ_ATTEMPT);
+    var live = authLiveUid();
+    if (!live) return Promise.resolve(authFail('no-signed-in-user'));
+    if (String(uidv) !== live) return Promise.resolve(authFail('target-is-not-the-signed-in-account'));
+    if (String(uid()) !== live) return Promise.resolve(authFail('session-uid-mismatch'));
+    if (STOPPED) return Promise.resolve({ ok: false, kind: 'stopped', reason: 'stopped' });
+    if (DENIED.uid && DENIED.uid === live) { log('write refused (denied): this account was not allowed to write in this session'); return Promise.resolve({ ok: false, kind: 'denied', reason: 'a permission denial stands for this account in this session' }); }
+    if (!readGate(uidv)) return Promise.resolve({ ok: false, kind: 'not-read', reason: 'this account has not been read in this session' });
+    if (attempt !== READ_ATTEMPT) return Promise.resolve({ ok: false, kind: 'stale-session', reason: 'the session moved on before this write' });
+    var pre = preconditionFor(opts);
+    if (!pre) return Promise.resolve({ ok: false, kind: 'no-version', reason: 'no document version to write against' });
+    var q = '?updateMask.fieldPaths=blob&updateMask.fieldPaths=updatedAt&' + pre;
     return token().then(function (t) {
-      // A document is 1 MiB, and a phone that cannot write is worse than one that leaves the photo out.
+      // The token was acquired asynchronously. If the person changed while that happened, this write
+      // belongs to nobody and is not sent.
+      if (authLiveUid() !== live || String(uid()) !== live || attempt !== READ_ATTEMPT) {
+        return { ok: false, kind: 'session-changed', reason: 'the account changed while the token was being acquired' };
+      }
       var blob = JSON.stringify(payload);
+      // A document is 1 MiB, and a phone that cannot write is worse than one that leaves the photo out.
       if (blob.length > 700000) {
         try {
           var ph = payload && payload.sec && payload.sec.profile && payload.sec.profile.data && payload.sec.profile.data.profile;
           if (ph && ph.photo) { delete ph.photo; blob = JSON.stringify(payload); log('the photo was left out of the account copy: the copy was too large'); }
         } catch (e) {}
       }
-      var fields = { blob: { stringValue: blob },
-                     updatedAt: { integerValue: String(nowMs()) } };
-      return fetch(url(uidv), {
+      var fields = { blob: { stringValue: blob }, updatedAt: { integerValue: String(nowMs()) } };
+      return fetch(url(uidv) + q, {
         method: 'PATCH',
         headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: fields })
+      }).then(function (r) {
+        return r.text().then(function (txt) {
+          if (!r.ok) {
+            var cls = classifyWrite(r.status, txt);
+            // Only a denial that belongs to the live session may be recorded, so a late answer from an
+            // account that has already been left can never block the account that is here now.
+            if (cls.kind === 'denied' && String(uid()) === live && attempt === READ_ATTEMPT) DENIED.uid = live;
+            return cls;
+          }
+          var ut = '';
+          try { var jj = JSON.parse(txt); ut = String((jj && jj.updateTime) || ''); } catch (e) {}
+          return { ok: true, status: r.status, updateTime: ut, uid: live, attempt: attempt };
+        });
       });
-    }).then(function (r) {
-      if (!r.ok) throw new Error('put ' + r.status);
-      return true;
+    }, function (e) {
+      return { ok: false, kind: 'expired', reason: 'no token: ' + String((e && e.message) || '') };
+    }).catch(function (e) {
+      // Sent, and no answer came back. Neither success nor failure: the caller must re-read.
+      return { ok: false, kind: 'doubt', reason: String((e && e.message) || 'network') };
     });
+  }
+
+  // A refused write keeps every pending change and says what it was. A conflict or an unknown outcome
+  // is never retried here: the next tick reads the account again before anything else is decided.
+  function refuseWrite(res) {
+    var m = meta();
+    var kind = (res && res.kind) || 'unknown';
+    m.pushFailedAt = nowMs();
+    m.pushError = kind + (res && res.status ? ' ' + res.status : '') + (res && res.code ? ' ' + res.code : '');
+    if (kind === 'doubt') m.writeInDoubt = { at: nowMs() };
+    save();
+    log('the write was refused (' + m.pushError + '): every pending change is kept');
+    throw new Error(m.pushError);
   }
 
   function secEmpty(name) {
@@ -27545,7 +28351,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
 
   // ---- the one place that decides who wins ----
-  function reconcile(uidv, remote) {
+  function reconcile(uidv, remote, readKind) {
+    var confirmedMissing = (readKind === 'missing');
     var m = meta();
     // The account copy names an owner that is not this account: stop, keep what is here.
     try {
@@ -27572,7 +28379,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // A choice already made that has not reached the account yet is retried here, quietly, on every
     // sync. It is never turned back into a question: the answer is his, and the network is not.
     if (m.owner === uidv && m.phoneWins) {
-      return pushPhone(uidv, remote).then(function () { return { action: 'pushed', uid: uidv }; },
+      return pushPhone(uidv, remote, 'update').then(function () { return { action: 'pushed', uid: uidv }; },
                                           function () { return { action: 'push-pending', uid: uidv }; });
     }
     if (m.owner === uidv && m.accountWins) {
@@ -27584,6 +28391,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!m.owner) {
       if (!anyLocal()) {
         if (remote) return download(uidv, remote).then(function (r) { return (r && r.action) ? r : { action: 'downloaded', uid: uidv }; });
+        // Only a read that was confirmed twice may say this account has no document. Anything else
+        // reaches this point with confirmedMissing false and is treated as "not settled yet".
+        if (!confirmedMissing) return Promise.resolve({ action: 'unsettled', uid: uidv });
         m.owner = uidv; save();
         return Promise.resolve({ action: 'nothing', uid: uidv });
       }
@@ -27597,11 +28407,13 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         });
       }
       // The account is empty and this phone holds data: that data is the account's first copy. It goes
-      // up once, by itself, with no question to answer.
+      // up once, by itself, with no question to answer. Only a confirmed 404 may start this, so an
+      // unread or unreadable account can never be filled from this phone.
+      if (!confirmedMissing) return Promise.resolve({ action: 'unsettled', uid: uidv });
       m.owner = uidv; m.chosenAt = nowMs(); m.phoneWins = nowMs();
       save();
       log('signed in on a phone that holds data, with an empty account: its copy goes up');
-      return pushPhone(uidv, remote).then(function () { return { action: 'pushed', uid: uidv }; },
+      return pushPhone(uidv, remote, 'create').then(function () { return { action: 'pushed', uid: uidv }; },
                                            function () { return { action: 'push-pending', uid: uidv }; });
     }
     return merge(uidv, remote);
@@ -27681,7 +28493,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   // The phone copy goes up as a whole, section by section: whatever the account holds for a section
   // the phone has, the phone's copy replaces it. A section the phone has never had is left alone.
-  function pushPhone(uidv, remote) {
+  function pushPhone(uidv, remote, mode) {
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     var payload = { v: 1, sec: {} };
     try { if (remote && remote.sec) payload.sec = JSON.parse(JSON.stringify(remote.sec)); } catch (e) { payload.sec = {}; }
     var snap = snapshot();
@@ -27690,7 +28503,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (sx && !secEmpty(n)) payload.sec[n] = { ts: sx.ts || nowMs(), data: sx.data };
     });
     payload.uid = uidv; payload.savedAt = nowMs();
-    return put(uidv, payload).then(function () {
+    var sent = sentIds(names);
+    return put(uidv, payload, { mode: (mode === 'create' ? 'create' : 'update') }).then(function (res) {
+      if (!res || !res.ok) refuseWrite(res);
+      ackWrite(res, sent);
       var m = meta();
       m.owner = uidv; delete m.phoneWins; delete m.accountWins; delete m.pushFailedAt; delete m.pushError;
       save(); log('the phone copy was written to the account'); rerender();
@@ -27706,6 +28522,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // The account copy comes down through the one pull that keeps this phone's copy aside first. When it
   // cannot land, nothing here is lost and the sync tries again by itself.
   function pullAccount(uidv, remote) {
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     return download(uidv, remote).then(function (r) {
       var m = meta();
       if (r && r.kept) {
@@ -27723,37 +28540,108 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     });
   }
 
+  // ---- the unified state: one content identity per section, and nothing decided by a clock --------
+  // For every section: base[name].h is the content identity this account is known to hold. A section
+  // is pending when the phone's content differs from that. A write captures the identity it sends and
+  // is acknowledged only if the phone's content is still exactly that when the answer comes back.
+  function canonHash(name, data) {
+    var keys = SECTIONS[name], o = {};
+    for (var i = 0; i < keys.length; i++) { var k = keys[i]; if (data && data[k] !== undefined) o[k] = data[k]; }
+    return h(JSON.stringify(o));
+  }
+  function secId(name) { return canonHash(name, secData(name)); }
+  function baseId(name) { var m = meta(); return (m.base && m.base[name] && m.base[name].h) || ''; }
+  function isPending(name) { return secId(name) !== baseId(name); }
+  function refreshPending() {
+    var m = meta();
+    m.pending = m.pending || {}; m.dirtyUnread = m.dirtyUnread || {};
+    Object.keys(SECTIONS).forEach(function (n) {
+      if (isPending(n)) { if (m.pending[n] === undefined) m.pending[n] = nowMs(); m.dirtyUnread[n] = m.dirtyUnread[n] || nowMs(); }
+      else { delete m.pending[n]; delete m.dirtyUnread[n]; }
+    });
+  }
+  window.lbPending = function () { try { refreshPending(); return meta().pending || {}; } catch (e) { return {}; } };
+  // Acknowledged only when the answer belongs to this session AND the phone still holds exactly what
+  // was sent. Anything else acknowledges nothing, so an edit made during the write stays pending.
+  function ackWrite(res, sent) {
+    if (!res || !res.ok) return false;
+    var m = meta();
+    if (String(res.uid || '') !== String(uid()) || res.attempt !== READ_ATTEMPT) return false;
+    m.cloudUpdateTime = res.updateTime || m.cloudUpdateTime || '';
+    m.base = m.base || {};
+    Object.keys(sent || {}).forEach(function (n) {
+      if (secId(n) === sent[n]) { m.base[n] = { h: sent[n] }; delete (m.pending || {})[n]; delete (m.dirtyUnread || {})[n]; }
+    });
+    save();
+    return true;
+  }
+  function sentIds(names) {
+    var o = {};
+    (names || []).forEach(function (n) { o[n] = secId(n); });
+    return o;
+  }
+
   function merge(uidv, remote) {
-    var m = meta(), push = {}, pulled = [], pushed = [];
-    // A phone holding nothing takes the account's copy and sends nothing up: an empty store is not
-    // newer than the account, whatever timestamps it carries. This is the empty phone that signs in.
-    var localEmpty = !anyLocal();
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
+    var m = meta(), push = {}, pushed = [], pulled = [], conflicts = [], same = [];
+    m.base = m.base || {};
     Object.keys(SECTIONS).forEach(function (name) {
-      var r = (remote.sec && remote.sec[name]) || null;
-      var lts = m.ts[name] || 0;
-      var rts = r ? (r.ts || 0) : 0;
-      if (r && (localEmpty ? true : rts > lts)) { applySectionSafe(name, r.data); m.ts[name] = rts; m.hash[name] = h(secJSON(name)); pulled.push(NAME[name]); }
-      else if (!localEmpty && lts > rts && (lts || r)) { push[name] = { ts: lts, data: secData(name) }; pushed.push(NAME[name]); }
+      var r = (remote && remote.sec && remote.sec[name]) || null;
+      var rh = r ? canonHash(name, r.data) : '';
+      var lh = secId(name);
+      var bh = baseId(name);
+      var localChanged = lh !== bh;
+      var remoteChanged = !!r && rh !== bh;
+      if (!localChanged && !remoteChanged) return;
+      if (localChanged && !remoteChanged) {
+        // Only the phone moved. An empty section is not a deletion: it is left alone, and it is only
+        // worth stopping for when the account actually holds something there.
+        if (secEmpty(name)) { if (bh || r) conflicts.push(name); return; }
+        push[name] = { ts: m.ts[name] || nowMs(), data: secData(name) };
+        pushed.push(NAME[name]);
+        return;
+      }
+      if (!localChanged && remoteChanged) {
+        applySectionSafe(name, r.data);
+        m.ts[name] = r.ts || 0; m.base[name] = { h: rh }; m.hash[name] = h(secJSON(name));
+        pulled.push(NAME[name]);
+        return;
+      }
+      // Both moved. Identical content needs no write; anything else keeps both sides and stops.
+      if (lh === rh) { m.base[name] = { h: rh }; m.ts[name] = r.ts || 0; m.hash[name] = h(secJSON(name)); same.push(NAME[name]); return; }
+      conflicts.push(name);
     });
     m.owner = uidv;
     var done = function (act) {
-      save();
+      refreshPending(); save();
       if (pulled.length) log('came down: ' + pulled.join(', '));
       if (pushed.length) log('went up: ' + pushed.join(', '));
-      return { action: act, uid: uidv, pulled: pulled, pushed: pushed };
+      return { action: act, uid: uidv, pulled: pulled, pushed: pushed, conflicts: conflicts };
     };
+    if (conflicts.length) {
+      m.conflict = { at: nowMs(), uid: uidv, sections: conflicts.slice() };
+      save();
+      log('both sides changed: ' + conflicts.join(', ') + '. Nothing was written; both copies are kept.');
+      return Promise.resolve({ action: 'conflict', uid: uidv, conflicts: conflicts });
+    }
     if (!Object.keys(push).length) return Promise.resolve(done('pulled'));
-    var payload = remote;
+    var payload = JSON.parse(JSON.stringify(remote || { v: 1, sec: {} }));
+    if (!payload.sec) payload.sec = {};
     Object.keys(push).forEach(function (n) { payload.sec[n] = push[n]; });
     payload.uid = uidv; payload.savedAt = nowMs();
-    return put(uidv, payload).then(function () { return done('merged'); });
+    var sent = sentIds(Object.keys(push));
+    return put(uidv, payload, { mode: 'update' }).then(function (res) {
+      if (!res || !res.ok) refuseWrite(res);
+      ackWrite(res, sent);
+      return done('merged');
+    });
   }
-
   // A pull runs in one order, and the order is the whole point: the account copy is proved to hold
   // data first, this phone's store is written aside second, and the store that is left is read back
   // and checked against what came down. Nothing here clears a phone on the strength of a copy that
   // turned out to be empty or unreadable.
   function download(uidv, remote) {
+    if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     remote = remote || { sec: {} };
     if (!remoteHasAny(remote)) {
       // An account can answer with nothing in it for a moment. That is not a reason to clear a phone.
@@ -27788,6 +28676,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (otherOwner) clearSection(n);
       applySectionSafe(n, r.data);
       m.ts[n] = r.ts || 0; m.hash[n] = h(secJSON(n));
+      m.base = m.base || {};
+      m.base[n] = { h: canonHash(n, r.data) };
     });
     state.lbSync = m;
     if (keep.lang) state.lang = keep.lang;
@@ -27828,6 +28718,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // the copy that just came down, or the account's data sits in the store while his old day stays
     // on the screen.
     try { if (window.lbRepointPlan) window.lbRepointPlan(); } catch (e) {}
+    // The pull has landed and been read back: what is on the phone now is the stable, complete state
+    // this account holds. That is the only moment a fresh baseline may be taken from it. It is taken
+    // through the same function the load path uses, which refuses a uid that is not the live session,
+    // so a download for one account can never set another account's baseline. Nothing is cleared,
+    // nothing is acknowledged, nothing is sent.
+    try { window.lbSyncBaselineReady(uidv); } catch (e) {}
     return Promise.resolve(true);
   }
 
@@ -27866,22 +28762,17 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }
       try { window.lbBackupNotice && window.lbBackupNotice(); } catch (e) {}
     }
-    // The store key follows the account: a signed-in phone writes to its own key. This phone's own copy
-    // is carried into that key now, so a reload before the person answers the save question still opens
-    // on their own data. Nothing goes to the server here; the question is still the gate.
-    try {
-      if (!m.owner) {
-        var kk = storeKey(), ownRaw = localStorage.getItem(STORE), accRaw = localStorage.getItem(kk);
-        if (kk !== STORE && ownRaw && !accRaw) localStorage.setItem(kk, ownRaw);
-      }
-    } catch (e) {}
+    // This used to carry the ownerless store into the account's key the moment an account signed in.
+    // That assumed the data on the phone belonged to whoever signed in first, which is exactly what
+    // must never be assumed: on a shared phone it hands one person's training log to another. Nothing
+    // is copied now. The ownerless store stays where it is, untouched, and is marked as quarantined
+    // (leanbuild.quarantine.v2) by the adoption code so it can be offered later and never read as
+    // anybody's data. The account's own store is the only thing this phone shows for that account.
     var other = !!(m.owner && m.owner !== uidv);
     var unknown = !m.owner && hasPlan(state) && !window.lbHasProfile;
     // A phone that already holds data, signed in as someone it cannot name: wait, do not show it.
     if (other) { state.__lbHidden = 1; wait(true); }
-    return get(uidv).then(function (remote) {
-      return reconcile(uidv, remote);
-    }).then(function (res) {
+    return readThenReconcile(uidv).then(function (res) {
       if (res && res.action === 'owner-mismatch') {
         state.__lbHidden = 1;
         wait(true, T('The copy in this account belongs to someone else. Nothing was changed here, and nothing was sent.',
@@ -27898,6 +28789,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         rerender();
         return res;
       }
+      // A stale answer is an answer to a question this session no longer asks: it must not repaint
+      // anything, because the account it belongs to may already have been left.
+      if (res && res.action === 'stale') return res;
+      // A copy this app cannot read, and an account that is not settled yet, both keep the phone's
+      // own copy hidden and the wait screen up: neither is a reason to show the app or to write.
+      if (res && (res.action === 'foreign' || res.action === 'unsettled')) { rerender(); return res; }
       wait(false); state.__lbHidden = 0;
       rerender();
       try { window.lbAfterSync && window.lbAfterSync(res); } catch (e) {}
@@ -27919,29 +28816,43 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   window.lbOnAuth = onAuth;
 
-  // ---- sign-out: the copy goes up and is confirmed before anything is deleted here ----
+  // ---- sign-out: nothing goes up, nothing is deleted, and the person can always leave ----
+  // A sign-out is never held hostage by the data gate, and it never writes: nothing goes up to the
+  // account, nothing on this phone is deleted, and the quarantine marker is left alone. Whatever is on
+  // the phone stays on the phone under this account's own key, and the next sign-in for this account is
+  // what decides what to do with it.
   window.lbBeforeSignOut = function () {
-    var uidv = uid(), m = meta();
-    if (!uidv) return Promise.resolve(true);
-    if (!m.owner || m.owner !== uidv) return Promise.resolve(true);
-    detect();
-    return put(uidv, snapshot()).then(function () {
-      wipeLocal();
-      return true;
-    }).catch(function (e) {
-      log('sign-out stopped: the copy could not be confirmed (' + (e && e.message || 'offline') + ')');
-      return false;
-    });
+    // Every door out calls this one: the sheet, the menu, anything added later. Ending the read
+    // session here is what makes the sign-out safe on every path, and it happens before the session
+    // goes, so no answer that is still in the air can reopen the account being left.
+    try { window.lbEndReadSession(); } catch (e) {}
+    log('sign-out: nothing was written and nothing was deleted');
+    return Promise.resolve(true);
   };
+
+  // Ending the read session: every read still in the air is invalidated, the status goes back to
+  // idle, and the STOPPED flag that belongs to the account being left is cleared so the next account
+  // is judged on its own read rather than on the one before it.
+  window.lbEndReadSession = function () {
+    READ_ATTEMPT++;
+    READ_UID = '';
+    READ = { uid: '', status: 'idle', attempt: 0, at: 0, error: '' };
+    READ_INFLIGHT = null;
+    STOPPED = false;
+    DENIED.uid = '';
+    try { wait(false); } catch (e) {}
+  };
+
 
   // ---- after the app is up: keep the two copies level while the app is open ----
   var timer = null, busy = false;
   function tick() {
     var uidv = uid();
     if (!uidv || busy || document.hidden) return;
+    if (STOPPED) return;
     busy = true;
     detect();
-    get(uidv).then(function (remote) { return reconcile(uidv, remote); })
+    readThenReconcile(uidv)
       .then(function (res) { if (res && (res.pulled || []).length) rerender(); })
       .catch(function () {})
       .then(function () { busy = false; });
@@ -27959,7 +28870,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!uidv) return;
     var m = meta();
     if (m.owner !== uidv || !anyLocal()) return;
-    put(uidv, snapshot(), null).catch(function () {});
+    // A lifecycle event is not a reason to write. This used to send the phone's whole snapshot, which
+    // carried every empty or missing section as {ts:0,data:{}} and could clear a populated section in
+    // the account on the way out of the page. Nothing is sent from here any more, under any gate: what
+    // moved is recorded, and the next authorised read builds the payload from the account's copy as
+    // well as this phone's, so an absent local section can never read as a deletion.
+    var moved = detect();
+    refreshPending();
+    if (moved.length) log('the page is closing: ' + moved.join(', ') + ' kept pending for the next read');
   }
   window.lbSyncFlush = flush;
   function start() {
@@ -28155,8 +29073,28 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (i) i.textContent = '';
   };
 
+  // A signed-in phone whose account has not been read yet is not ready to show anything: the app's
+  // own empty ledger is not this person's data, and painting it is what made a slow read look like a
+  // new account. While the read is in flight, or after it failed, the wait screen holds the place -
+  // unless this phone already holds this account's own copy, in which case it opens on that.
+  function readBlocked() {
+    try {
+      var st = window.lbReadStatus ? window.lbReadStatus() : '';
+      if (st !== 'idle' && st !== 'reading' && st !== 'failed' && st !== 'foreign') return false;
+      if (window.lbHasOwnCopy && window.lbHasOwnCopy()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   window.lbGateChanged = function () {
-    try { if (window.lbGateLocked()) window.lbPaintLock(); else { document.body.classList.remove('lb-locked'); render(); } } catch (e) {}
+    try {
+      if (window.lbGateLocked()) { window.lbPaintLock(); return; }
+      if (readBlocked()) {
+        document.body.classList.remove('lb-locked');
+        if (window.lbShowReadWait) window.lbShowReadWait();
+        return;
+      }
+      document.body.classList.remove('lb-locked'); render();
+    } catch (e) {}
   };
 
   // The pages are not reachable while the lock is up, whatever asks for them.
@@ -28186,6 +29124,11 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try {
       var now = !!window.lbSignedIn();
       if (last === null) { last = now; return; }
+      // The tick never repaints over a read in flight: the wait screen is up for a reason, and a
+      // repaint here is what used to put the empty app on screen mid-read.
+      var st = '';
+      try { st = window.lbReadStatus ? window.lbReadStatus() : ''; } catch (e) { st = ''; }
+      if (st === 'reading') return;
       if (now !== last) { last = now; window.lbGateChanged(); }
       if (!now) shutWelcome();
     } catch (e) {}

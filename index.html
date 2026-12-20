@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04379439">
-<meta name="lb-last" content="01690580">
+<meta name="lb-full" content="04380708">
+<meta name="lb-last" content="01691849">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2454,7 +2454,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="04:15">Xprove v208 - 20 Dec 2026, 04:15. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="04:36">Xprove v208 - 20 Dec 2026, 04:36. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- one language setting ----
@@ -26780,14 +26780,24 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       try { return JSON.parse(j.fields.blob.stringValue); } catch (e) { return null; }
     });
   }
+  // One document, one copy. The copy that a write replaces used to be kept beside it inside the same
+  // document, and each write then carried the one before it as well: the document doubled every time
+  // until it passed Firestore's 1 MiB limit and every write failed for good. The copy that must not be
+  // lost is the one on the phone, and that one is already written aside under its own key before any
+  // pull. So the account holds the copy, and nothing else.
   function put(uidv, payload, keepCopy) {
     if (STOPPED) return Promise.reject(new Error('stopped: the account copy belongs to another owner'));
     return token().then(function (t) {
-      var fields = { blob: { stringValue: JSON.stringify(payload) },
+      // A document is 1 MiB, and a phone that cannot write is worse than one that leaves the photo out.
+      var blob = JSON.stringify(payload);
+      if (blob.length > 700000) {
+        try {
+          var ph = payload && payload.sec && payload.sec.profile && payload.sec.profile.data && payload.sec.profile.data.profile;
+          if (ph && ph.photo) { delete ph.photo; blob = JSON.stringify(payload); log('the photo was left out of the account copy: the copy was too large'); }
+        } catch (e) {}
+      }
+      var fields = { blob: { stringValue: blob },
                      updatedAt: { integerValue: String(nowMs()) } };
-      // When this write replaces a copy that is already in the account, that copy is kept beside it
-      // rather than overwritten. Both sides of a choice survive.
-      if (keepCopy) fields.prev = { stringValue: JSON.stringify(keepCopy) };
       return fetch(url(uidv), {
         method: 'PATCH',
         headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
@@ -26975,14 +26985,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   function askChoice(uidv, remote) {
     ask(T('There is data here and in the account', '\u0641\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0647\u0646\u0627 \u0648\u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628'),
-        [T('Nothing is merged and nothing is lost: the side you do not pick is kept.',
-           '\u0645\u0641\u064a\u0634 \u062f\u0645\u062c \u0648\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u0636\u064a\u0639: \u0627\u0644\u0646\u0627\u062d\u064a\u0629 \u0627\u0644\u0644\u064a \u0645\u0634 \u0647\u062a\u062e\u062a\u0627\u0631\u0647\u0627 \u0628\u062a\u062a\u062d\u0641\u0638.')]
+        [T('Nothing is merged. Whichever you pick, this phone keeps its own copy.',
+           '\u0645\u0641\u064a\u0634 \u062f\u0645\u062c. \u0623\u064a \u0646\u0627\u062d\u064a\u0629 \u062a\u062e\u062a\u0627\u0631\u0647\u0627\u060c \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u0628\u064a\u0641\u0636\u0644 \u0645\u062d\u062a\u0641\u0638 \u0628\u0646\u0633\u062e\u062a\u0647.')]
           .concat(localSummary()),
         T('Use what is on this phone', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'),
         T('Use the account copy', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0628'),
         function () {
           put(uidv, snapshot(), remote).then(function () {
-            meta().owner = uidv; save(); log('the phone copy was chosen; the account copy was kept beside it'); rerender();
+            meta().owner = uidv; save(); log('the phone copy was chosen and written to the account; this phone keeps its own copy'); rerender();
           }).catch(function (e) { log('choice failed: ' + (e && e.message || 'offline')); });
         },
         function () {
@@ -27113,6 +27123,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       m.backupAt = nowMs(); save();
       try { window.lbBackupNotice && window.lbBackupNotice(); } catch (e) {}
     }
+    // The store key follows the account: a signed-in phone writes to its own key. This phone's own copy
+    // is carried into that key now, so a reload before the person answers the save question still opens
+    // on their own data. Nothing goes to the server here; the question is still the gate.
+    try {
+      if (!m.owner) {
+        var kk = storeKey(), ownRaw = localStorage.getItem(STORE), accRaw = localStorage.getItem(kk);
+        if (kk !== STORE && ownRaw && !accRaw) localStorage.setItem(kk, ownRaw);
+      }
+    } catch (e) {}
     var other = !!(m.owner && m.owner !== uidv);
     var unknown = !m.owner && hasPlan(state) && !window.lbHasProfile;
     // A phone that already holds data, signed in as someone it cannot name: wait, do not show it.

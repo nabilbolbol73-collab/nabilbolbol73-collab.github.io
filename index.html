@@ -2497,7 +2497,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210" data-d="20 Dec 2026" data-t="23:06">Xprove v210 - 20 Dec 2026, 23:06. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210" data-d="21 Dec 2026" data-t="00:46">Xprove v210 - 21 Dec 2026, 00:46. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -26525,13 +26525,29 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     } else {
       note = T('Saved on your account.', '\u0645\u062d\u0641\u0648\u0638 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643.');
     }
-    return '<p class="label">' + T('Your account', '\u062d\u0633\u0627\u0628\u0643') + '</p>' +
+    var miss = [];
+    try { miss = (window.lbProfileMissing && window.lbProfileMissing()) || []; } catch (e) {}
+    var detailRow = miss.length
+      ? '<div class="lbwblock lbacctblock"><div class="row"><div class="main">' +
+          '<div class="title" dir="auto">' + escT(T('Your details', '\u0628\u064a\u0627\u0646\u0627\u062a\u0643')) + '</div>' +
+          '<div class="sub">' + escT(T('Still needed: ', '\u0646\u0627\u0642\u0635: ') + miss.join(T(', ', '\u060c '))) + '</div></div>' +
+          '<div class="lbwact"><button type="button" class="lbmbtn" data-lba="details">' + escT(T('Fill in', '\u0643\u0645\u0651\u0644')) + '</button></div></div></div>'
+      : '';
+    return detailRow + '<p class="label">' + T('Your account', '\u062d\u0633\u0627\u0628\u0643') + '</p>' +
       '<div class="lbwblock lbacctblock"><div class="row"><div class="main">' +
         '<div class="title" dir="auto">' + escT(signed ? (who || T('Signed in', '\u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) : T('Not signed in', '\u0645\u0634 \u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) + '</div>' +
         '<div class="sub">' + escT(note) + '</div></div>' +
         '<div class="lbwact"><button type="button" class="lbmbtn" data-lba="' + (signed ? 'accountopen' : 'open') + '">' +
           escT(signed ? T('Account', '\u0627\u0644\u062d\u0633\u0627\u0628') : T('Sign in', '\u062f\u062e\u0648\u0644')) + '</button></div></div></div>';
   };
+
+  // The in-place ask opens the details without the door around it.
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-lba="details"]') : null;
+    if (!t) return;
+    e.preventDefault();
+    try { if (window.lbAcctProfileSoft) window.lbAcctProfileSoft(); else if (window.lbAcctProfile) window.lbAcctProfile(); } catch (er) {}
+  }, true);
 
   window.lbAuthOpen = function (state) {
     STATE = state || 'in';
@@ -26914,7 +26930,21 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       Number(p.kg) > 0 && Number(p.cm) > 0 && Number(p.age) > 0 &&
       (p.gender === 'male' || p.gender === 'female'));
   }
-  window.lbNeedProfile = function () { try { return !!window.lbSession() && !profComplete(); } catch (e) { return false; } };
+  // A store that holds a plan, a plan id, a week or any history belongs to a person. That person is
+  // never a new user, and the app is never gated behind the details form for them: the form is for a
+  // phone with nothing on it. What is missing is asked for in place, on the page, never as a door.
+  window.lbNeedProfile = function () {
+    try {
+      if (!window.lbSession || !window.lbSession()) return false;
+      if (profComplete()) return false;
+      if (window.lbStateHasPerson && window.lbStateHasPerson(state)) return false;
+      return true;
+    } catch (e) { return false; }
+  };
+  // What this person's own details are still missing, in the app's words, for the in-place ask.
+  window.lbProfileMissing = function () {
+    try { if (!window.lbSession || !window.lbSession()) return []; return acctMissing(); } catch (e) { return []; }
+  };
 
   function acctMissing() {
     var p = prof(), m = [];
@@ -26948,7 +26978,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try { flowBegin(); } catch (e) {}
     return '<div class="lbt-screen on lbt-acctscr" data-scr="acctprofile">' +
       '<div class="lbt-acctbody">' +
-        '<p class="lbt-wkick">' + esc(T('Step 1 of ' + flowTotal() + ' \u00b7 Your details', '\u0627\u0644\u062e\u0637\u0648\u0629 1 \u0645\u0646 ' + flowTotal() + ' \u00b7 \u0628\u064a\u0627\u0646\u0627\u062a\u0643')) + '</p>' +
+        '<p class="lbt-wkick">' + esc(SOFTPROF ? T('Your details', '\u0628\u064a\u0627\u0646\u0627\u062a\u0643') : T('Step 1 of ' + flowTotal() + ' \u00b7 Your details', '\u0627\u0644\u062e\u0637\u0648\u0629 1 \u0645\u0646 ' + flowTotal() + ' \u00b7 \u0628\u064a\u0627\u0646\u0627\u062a\u0643')) + '</p>' +
         '<h1 class="lbt-wname lbt-wname2">' + esc(T('Once, and it stays on your phone', '\u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0648\u0628\u062a\u0641\u0636\u0644 \u0639\u0644\u0649 \u062a\u0644\u064a\u0641\u0648\u0646\u0643')) + '</h1>' +
         // The screen must never be a dead end. Signing out is always here, and it puts the app back on
         // this phone's own copy, which is exactly what a person who did not mean to be here wants.
@@ -26997,7 +27027,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     return n ? n.charAt(0) : '\u2022';
   }
 
-  function showAcctProfile() {
+  var SOFTPROF = false;
+  function showAcctProfile(soft) {
     var h = host();
     // A Google picture is theirs, so it is taken as their photo. Otherwise nothing is written: the
     // circle shows the app's default portrait, and the photo stays an empty field they can fill.
@@ -27009,15 +27040,31 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         if (s0 && s0.photo) { p0.photo = s0.photo; delete p0.photoAuto; save(); }
       }
     } catch (e) {}
-    ACPROF = true;
+    ACPROF = !soft;
+    SOFTPROF = !!soft;
     screenIdx = -3;
+    // The name Google already gave us is not asked for again either.
+    try {
+      var pn = prof();
+      var sn = null; try { sn = window.lbSession && window.lbSession(); } catch (e1) { sn = null; }
+      if (!String(pn.name || '').trim() && sn && sn.name) { pn.name = String(sn.name); save(); }
+    } catch (e2) {}
+    // The weight is already on this phone as a weigh-in, so it is not asked for twice.
+    try {
+      var pp = prof();
+      if (!(Number(pp.kg) > 0)) {
+        var ks = Object.keys(state.log || {}).map(Number).filter(function (n) { var e = state.log[String(n)]; return e && e.weight != null && Number(e.weight) > 0; });
+        if (ks.length) { pp.kg = Number(state.log[String(Math.max.apply(null, ks))].weight); save(); }
+      }
+    } catch (e0) {}
     h.innerHTML = acctProfileHTML();
     h.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
-    h.classList.add('lbt-mandatory');
+    if (soft) h.classList.remove('lbt-mandatory'); else h.classList.add('lbt-mandatory');
     open();
     paintAcct();
   }
-  window.lbAcctProfile = showAcctProfile;
+  window.lbAcctProfile = function () { return showAcctProfile(false); };
+  window.lbAcctProfileSoft = function () { return showAcctProfile(true); };
 
   function paintAcct() {
     var b = document.querySelector('.lbt-acctscr [data-tour="acctdone"]');

@@ -2467,7 +2467,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="16:50">Xprove v208 - 20 Dec 2026, 16:50. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v209" data-d="20 Dec 2026" data-t="15:32">Xprove v209 - 20 Dec 2026, 15:32. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -4819,7 +4819,7 @@ function viewFood(){
   // figures, neither presented as the other, and no sentence explaining the difference.
   var listK = 0, listP = 0;
   (fd.meals || []).forEach(function (m) { (m.items || []).forEach(function (it) { var mm = itemMacros(it); listK += Number(mm.kcal) || 0; listP += Number(mm.protein) || 0; }); });
-  var targetK = Number(fd.kcal) || 0, targetP = Number(fd.protein) || 0;
+  var dtot0 = lbDayTotals(fd), targetK = dtot0.targetK, targetP = dtot0.targetP;
   var bothK = (Math.round(listK) !== Math.round(targetK)) ? (lbNum(targetK.toLocaleString('en-US')) + ' ' + LB('bar.kcal') + ' \u00b7 ' + LB('food.listtotal') + ' ' + lbNum(Math.round(listK).toLocaleString('en-US')) + ' ' + LB('bar.kcal')) : null;
   var bothP = (Math.round(listP * 10) !== Math.round(targetP * 10)) ? (lbNum(targetP) + ' ' + LB('bar.unit.g') + ' \u00b7 ' + LB('food.listtotal') + ' ' + lbNum(Math.round(listP * 10) / 10) + ' ' + LB('bar.unit.g')) : null;
   h += facts([[LB('food.day'), shortDate(date) + ' \u00b7 ' + LBf('food.week', { n: lbNum(day.week || week), coach: day.week ? 1 : 0 })], // The session's name, whatever shape the day carries: a name, or a split entry with one inside. It
@@ -4847,6 +4847,8 @@ function viewFood(){
       s += ' \u00b7 ' + (mn(fdm.fibre) === '\u2014' ? '' : (fdm.fibMissing ? '\u2248' : '')) + mn(fdm.fibre) + ' ' + LB('bar.fibre');
       return s;
     })()]]);
+  (function () { var gn = lbGapNote(fd); if (gn) h += '<p class="cap lbgap" data-gap="' + dtot0.gapK + '">' + esc(gn) + '</p>';
+    if (!dtot0.macroOk) h += '<p class="cap lbgap" data-macrogap="' + dtot0.macroGapK + '">' + esc('Protein, carbs and fat add up to ' + dtot0.macroK + ' kcal, the list says ' + dtot0.itemsK + '.') + '</p>'; })();
   if (week < 5) if (!PLAN.custom) h += '<p class="cap">' + LB('food.ramp') + '</p>';
   const fmeals = fd.meals || [];
   var dayIsFuture = String(dayKey) > String((typeof realTodayKey === 'function') ? realTodayKey() : t.dateKey);
@@ -6081,6 +6083,63 @@ function mealMacros(meal){
            fibre: Math.round(fb * 10) / 10,
            missing: missing, fibMissing: fibMissing };
 }
+
+// ===== Phase 2: one calculation source for a day's numbers, and one writer for a day's meals =====
+// lbDayTotals is the only place that decides what a day's target is, what its food list adds up to,
+// and how far apart the two are. Every screen that prints a day's calories or macros reads it, so
+// the target, the list and the macro line cannot disagree silently any more.
+//   target   = the day's stored target (targetKcal, else the plan's own kcal)
+//   items    = the sum of the day's items, exactly as the list prints them
+//   gapK     = items - target   (negative = the food is short of the target)
+//   macroK   = 4 x protein + 4 x carbs + 9 x fat of the same items, and macroGapK = macroK - items
+//              (Atwater factors; fibre and rounding explain a small difference, a large one is flagged)
+function lbDayTotals(day) {
+  var d = day || {};
+  var tk = Number(d.targetKcal) || Number(d.kcal) || 0;
+  var tp = Number(d.targetProtein) || Number(d.protein) || 0;
+  var k = 0, p = 0, c = 0, f = 0, n = 0, cfMissing = 0;
+  (d.meals || []).forEach(function (m) { (m.items || []).forEach(function (it) {
+    var r = itemMacros(it); n++;
+    k += Number(r.kcal) || 0; p += Number(r.protein) || 0;
+    if (r.carbs == null || r.fat == null) cfMissing++; else { c += r.carbs; f += r.fat; }
+  }); });
+  var itemsK = Math.round(k), itemsP = Math.round(p * 10) / 10;
+  var macroK = Math.round(4 * p + 4 * c + 9 * f);
+  var gapK = tk ? itemsK - Math.round(tk) : 0;
+  var gapP = tp ? Math.round((itemsP - tp) * 10) / 10 : 0;
+  var tol = Math.max(10, Math.round(Math.abs(tk) * 0.02));
+  var macroGapK = macroK - itemsK;
+  return { targetK: Math.round(tk), targetP: tp, itemsK: itemsK, itemsP: itemsP,
+    itemsC: Math.round(c * 10) / 10, itemsF: Math.round(f * 10) / 10, items: n,
+    gapK: gapK, gapP: gapP, matches: !tk || Math.abs(gapK) <= tol,
+    macroK: macroK, macroGapK: macroGapK, macroMissing: cfMissing,
+    macroOk: !n || cfMissing > 0 || !itemsK || Math.abs(macroGapK) <= Math.max(25, itemsK * 0.06) };
+}
+window.lbDayTotals = lbDayTotals;
+// The sentence that states the gap in words, or '' when the food meets the target.
+function lbGapNote(day) {
+  var t = lbDayTotals(day);
+  if (!t.targetK || t.matches || !t.items) return '';
+  var ar = !!(window.LB_LANG && window.LB_LANG() === 'ar');
+  var fmt = function (v) { return (window.lbNum ? lbNum(Math.abs(v).toLocaleString('en-US')) : Math.abs(v).toLocaleString('en-US')); };
+  var short = t.gapK < 0;
+  if (ar) return (short ? 'الأكل أقل من هدف اليوم بـ ' : 'الأكل أكتر من هدف اليوم بـ ') + fmt(t.gapK) + ' كالوري' +
+    ' (الهدف ' + fmt(t.targetK) + '، قايمة الأكل ' + fmt(t.itemsK) + ')';
+  return 'The food list is ' + fmt(t.gapK) + ' kcal ' + (short ? 'short of' : 'over') + ' the day\u2019s target ' +
+    '(target ' + fmt(t.targetK) + ', list ' + fmt(t.itemsK) + ').';
+}
+window.lbGapNote = lbGapNote;
+// The ONLY function that assigns a day's meals on PLAN.days. diets.js (building the derived days) and
+// menus58.js (applying a system's menu) both go through it, so there is one place to guard, count and
+// test. It refuses anything that is not a list, and keeps a record of who wrote last.
+window.__lbMealWrites = window.__lbMealWrites || [];
+function lbSetDayMeals(day, meals, who) {
+  if (!day || !Array.isArray(meals)) return false;
+  day.meals = meals;
+  try { window.__lbMealWrites.push(String(who || '?')); if (window.__lbMealWrites.length > 400) window.__lbMealWrites.shift(); } catch (e) {}
+  return true;
+}
+window.lbSetDayMeals = lbSetDayMeals;
 
 // What each food's protein is, in short, with the source behind the claim.
 const PROTEIN_NOTES = {
@@ -21938,12 +21997,12 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     var out = days.map(function (day) {
       var d = {};
       Object.keys(day).forEach(function (k) { d[k] = day[k]; });
-      d.meals = (day.meals || []).map(function (m) {
+      lbSetDayMeals(d, (day.meals || []).map(function (m) {
         var mm = {};
         Object.keys(m).forEach(function (k) { mm[k] = m[k]; });
         mm.items = (m.items || []).map(function (it) { var x = {}; Object.keys(it).forEach(function (k) { x[k] = it[k]; }); return x; });
         return mm;
-      });
+      }), 'diets.derive');
       if (day.targetKcal != null && isFinite(Number(day.targetKcal))) d.targetKcal = Math.round(Number(day.targetKcal) + kd);
       if (day.targetProtein != null && isFinite(Number(day.targetProtein))) d.targetProtein = r1(Number(day.targetProtein) + pd);
       // The day's own figure moves with the system as well. It is the number the Today card prints,
@@ -22568,7 +22627,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   // The plan's own day is the base, and a system is a delta on that day. Balanced changes nothing, so
   // it reads back the plan's own figures; the others move from there. Maintenance is used only when
   // there is no plan running, and the card says so when it is.
-  window.lbDietTargets = function (sysId) {
+  window.lbDietTargets = function (sysId, ownDay) {
     var p = window.lbDietProfile(), r = RULES[sysId] || RULES.balanced;
     var dayK = null, dayP = null;
     try {
@@ -22576,7 +22635,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       // The plan's own day is the base, never a day a system has already moved: reading the adjusted
       // day here made every system count its delta twice, so a +150 system moved the day by 300.
       var arr = (PLAN && PLAN.days && PLAN.days.__derived && PLAN.days.__own) ? PLAN.days.__own : (PLAN && PLAN.days);
-      var d = t && arr ? arr[t.index] : null;
+      var d = ownDay || (t && arr ? arr[t.index] : null);   // Phase 2: the day being built, when one is given
       if (d) {
         dayK = Number(d.targetKcal || d.kcal) || null;
         dayP = Number(d.targetProtein || d.protein) || null;
@@ -22706,11 +22765,12 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     // nothing is re-scaled on top of his edits - and the target stays his own numbers, so the app can
     // still say what the day delivers against what it asks for.
     var own = (a.days && a.days.length) ? a.days : null;
-    days.forEach(function (day) {
+    days.forEach(function (day, di) {
+      var baseDay = (days.__own && days.__own[di]) || null;   // the plan's own day, never a day a system already moved
       var mday = own ? ownDayOf(own, day) : (sys.days || []).filter(function (x) { return x.wd === day.wd; })[0];
       if (!mday) return;
       var k = dayKeyOf(day);
-      var tg = window.lbDietTargets(a.base);
+      var tg = window.lbDietTargets(a.base, baseDay);
       var isRest = /rest/i.test(String(day.session || ''));
       // lbDietTargets already answers with the system's own delta applied (it takes a stated kcal
       // delta at its word). Adding kd here as well counted every system twice: +150 moved the day by
@@ -22719,9 +22779,11 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       var tP = isRest ? tg.rest.p : tg.train.p;
       var sd = own ? plateOfOwn(mday) : scaleMenuDay(mday, tK, tP);
       if (own) { sd.targetK = Math.round(tK); sd.targetP = Math.round(tP * 10) / 10; }
-      day.meals = sd.meals;
+      lbSetDayMeals(day, sd.meals, 'menus58.reapply');
       day.targetKcal = sd.targetK;
       day.targetProtein = sd.targetP;
+      // the day's own figure is the same number as its target, so no screen prints a third one
+      if (sd.targetK) { day.kcal = sd.targetK; day.protein = sd.targetP; }
       day.carbs = sd.plate.c;
       day.fat = sd.plate.f;
       var from = mins(f.from), to = mins(f.to);

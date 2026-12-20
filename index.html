@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04410104">
-<meta name="lb-last" content="01714036">
+<meta name="lb-full" content="04134879">
+<meta name="lb-last" content="01723857">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -684,6 +684,18 @@ html.light #nav button[aria-current="page"] { background: linear-gradient(180deg
      straight English one both get the move that matches the thumb. */
   @keyframes txC { from { opacity:.3; transform: translateX(calc(16px * var(--txd,1))); } to { opacity:1; transform:none; } }
   @media (prefers-reduced-motion: reduce) { .view { animation: none !important; } }
+
+/* Signed out, the app is behind its door: the pages, their bar and the menu are not on the phone's
+   screen at all, so nothing can be tapped into. The welcome may still introduce the app above it. */
+body.lb-locked #lbbar, body.lb-locked #menuBtn, body.lb-locked #nav,
+body.lb-locked #langbar, body.lb-locked #fact, body.lb-locked #themeToggle { display: none !important; }
+/* Signed out, the cover is not in the way of the one thing there is to do: the door sits at the top
+   of the screen, not a screen and a half below the poster. */
+body.lb-locked header.hero { display: none !important; }
+body.lb-locked .lblock { padding-top: 8px; }
+body.lb-locked #view { padding-bottom: 28px; }
+.lblock { padding: 18px 2px 8px; }
+.lblock .welch { margin: 6px 0 10px; }
 </style>
 
 
@@ -2455,7 +2467,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="08:35">Xprove v208 - 20 Dec 2026, 08:35. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="12:48">Xprove v208 - 20 Dec 2026, 12:48. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3474,6 +3486,14 @@ function applyActivePlan(){
     return t;
   };
 }
+
+// A pull replaces what the pages read. The plan the views point at is chosen once at boot, so after a
+// copy comes down from the account it has to be pointed again, or the pages go on showing the copy
+// that was on the phone before the sign-in.
+window.lbRepointPlan = function () {
+  try { applyActivePlan(); } catch (e) {}
+  try { if (window.lbDietReapply) window.lbDietReapply(); } catch (e) {}
+};
 
 function builtinPlanToday(){
   const now = new Date();
@@ -5797,6 +5817,8 @@ function coachWeekOf(t){
 }
 
 function render(){
+  // Signed out, there are no pages: the lock is the whole app, and every route to a page lands here.
+  try { if (window.lbGateLocked && window.lbGateLocked()) { window.lbPaintLock(); return; } } catch (e) {}
   const t = planToday();
   var cw0 = t.pre ? null : coachWeekOf(t);
   document.getElementById('fact').textContent = t.pre ? LBf('ui.dayone', { n: t.daysToStart })
@@ -19771,7 +19793,27 @@ window.LB_NUTRITION = {
   }
 
   function applyData(pdata) {
+    // The account is not part of a backup file. A phone that restores a copy still belongs to the
+    // account it is signed in to, and the copy it just restored is the one that goes up: without this
+    // the next sync saw a phone with data and an account with a copy, and pulled the account's copy
+    // back over the restore.
+    var keepSync = null, keepUid = '';
+    try { keepSync = state.lbSync ? JSON.parse(JSON.stringify(state.lbSync)) : null; } catch (e) { keepSync = null; }
+    try { keepUid = localStorage.getItem('lbauth.last') || ''; } catch (e) {}
     state = pdata.state;
+    try {
+      if (keepUid) {
+        var m = state.lbSync || {};
+        m.owner = keepUid;
+        m.chosenAt = Date.now();
+        m.phoneWins = Date.now();
+        delete m.accountWins; delete m.pushFailedAt; delete m.pushError;
+        state.lbSync = m;
+        localStorage.setItem('lbauth.last', keepUid);
+      } else if (keepSync) {
+        state.lbSync = keepSync;
+      }
+    } catch (e) {}
     // A file he chose to restore is his plan coming back, not a first run. The welcome is shut here and
     // stays shut, whatever build made the file: this is the line that stops a restore being undone by
     // onboarding on the next load.
@@ -25220,8 +25262,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
       auth.onAuthStateChanged(function (u) {
         user = u || null;
+        rememberAccount(user);
         if (!resolved) settle(); else paint();
         if (user) afterAuth();
+        try { if (window.lbGateChanged) window.lbGateChanged(); } catch (e) {}
       }, function () { if (!resolved) settle(); });
       // A redirect sign-in comes back to this page: surface what went wrong, if anything did.
       try {
@@ -25242,6 +25286,19 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     return true;
   }
   window.lbSessionBoot = boot;
+
+  // The account this phone is signed in to, kept in the phone's own store. It is what keeps a signed-in
+  // phone usable with no network: the lock is on being signed out, never on being offline.
+  function rememberAccount(u) {
+    try {
+      if (u && u.uid) { localStorage.setItem('lbauth.last', u.uid); window.__lbSigningOut = false; return; }
+      // An account that answers "nobody" is not a sign-out. A phone with no network answers exactly
+      // that, and forgetting the account then would lock a person out of their own plan in the gym.
+      // Only the person signing out clears this, and that is what the flag says.
+      if (window.__lbSigningOut) { localStorage.removeItem('lbauth.last'); window.__lbSigningOut = false; }
+    } catch (e) {}
+  }
+  window.lbRememberAccount = rememberAccount;
 
   window.lbSession = function () {
     return user ? { uid: user.uid, name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' } : null;
@@ -25543,8 +25600,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       '<div class="lbabody">' + body + '</div>' +
       '<p class="cap lba-msg" id="lbaMsg"' + (msg ? '' : ' hidden') + '>' + msg + '</p>' +
       (msg && lastRaw ? '<p class="cap lba-code" dir="ltr">' + String(lastRaw).replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }) + '</p>' : '') +
-      '<p class="cap lba-foot">' + T('The app works without an account. An account is how your data follows you to a new phone.',
-        'التطبيق شغال من غير حساب. الحساب هو اللي بيخلي بياناتك تمشي معاك على تليفون جديد.') + '</p></div>';
+      '<p class="cap lba-foot">' + T('Your plan, your food and your training open on the account you sign in to.',
+        '\u062e\u0637\u062a\u0643 \u0648\u0623\u0643\u0644\u0643 \u0648\u062a\u0645\u0631\u064a\u0646\u0643 \u0628\u064a\u0641\u062a\u062d\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0644\u064a \u062a\u062f\u062e\u0644 \u0628\u064a\u0647.') + '</p></div>';
     coverBehind();
     b.className = 'lbauth is-open';
     // The welcome's poster and text go while the form is up: the form takes their place rather
@@ -25678,6 +25735,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       return;
     }
     if (act === 'out') {
+      window.__lbSigningOut = true;
       try { if (window.lbBeforeSignOut) window.lbBeforeSignOut(); } catch (e) {}
       a.signOut().then(function () { done(null); }).catch(done);
       return;
@@ -25715,8 +25773,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try { var ss = window.lbSession && window.lbSession(); signed = !!ss; who = (ss && (ss.email || ss.name)) || ''; } catch (e) {}
     var note;
     if (!signed) {
-      note = T('The app works without an account. Sign in and your data follows you to a new phone.',
-               '\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0634\u063a\u0627\u0644 \u0645\u0646 \u063a\u064a\u0631 \u062d\u0633\u0627\u0628. \u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628 \u062e\u0644\u064a \u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u062a\u0645\u0634\u064a \u0645\u0639\u0627\u0643 \u0639\u0644\u0649 \u062a\u0644\u064a\u0641\u0648\u0646 \u062c\u062f\u064a\u062f.');
+      note = T('Sign in and your plan, your food and your training open on this phone.',
+               '\u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628\u0643\u060c \u0648\u062e\u0637\u062a\u0643 \u0648\u0623\u0643\u0644\u0643 \u0648\u062a\u0645\u0631\u064a\u0646\u0643 \u0628\u064a\u0641\u062a\u062d\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647.');
     } else if (window.lbSyncUnsaved && window.lbSyncUnsaved()) {
       note = T('This phone\u2019s data is not on your account yet.', '\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643.');
     } else if (window.lbSyncPushNote && window.lbSyncPushNote()) {
@@ -26563,6 +26621,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (el) {
       var act = el.getAttribute('data-tour');
       if (act === 'start') {
+        // The app is behind the account: the welcome introduces it, and the way in is the account.
+        try { if (window.lbGateLocked && window.lbGateLocked()) { window.lbAuthOpen('up'); return; } } catch (e) {}
         var o = ob();
         o.active = true; o.seen = true;
         // No tour between the welcome and the form: the welcome's own button opens the profile form
@@ -27062,12 +27122,21 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }
     }
   }
+  // A key the incoming copy does not carry is not a key he asked to delete. In the plans section that
+  // rule cost him his plan: a pull without customPlans or ziadPlanMade took both off the phone, and the
+  // next boot seeded a plan under a different name and start. So for the plans, a pull may add and
+  // update, and a missing key leaves what is here alone.
+  var KEEP_ON_MISSING = { plans: { customPlans: 1, ziadPlanMade: 1, activePlanId: 1 } };
   function applySection(name, data) {
     if (!data) return;
     var keys = SECTIONS[name];
+    var keep = KEEP_ON_MISSING[name] || null;
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
-      if (data[k] === undefined) delete state[k]; else state[k] = data[k];
+      if (data[k] === undefined) {
+        if (keep && keep[k]) continue;
+        delete state[k];
+      } else state[k] = data[k];
     }
   }
   // A plan is a diet or a split the person chose, or a plan they switched on. The plan entry the app
@@ -27343,9 +27412,22 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         m.owner = uidv; save();
         return Promise.resolve({ action: 'nothing', uid: uidv });
       }
-      if (declinedThisRun) return Promise.resolve({ action: 'declined', uid: uidv });
-      if (remote && remoteHasAny(remote)) return Promise.resolve(askChoice(uidv, remote));
-      return Promise.resolve(askImport(uidv, remote));
+      // An account that already holds a copy is what this phone shows. What was here is kept aside,
+      // never sent up: another person signing in on this phone must never find this data in their
+      // account, and this is the line that keeps it out.
+      if (remote && remoteHasAny(remote)) {
+        return download(uidv, remote).then(function (r) {
+          log('the account already had a copy: it came down, and what was on this phone was kept aside');
+          return { action: (r && r.kept) ? 'kept' : 'downloaded', uid: uidv };
+        });
+      }
+      // The account is empty and this phone holds data: that data is the account's first copy. It goes
+      // up once, by itself, with no question to answer.
+      m.owner = uidv; m.chosenAt = nowMs(); m.phoneWins = nowMs();
+      save();
+      log('signed in on a phone that holds data, with an empty account: its copy goes up');
+      return pushPhone(uidv, remote).then(function () { return { action: 'pushed', uid: uidv }; },
+                                           function () { return { action: 'push-pending', uid: uidv }; });
     }
     return merge(uidv, remote);
   }
@@ -27512,7 +27594,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     } catch (e) {}
     var keep = { lang: state.lang };
     Object.keys(state).forEach(function (k) { if (k.indexOf('lb') === 0 && k !== 'lbSync') delete state[k]; });
-    Object.keys(SECTIONS).forEach(clearSection);
+    // The plans section is not cleared here: a pull may add and update a plan, never take one away.
+    // Clearing it first is what emptied his list even though the section that came down said nothing
+    // about plans at all.
+    Object.keys(SECTIONS).forEach(function (n) { if (n !== 'plans') clearSection(n); });
     var before0 = meta();
     var m = { owner: uidv, ts: {}, hash: {}, rev: nowMs(), log: [],
               // The day's backup file has already been written once on this phone. Losing that mark on a
@@ -27555,6 +27640,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       log('the pull did not land: this phone kept its own copy');
       return Promise.resolve({ action: 'kept', uid: uidv, kept: true });
     }
+    // The pages read the plan this phone points at, and that was chosen at boot: point it again at
+    // the copy that just came down, or the account's data sits in the store while his old day stays
+    // on the screen.
+    try { if (window.lbRepointPlan) window.lbRepointPlan(); } catch (e) {}
     return Promise.resolve(true);
   }
 
@@ -27575,6 +27664,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     window.__lbAuthRan = 1;
     var uidv = (user && user.uid) || '';
     var m = meta();
+    // The phone remembers whose it is. That is what lets a signed-in phone open with no network.
+    try { if (uidv) localStorage.setItem('lbauth.last', uidv); } catch (e) {}
     if (!uidv) return Promise.resolve(false);
     // First sign-in on a device that holds data: a file he keeps comes first.
     if (hasPlan(state) && !m.backupAt) {
@@ -27825,6 +27916,98 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (window.lbWhenAuth) window.lbWhenAuth(function () { start(); });
     else setTimeout(start, 1500);
   }
+})();
+
+/* ---- the account is the door ----
+   The app is behind the account: signed out, there are no pages to reach; signed in, the pages are
+   that account's own copy. The one thing the lock is not about is the network: a person signed in on
+   this phone opens their plan in a gym at two in the morning with no connection, because the copy is
+   on the phone and the phone remembers whose it is. */
+(function () {
+  'use strict';
+
+  // Who this phone is signed in as. The live session when the account has answered; the remembered
+  // account when it has not, which is what makes an offline phone usable.
+  window.lbSignedIn = function () {
+    try { var s = window.lbSession && window.lbSession(); if (s && s.uid) return true; } catch (e) {}
+    // The remembered account lives under its own key, beside the store, so a pull that clears the
+    // app's own keys can never take the lock's memory with it.
+    try { return !!localStorage.getItem('lbauth.last'); } catch (e) { return false; }
+  };
+  window.lbGateLocked = function () { return !window.lbSignedIn(); };
+
+  function T(en, ar) { try { return window.LB_LANG && window.LB_LANG() === 'ar' ? ar : en; } catch (e) { return en; } }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  // The introduction is not a second door. While the app is locked nothing else is on the screen: the
+  // welcome layer is taken down with the pages, and it comes back after the person is inside.
+  function shutWelcome() {
+    try {
+      var t = document.getElementById('lbTour');
+      if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+    } catch (e) {}
+  }
+  window.lbShutWelcome = shutWelcome;
+
+  window.lbPaintLock = function () {
+    try { document.body.classList.add('lb-locked'); } catch (e) {}
+    shutWelcome();
+    var v = document.getElementById('view');
+    if (v) {
+      v.innerHTML = '<div class="lblock"><p class="label">' + esc(T('Your account', '\u062d\u0633\u0627\u0628\u0643')) + '</p>' +
+        '<h2 class="welch">' + esc(T('Sign in to open the app', '\u0627\u062f\u062e\u0644 \u0628\u062d\u0633\u0627\u0628\u0643 \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642')) + '</h2>' +
+        '<p class="cap">' + esc(T('Your plan, your food and your training open on the account you sign in to. Logging out closes them again until you sign in.',
+          '\u062e\u0637\u062a\u0643 \u0648\u0623\u0643\u0644\u0643 \u0648\u062a\u0645\u0631\u064a\u0646\u0643 \u0628\u064a\u0641\u062a\u062d\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0644\u064a \u062a\u062f\u062e\u0644 \u0628\u064a\u0647. \u0648\u0644\u0645\u0627 \u062a\u062e\u0631\u062c \u0628\u064a\u062a\u0642\u0641\u0644\u0648\u0627 \u0644\u062d\u062f \u0645\u0627 \u062a\u062f\u062e\u0644 \u062a\u0627\u0646\u064a.')) + '</p>' +
+        '<div class="btnrow"><button type="button" class="primary" data-lba="open">' + esc(T('Sign in', '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644')) + '</button>' +
+        '<button type="button" class="mini" data-lba="openup">' + esc(T('Create an account', '\u062d\u0633\u0627\u0628 \u062c\u062f\u064a\u062f')) + '</button></div></div>';
+    }
+    var f = document.getElementById('fact');
+    if (f) f.textContent = '';
+    var n = document.getElementById('nav');
+    if (n) n.innerHTML = '';
+    var i = document.getElementById('introLine');
+    if (i) i.textContent = '';
+  };
+
+  window.lbGateChanged = function () {
+    try { if (window.lbGateLocked()) window.lbPaintLock(); else { document.body.classList.remove('lb-locked'); render(); } } catch (e) {}
+  };
+
+  // The pages are not reachable while the lock is up, whatever asks for them.
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-lba="openup"]')) { e.preventDefault(); try { window.lbAuthOpen('up'); } catch (err) {} return; }
+    if (t.closest('[data-lba="open"]')) { e.preventDefault(); try { window.lbAuthOpen('in'); } catch (err) {} return; }
+    if (!window.lbGateLocked()) return;
+    // Locked: the welcome's own buttons are not a way in. The only forward move is the account, so a
+    // tap on Start or on the welcome's entries opens the account sheet and nothing else happens.
+    var tw = t.closest('[data-tour]');
+    if (tw) {
+      e.preventDefault(); e.stopPropagation();
+      var act = tw.getAttribute('data-tour');
+      if (act === 'signin') { try { window.lbAuthOpen('in'); } catch (err) {} }
+      else if (act === 'signup' || act === 'start') { try { window.lbAuthOpen('up'); } catch (err) {} }
+      shutWelcome();
+      return;
+    }
+    if (t.closest('[data-tab]') || t.closest('[data-lbbar]')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  // The account answers late, or not at all; the lock follows it either way.
+  var last = null;
+  setInterval(function () {
+    try {
+      var now = !!window.lbSignedIn();
+      if (last === null) { last = now; return; }
+      if (now !== last) { last = now; window.lbGateChanged(); }
+      if (!now) shutWelcome();
+    } catch (e) {}
+  }, 800);
+  try {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(window.lbGateChanged, 300); });
+    setTimeout(window.lbGateChanged, 900);
+  } catch (e) {}
 })();
 
 /* ---- the search: any food that went into him, and what it came to ----

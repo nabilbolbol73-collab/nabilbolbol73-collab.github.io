@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04134879">
-<meta name="lb-last" content="01723857">
+<meta name="lb-full" content="04137182">
+<meta name="lb-last" content="01726160">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2467,7 +2467,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="12:48">Xprove v208 - 20 Dec 2026, 12:48. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="16:50">Xprove v208 - 20 Dec 2026, 16:50. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -19673,7 +19673,15 @@ window.LB_NUTRITION = {
   }
   function json() { return JSON.stringify(payload(), null, 1); }
   window.lbBackupJSON = json;
-  window.lbBackupDownload = function () { download(); };
+  var lastDownloadAt = 0;
+  window.lbBackupDownload = function () {
+    // The browser asked him "download again?" because the same file was written twice inside a minute:
+    // a sign-in event that fires twice used to write twice. One file per action.
+    var now = Date.now();
+    if (now - lastDownloadAt < 8000) return;
+    lastDownloadAt = now;
+    download();
+  };
 
   function download() {
     var name = 'lean-build-backup-' + today() + '.json';
@@ -25935,6 +25943,13 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     } catch (e) {}
     return false;
   }
+  // A phone that holds anything of his is not a new phone, whatever a copy did or did not carry. This
+  // is the one test the wizard and the welcome both read.
+  function phoneHasHisData() {
+    try { return hasHisOwn(); } catch (e) { return false; }
+  }
+  window.lbPhoneHasData = phoneHasHisData;
+
   function isFresh() {
     try {
       return !(state.profile && String(state.profile.name || '').trim()) &&
@@ -27127,16 +27142,21 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // next boot seeded a plan under a different name and start. So for the plans, a pull may add and
   // update, and a missing key leaves what is here alone.
   var KEEP_ON_MISSING = { plans: { customPlans: 1, ziadPlanMade: 1, activePlanId: 1 } };
+  // A missing key is only ever a key this copy never had. That is a reason to leave the phone alone
+  // when the copy is this account's own, and it is not a reason when the copy belongs to someone
+  // else: another account signing in on this phone must not find this phone's plans beside its own.
+  // A key the incoming copy does not carry is a key that copy never had. It is never a key he asked to
+  // delete: a real delete is written by the app itself as null, and null still applies. So an arriving
+  // copy may add and update, and a missing key leaves the phone exactly as it was. This is the rule
+  // for every section, because the same absence took his plans, then his profile, his diet profile and
+  // his onboarding with them, and the app then treated him as a brand-new user.
   function applySection(name, data) {
     if (!data) return;
     var keys = SECTIONS[name];
-    var keep = KEEP_ON_MISSING[name] || null;
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
-      if (data[k] === undefined) {
-        if (keep && keep[k]) continue;
-        delete state[k];
-      } else state[k] = data[k];
+      if (data[k] === undefined) continue;
+      state[k] = data[k];
     }
   }
   // A plan is a diet or a split the person chose, or a plan they switched on. The plan entry the app
@@ -27299,6 +27319,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function anyLocal() { return anyLocalIn(state); }
   // Set when the account copy belongs to another owner: every write path refuses.
   var STOPPED = false;
+  // One backup file per run, whatever calls onAuth again.
+  var backupWrittenThisRun = false;
   // A decline lasts this run of the app, not forever. The question comes back on the next sign-in,
   // and until it is answered the account row and the menu carry one standing line.
   var declinedThisRun = false;
@@ -27594,10 +27616,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     } catch (e) {}
     var keep = { lang: state.lang };
     Object.keys(state).forEach(function (k) { if (k.indexOf('lb') === 0 && k !== 'lbSync') delete state[k]; });
-    // The plans section is not cleared here: a pull may add and update a plan, never take one away.
-    // Clearing it first is what emptied his list even though the section that came down said nothing
-    // about plans at all.
-    Object.keys(SECTIONS).forEach(function (n) { if (n !== 'plans') clearSection(n); });
+    // For this account's own copy the plans section is not cleared: a pull may add and update a plan,
+    // never take one away. Another account's copy is a different matter — its phone must show its own
+    // plans only — so there the section is cleared like every other.
+    // Nothing is cleared here any more. A section the arriving copy does not carry is left alone, and a
+    // section it does carry is applied on top: what the account holds comes down, and what it does not
+    // mention stays. The one case that still clears is another account's copy on this phone, where the
+    // phone must show that account's data and nothing of the person before it.
+    var otherOwner = !!(meta().owner && meta().owner !== uidv);
     var before0 = meta();
     var m = { owner: uidv, ts: {}, hash: {}, rev: nowMs(), log: [],
               // The day's backup file has already been written once on this phone. Losing that mark on a
@@ -27605,7 +27631,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
               backupAt: before0.backupAt || 0, declinedAt: before0.declinedAt || 0, nagAt: before0.nagAt || 0 };
     Object.keys(SECTIONS).forEach(function (n) {
       var r = (remote.sec || {})[n];
-      if (r) { applySectionSafe(n, r.data); m.ts[n] = r.ts || 0; m.hash[n] = h(secJSON(n)); }
+      if (!r) return;                       // absent: this copy says nothing about it, so nothing moves
+      if (otherOwner) clearSection(n);
+      applySectionSafe(n, r.data);
+      m.ts[n] = r.ts || 0; m.hash[n] = h(secJSON(n));
     });
     state.lbSync = m;
     if (keep.lang) state.lang = keep.lang;
@@ -27620,8 +27649,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       var keys = SECTIONS[n];
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
-        if (r.data[k] === undefined) { if (got[k] !== undefined) return false; }
-        else if (JSON.stringify(got[k]) !== JSON.stringify(r.data[k])) return false;
+        // Only what the copy carried is checked: a key it never had is left as the phone had it, and
+        // counting that as a failed pull reverted every pull onto a phone that had its own defaults.
+        if (r.data[k] === undefined) continue;
+        if (JSON.stringify(got[k]) !== JSON.stringify(r.data[k])) return false;
       }
       return true;
     });
@@ -27667,8 +27698,11 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // The phone remembers whose it is. That is what lets a signed-in phone open with no network.
     try { if (uidv) localStorage.setItem('lbauth.last', uidv); } catch (e) {}
     if (!uidv) return Promise.resolve(false);
-    // First sign-in on a device that holds data: a file he keeps comes first.
-    if (hasPlan(state) && !m.backupAt) {
+    // First sign-in on a device that holds data: a file he keeps comes first, once. The mark goes down
+    // before the file is written, so a second sign-in event in the same run cannot write a second one.
+    if (hasPlan(state) && !m.backupAt && !backupWrittenThisRun) {
+      backupWrittenThisRun = true;
+      m.backupAt = nowMs(); save();
       var made = false;
       try { if (window.lbBackupDownload) { window.lbBackupDownload(); made = true; } } catch (e) { made = false; }
       if (!made) {
@@ -27677,7 +27711,6 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         log('sign-in stopped: no backup file could be written');
         return Promise.resolve({ action: 'backup-required', uid: uidv });
       }
-      m.backupAt = nowMs(); save();
       try { window.lbBackupNotice && window.lbBackupNotice(); } catch (e) {}
     }
     // The store key follows the account: a signed-in phone writes to its own key. This phone's own copy

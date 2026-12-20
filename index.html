@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04380708">
-<meta name="lb-last" content="01691849">
+<meta name="lb-full" content="04396049">
+<meta name="lb-last" content="01702686">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -117,9 +117,10 @@ body.lb-noplan .hero img.photo { height: 128px; object-fit: cover; object-positi
     border: 1px solid rgba(216,164,92,.24); }
 .lbunsaved p { margin: 0 0 10px; font-size: .8125rem; line-height: 1.7; color: #cbbfa6; }
 .lba-unsaved { margin: 0 0 10px; color: #d8a45c; }
-.inuse { display:block; margin:9px 0 0; padding:7px 10px; border-radius:10px; text-align:center;
-    background:rgba(216,164,92,.10); border:1px solid rgba(216,164,92,.30); color:#d8a45c;
-    font-size:.8125rem; line-height:1.2; }
+/* A statement, not a control: no box, no border, nothing that looks like it can be pressed. */
+.inuse { display:block; margin:8px 0 0; padding:0; border:0; background:none; text-align:start;
+    color:rgba(216,164,92,.92); font-size:.8125rem; line-height:1.4; }
+.inuse::before { content:'\2022'; margin-inline-end:6px; opacity:.7; }
 .lba-code { margin: -4px 0 10px; font-family:ManropeL,CairoAR,ui-monospace, Menlo, Consolas, monospace; font-size: .6875rem;
     color: rgba(203,191,166,.55); word-break: break-word; }
   .hero .body { position:relative; width:100%; padding: 20px 20px 2px; }
@@ -2454,9 +2455,91 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="04:36">Xprove v208 - 20 Dec 2026, 04:36. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v208" data-d="20 Dec 2026" data-t="07:50">Xprove v208 - 20 Dec 2026, 07:50. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
+/* ---- what a food is called on the page ----
+   The table's own names carry the group they came from: "Corn, Grains (White)", "Barley, Grains",
+   "Beef, Meat", "Eggs, Chicken Whole". Those names are the keys: search matches on them, a swap is
+   recorded against them, the plan's own items are written with them, and the ledger, the shopping list
+   and every saved file refer to them. So the key is never touched.
+
+   What a person reads is decided here, in one place: a name with an entry in this table is shown as
+   that entry, and every other name is shown exactly as it is. Adding a name here changes nothing but
+   the words on the page. */
+(function () {
+  'use strict';
+  var DISP = {
+    /* the ones his own plan days carry, day after day */
+    'Milk, skim': 'Skimmed milk',
+    'Milk, full fat': 'Full-fat milk',
+    'Rice, cooked': 'Cooked rice',
+    'Lentils, dry': 'Dry lentils',
+    'Yogurt, plain': 'Plain yogurt',
+    'Greek yogurt, plain': 'Plain Greek yogurt',
+    'Tuna, canned in water': 'Tuna in water',
+    'Mixed nuts, oil roasted': 'Oil-roasted mixed nuts',
+    'Bell pepper, green': 'Green bell pepper',
+    'Bell pepper, red': 'Red bell pepper',
+    'Lettuce, romaine': 'Romaine lettuce',
+    'Mullet, striped': 'Striped mullet',
+    /* cereals: the group word was in the name */
+    'Barley, Grains': 'Barley',
+    'Corn, Grains (White)': 'White corn',
+    'Corn, Grains (Yellow)': 'Yellow corn',
+    'Rice, Grains (Long)': 'Long-grain rice',
+    'Rice, Grains (short)': 'Short-grain rice',
+    'Sorghum, Grains': 'Sorghum',
+    'Wheat, Grains': 'Wheat',
+    'Wheat, Grains (Belila, Canned)': 'Boiled wheat (belila), canned',
+    'Corn, Flakes': 'Corn flakes',
+    'Corn, Flour': 'Corn flour',
+    'Corn, Starch': 'Corn starch',
+    'Corn, Popped': 'Popped corn',
+    'Corn, Puffed': 'Puffed corn',
+    'Rice, Flour': 'Rice flour',
+    'Wheat, Bran': 'Wheat bran',
+    'Wheat, Flour (White)': 'White wheat flour',
+    'Wheat, Flour (brown)': 'Brown wheat flour',
+    'Soybeans, Flour': 'Soy flour',
+    /* meat and eggs: "Beef, Meat" said the group twice */
+    'Beef, Meat': 'Beef',
+    'Beef, Meat ( Kofta, Fried)': 'Fried beef kofta',
+    'Beef, Meat ( Kofta, Grilled)': 'Grilled beef kofta',
+    'Beef, Meat (Kofta, Rice)': 'Beef kofta with rice',
+    'Beef, Meat ( Kubeba, Fried)': 'Fried kibbeh',
+    'Beef, Meat ( Brown Saus)': 'Beef sausage',
+    'Buffalo, Meat': 'Buffalo',
+    'Camel, Meat': 'Camel',
+    'Lamb, Meat': 'Lamb',
+    'Lamb, Meat ( Kabab)': 'Lamb kebab',
+    'Pork, Meat': 'Pork',
+    'Rabbit, Meat': 'Rabbit',
+    'Veal, Meat': 'Veal',
+    'Chicken, Meat ( Dark)': 'Chicken, dark meat',
+    'Chicken, Meat ( Light)': 'Chicken breast',
+    'Eggs, Chicken Whole': 'Chicken egg, whole',
+    'Eggs, Chicken White': 'Egg white',
+    'Eggs, Chicken, Yolk': 'Egg yolk',
+    'Eggs, Duck Whole': 'Duck egg, whole',
+    'Eggs, Boiled': 'Boiled egg',
+    'Eggs, Fried': 'Fried egg',
+    'Eggs, Omelet (Plain)': 'Plain omelette',
+    'Eggs, Scrambled': 'Scrambled egg',
+    'Eggs, Poached': 'Poached egg',
+    /* the rest that read wrong */
+    'Vegetables, Pickled': 'Pickled vegetables',
+    'Yoghurt, Fruits': 'Fruit yoghurt',
+    'Carbonated, Barley, Drinks': 'Barley drink, carbonated',
+    'Oil ( Vegetables)': 'Vegetable oil'
+  };
+  window.LB_FOOD_DISPLAY = DISP;
+  window.lbFoodDisp = function (n) {
+    var k = String(n == null ? '' : n);
+    return Object.prototype.hasOwnProperty.call(DISP, k) ? DISP[k] : k;
+  };
+})();
+
 /* ---- one language setting ----
    Every user-facing string in this app comes through t('key'). The dictionary holds all three
    readings side by side: Arabic (Egyptian), English, and mix. Nothing about his data changes when
@@ -2681,6 +2764,9 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
     'it.swdrift':   { ar: '\u0627\u0644\u062c\u062f\u0648\u0644 \u062f\u0644\u0648\u0642\u062a\u064a', en: 'table now' },
     'it.swwas':     { ar: '\u0643\u0627\u0646 {n} {q} \u00b7 {k} \u0633\u0639\u0631\u0629', en: 'was {n} {q} \u00b7 {k} kcal' },
     'it.swnow':     { ar: '\u0628\u0642\u0649 {n} {g} \u062c\u0645 \u00b7 {k} \u0633\u0639\u0631\u0629', en: 'now {n} {g} g \u00b7 {k} kcal' },
+    // A name that already states its own weight ("..., 165 g cup") must not be handed that weight
+    // again: the line says the portion once.
+    'it.swnownw':   { ar: '\u0628\u0642\u0649 {n} \u00b7 {k} \u0633\u0639\u0631\u0629', en: 'now {n} \u00b7 {k} kcal' },
     'it.ate.badge': { ar: '\u0627\u062a\u0627\u0643\u0644', en: 'eaten' },
     'it.skip.badge':{ ar: '\u0645\u0634 \u0647\u0627\u064a\u062a\u0627\u0643\u0644', en: 'not eaten' },
     'it.none.badge':{ ar: '\u0644\u0633\u0647 \u0645\u062a\u0633\u062c\u0644\u0634', en: 'not logged yet' },
@@ -3002,6 +3088,9 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   function nm(en, ar) {
     var l = lang();
     var a = String(ar || '').trim(), e = String(en || '').trim();
+    // A food's key is not always what it should be called: "Corn, Grains (White)" is the key, "White
+    // corn" is what a person reads. The map is in fooddisp.js and holds no key.
+    if (window.lbFoodDisp) e = window.lbFoodDisp(e);
     if (l === 'en') return e || a;
     if (l === 'mix') return (a && e) ? a + ' \u00b7 ' + e : (a || e);
     return a || e;
@@ -3825,7 +3914,7 @@ function mealBlock(meal, done, withTick, dkDay){
     (headLine ? '<p class="cap mealstate">' + esc(headLine) + '</p>' : '') + '<ul class="items">';
   meal.items.forEach(it => {
     h += window.lbItemRow ? window.lbItemRow(it, meal.slot, dk0, withTick)
-      : '<li><button type="button" class="itembtn" data-item="1" data-n="' + esc(it.n) + '" data-q="' + esc(it.q) + '">' + esc(it.n) + '</button></li>';
+      : '<li><button type="button" class="itembtn" data-item="1" data-n="' + esc(it.n) + '" data-q="' + esc(it.q) + '">' + esc(window.lbFoodDisp ? lbFoodDisp(it.n) : it.n) + '</button></li>';
   });
   return h + '</ul></div>';
 }
@@ -4667,7 +4756,15 @@ function viewFood(){
   var targetK = Number(fd.kcal) || 0, targetP = Number(fd.protein) || 0;
   var bothK = (Math.round(listK) !== Math.round(targetK)) ? (lbNum(targetK.toLocaleString('en-US')) + ' ' + LB('bar.kcal') + ' \u00b7 ' + LB('food.listtotal') + ' ' + lbNum(Math.round(listK).toLocaleString('en-US')) + ' ' + LB('bar.kcal')) : null;
   var bothP = (Math.round(listP * 10) !== Math.round(targetP * 10)) ? (lbNum(targetP) + ' ' + LB('bar.unit.g') + ' \u00b7 ' + LB('food.listtotal') + ' ' + lbNum(Math.round(listP * 10) / 10) + ' ' + LB('bar.unit.g')) : null;
-  h += facts([[LB('food.day'), shortDate(date) + ' \u00b7 ' + LBf('food.week', { n: lbNum(day.week || week), coach: day.week ? 1 : 0 })], [LB('food.session'), (function(){ var sn = (window.lbSession ? lbSession(day.session) : day.session); return sn || (isRestName(day.session) ? LB('ui.restday') : '\u2014'); })()],
+  h += facts([[LB('food.day'), shortDate(date) + ' \u00b7 ' + LBf('food.week', { n: lbNum(day.week || week), coach: day.week ? 1 : 0 })], // The session's name, whatever shape the day carries: a name, or a split entry with one inside. It
+// used to call lbSession(), which is the account session's getter in this file, so a signed-in phone
+// printed "[object Object]" where the session belongs.
+    [LB('food.session'), (function(){
+      var ds = day.session, sn = '';
+      if (ds && typeof ds === 'object') sn = String(ds.name || ds.session || ds.key || '').trim();
+      else sn = String(ds == null ? '' : ds).trim();
+      return sn || (isRestName(ds) ? LB('ui.restday') : '\u2014');
+    })()],
     // The day's calories are what the day still requires, read from the one ledger, with the plan's
     // own figure beside them when an item he is not eating has moved it.
     [LB('food.calories'), bothK || (function () {
@@ -8217,7 +8314,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     h += '<ul class="findlist">' + rows.map(function(r){
       var i = all.indexOf(r);
       return '<li><button type="button" class="findrow" data-findpick="' + i + '">' +
-        '<span class="fn">' + esc(r.n) + (r.mine ? '<span class="lbyours">yours</span>' : '') + (r.a ? ' <span class="fa" dir="rtl" lang="ar">' + esc(r.a) + '</span>' : '') + '</span>' +
+        '<span class="fn">' + esc(window.lbFoodDisp ? lbFoodDisp(r.n) : r.n) + (r.mine ? '<span class="lbyours">yours</span>' : '') + (r.a ? ' <span class="fa" dir="rtl" lang="ar">' + esc(r.a) + '</span>' : '') + '</span>' +
         '<span class="fm">' + esc(lbLtrRun((r.k == null ? 'no calories sourced' : Math.round(r.k) + ' kcal') + ' \u00b7 ' +
           (r.p == null ? 'no protein sourced' : f1(r.p) + ' g protein'))) + '</span>' +
         '<span class="fs" dir="ltr">' + esc(lbProvenance(r)) + '</span>' +
@@ -8380,7 +8477,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         'Leave the plan as it is and let today land high.</p>';
     }
     h += '<p>' + dayOverLine(eatenK, st) + ' Take out:</p><ul class="bullets">' +
-      cuts.map(function(x){ return '<li>' + esc(x.grams) + ' g of ' + esc(x.n) +
+      cuts.map(function(x){ return '<li>' + esc(x.grams) + ' g of ' + esc(window.lbFoodDisp ? lbFoodDisp(x.n) : x.n) +
         (x.a ? ' (' + esc(x.a) + ')' : '') + ' from ' + esc(x.slot) + '</li>'; }).join('') + '</ul>';
     h += '<p class="cap">That takes ' + Math.round(cutK) + ' kcal off the plan and the day lands on ' +
       Math.round(eatenK + st.restK - cutK) + ' kcal and ' + f1(eatenP + st.restP - cutP) + ' g protein, against ' +
@@ -8518,7 +8615,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       var row = findAll()[findPick];
       var unit = findUnit;
       h += '<button type="button" class="mini" data-findback="1">\u2190 All foods</button>' +
-        '<h2>' + esc(row.n) + (row.mine ? '<span class="lbyours">yours</span>' : '') + '</h2>' +
+        '<h2>' + esc(window.lbFoodDisp ? lbFoodDisp(row.n) : row.n) + (row.mine ? '<span class="lbyours">yours</span>' : '') + '</h2>' +
         (row.a ? '<p class="arblock" dir="rtl" lang="ar">' + esc(row.a) + '</p>' : '') +
         '<p class="cap">' + esc(row.src) + (row.cat ? ' \u00b7 ' + esc(row.cat) : '') + '</p>' +
         facts([['Per ' + (row.base || 100) + ' ' + (row.bu || 'g'), (row.k == null ? 'not sourced' : Math.round(row.k) + ' kcal')],
@@ -8537,7 +8634,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         '<button type="button" class="primary" data-findadd="1">Add to today</button>' +
         (row.mine
           ? '<div class="labactions">' + (labDelAsk
-              ? '<p class="cap">Delete <b>' + esc(row.n) + '</b> from your products? Anything you already logged with it keeps the numbers it was logged with.</p>' +
+              ? '<p class="cap">Delete <b>' + esc(window.lbFoodDisp ? lbFoodDisp(row.n) : row.n) + '</b> from your products? Anything you already logged with it keeps the numbers it was logged with.</p>' +
                 '<button type="button" class="mini" data-labdelyes="' + esc(row.n) + '">Yes, delete it</button> ' +
                 '<button type="button" class="mini ghost" data-labdelno="1">Keep it</button>'
               : '<button type="button" class="mini" data-labedit="' + esc(row.n) + '">Correct this product</button> ' +
@@ -9345,6 +9442,16 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   }
 
   function f1b(x) { return Math.round(x * 10) / 10; }
+  // Some names carry their own portion ("YOPOLIS PRO SALTED CARAMEL, 165 G CUP"). Printing the grams
+  // in front of such a name says the weight twice, so the name answers for itself and the portion is
+  // dropped from the line around it.
+  function nameOwnsGrams(name, g) {
+    var m = String(name == null ? '' : name).match(/(\d+(?:[.,]\d+)?)\s*(?:g|ml|gram|grams)\b/i);
+    if (!m) return false;
+    var v = Number(String(m[1]).replace(',', '.'));
+    return isFinite(v) && isFinite(Number(g)) && Math.abs(v - Number(g)) < 0.5;
+  }
+
   function dayOfKey(dk) {
     var ds = (PLAN && PLAN.days) || [];
     for (var i = 0; i < ds.length; i++) if (ds[i].d === dk) {
@@ -9426,9 +9533,12 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       var dP = dg(it.protein, rec.sw.p);
       if (dK) deltas.push((dK > 0 ? '+' : '\u2212') + Math.abs(dK) + ' ' + LB('bar.kcal'));
       if (dP) deltas.push(dP + ' ' + LB('bar.unit.g') + ' ' + LB('bar.protein'));
+      var swName = (window.lbFoodDisp ? lbFoodDisp(rec.sw.n) : rec.sw.n);
       h += '<div class="itswap">' +
-        '<span class="swline">' + esc(LBf('it.swwas', { n: it.n, q: qtext(it), k: wasK })) + '</span>' +
-        '<span class="swnow">' + esc(LBf('it.swnow', { n: rec.sw.n, g: f1b(rec.sw.g), k: nowK })) + '</span>' +
+        '<span class="swline">' + esc(LBf('it.swwas', { n: (window.lbFoodDisp ? lbFoodDisp(it.n) : it.n), q: qtext(it), k: wasK })) + '</span>' +
+        '<span class="swnow">' + esc(nameOwnsGrams(rec.sw.n, rec.sw.g)
+          ? LBf('it.swnownw', { n: swName, k: nowK })
+          : LBf('it.swnow', { n: swName, g: f1b(rec.sw.g), k: nowK })) + '</span>' +
         (deltas.length ? '<span class="swdelta">' + esc(deltas.join(' \u00b7 ')) + '</span>' : '') +
         '<button type="button" class="mini" data-itundo="1" data-slot="' + esc(slot) + '" data-n="' + esc(it.n) + '" data-dk="' + esc(dk) + '">' + LB('it.undo') + '</button></div>';
     }
@@ -9614,13 +9724,13 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     s.className = 'sheet is-open';
     var rows = swapQ ? lbSearch(swapQ).slice(0, 8) : [];
     var h = '<div class="sheetcard" role="dialog" aria-modal="true" aria-label="Swap this item">' +
-      '<div class="sheethead"><div><p class="label">Instead of</p><h3>' + esc(swapCtx.name) + ' ' + esc(qtext({ q: swapCtx.q, g: swapCtx.grams })) + '</h3></div>' +
+      '<div class="sheethead"><div><p class="label">Instead of</p><h3>' + esc(window.lbFoodDisp ? lbFoodDisp(swapCtx.name) : swapCtx.name) + ' ' + esc(qtext({ q: swapCtx.q, g: swapCtx.grams })) + '</h3></div>' +
       '<button type="button" class="sheetx" data-sheetclose="1" aria-label="Close">\u2715</button></div>';
     if (swapPick < 0) {
       h += '<div class="field"><span>What did you eat instead</span><input type="search" id="swq" dir="auto" value="' + esc(swapQ) + '" placeholder="cashew, \u0643\u0627\u062c\u0648\u2026"></div>';
       if (rows.length) {
         h += '<ul class="swaplist">' + rows.map(function (r, i) {
-          return '<li><button type="button" class="findrow" data-swpick="' + i + '"><span class="fn">' + esc(r.n) + (r.mine ? '<span class="lbyours">yours</span>' : '') + '</span>' +
+          return '<li><button type="button" class="findrow" data-swpick="' + i + '"><span class="fn">' + esc(window.lbFoodDisp ? lbFoodDisp(r.n) : r.n) + (r.mine ? '<span class="lbyours">yours</span>' : '') + '</span>' +
             '<span class="fm">' + (r.k == null ? 'no calories sourced' : Math.round(r.k) + ' kcal') + ' \u00b7 ' +
             (r.p == null ? 'no protein sourced' : f1b(r.p) + ' g protein') + ' \u00b7 ' + lbBasis(r) + '</span></button></li>';
         }).join('') + '</ul>';
@@ -9629,7 +9739,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       }
     } else {
       var row = (swapRows && swapRows[swapPick]) || lbSearch(swapQ).slice(0, 8)[swapPick];
-      h += '<p class="cap">' + esc(row.n) + ': ' + (row.k == null ? 'no calories sourced' : Math.round(row.k) + ' kcal') + ' ' + lbBasis(row) + '.' +
+      h += '<p class="cap">' + esc(window.lbFoodDisp ? lbFoodDisp(row.n) : row.n) + ': ' + (row.k == null ? 'no calories sourced' : Math.round(row.k) + ' kcal') + ' ' + lbBasis(row) + '.' +
         (row.src ? ' \u00b7 ' + esc(srcLabel(row.src)) : '') + '</p>' +
         '<div class="field"><span>How many grams</span><input type="number" id="swg" value="' + esc(swapG) + '" placeholder="grams"></div>' +
         '<div id="swout"></div>' +
@@ -9650,9 +9760,9 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     var nd = document.getElementById('swneed'); if (nd) nd.hidden = true;
     // a row's own basis: 100 g for the plain table, 70 g for a bar, 200 ml for a cup
     var f = g / (Number(row.base) || 100);
-    out.innerHTML = '<p class="cap">' + f1b(g) + ' g of ' + esc(row.n) + ' = ' + Math.round((row.k || 0) * f) + ' kcal \u00b7 ' +
+    out.innerHTML = '<p class="cap">' + (nameOwnsGrams(row.n, g) ? '' : f1b(g) + ' g of ') + esc(window.lbFoodDisp ? lbFoodDisp(row.n) : row.n) + ' = ' + Math.round((row.k || 0) * f) + ' kcal \u00b7 ' +
       f1b((row.p || 0) * f) + ' g protein' + (row.cb == null ? '' : ' \u00b7 ' + f1b(row.cb * f) + ' g carbs') +
-      (row.f == null ? '' : ' \u00b7 ' + f1b(row.f * f) + ' g fat') + '. It replaces ' + esc(swapCtx.name) + ' on this day.</p>';
+      (row.f == null ? '' : ' \u00b7 ' + f1b(row.f * f) + ' g fat') + '. It replaces ' + esc(window.lbFoodDisp ? lbFoodDisp(swapCtx.name) : swapCtx.name) + ' on this day.</p>';
   }
 
   document.addEventListener('click', function (e) {
@@ -10512,7 +10622,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (!pickRows.length) { box.innerHTML = '<p class="cap">Nothing matches. A food that is not in the table has to come in from its own label on the Find page.</p>'; return; }
     box.innerHTML = '<ul class="picklist">' + pickRows.map(function (r, i) {
       return '<li><button type="button" class="pickrow" data-pickrow="' + i + '">' +
-        '<span class="fn">' + esc(r.n) + '</span>' +
+        '<span class="fn">' + esc(window.lbFoodDisp ? lbFoodDisp(r.n) : r.n) + '</span>' +
         (r.a ? '<span class="fa" dir="rtl" lang="ar">' + esc(r.a) + '</span>' : '') +
         '<span class="fm">' + (r.k == null ? 'no calories sourced' : Math.round(r.k) + ' kcal') + ' \u00b7 ' +
         (r.p == null ? 'no protein sourced' : f1b(r.p) + ' g protein') + ' \u00b7 ' + lbBasis(r) + '</span>' +
@@ -12319,12 +12429,30 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
   }
   window.lbMineCalendar = mineOwnsCalendar;
 
+  // Anything of anybody's in this file: a name, a tick, a weigh-in, a plan of their own, a plan record.
+  // Only a file with none of it is treated as untouched.
+  function fileHasSomeone() {
+    try {
+      if (state.activePlanId) return true;
+      if ((state.customPlans || []).some(function (p) { return p && p.id && p.id !== 'ziad-plan'; })) return true;
+      if ((state.planRecords || []).length) return true;
+      if (String((state.profile || {}).name || (state.profile || {}).nameAr || '').trim()) return true;
+      if (state.ziadHandedTo || state.ziadActivated) return true;
+      if (Object.keys(state.log || {}).length || Object.keys(state.checks || {}).length) return true;
+      if (Object.keys(state.it || {}).length || Object.keys(state.eats || {}).length) return true;
+    } catch (e) {}
+    return false;
+  }
+
   function ensurePlan() {
     var plans = (state.customPlans || []).slice();
     var p = plans.filter(function (x) { return x.id === 'ziad-plan'; })[0];
     var base = basePlan(), created = false, changed = false;
-    if (p && !mineOwnsCalendar()) {
-      // Written by an older build into a file that never used it. It is not this person's plan.
+    // An entry written by an older build into a file that never used it is not this person's plan, and
+    // it is taken out of a file that holds nothing of anyone's. A file that holds anything at all keeps
+    // it: removing a plan from someone's file is not this app's call, and a plan that has been removed
+    // cannot be brought back.
+    if (p && !mineOwnsCalendar() && !fileHasSomeone()) {
       plans = plans.filter(function (x) { return x.id !== 'ziad-plan'; });
       state.customPlans = plans;
       try { saveState(); } catch (e) {}
@@ -12378,7 +12506,19 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
 
   // Switched on once, the way he asked for it, and never switched on again behind his back.
   function activate() {
-    if (state.ziadActivated) return false;
+    if (state.ziadActivated) {
+      // The calendar was already switched on in this file. If the plan that is on has since been cleared
+      // by a copy that carried none, the calendar goes back on: it is his plan, it is still in his file,
+      // and no other plan is running. A plan that is on is never replaced here.
+      try {
+        if (!state.activePlanId && mineOwnsCalendar() &&
+            (state.customPlans || []).some(function (p) { return p && p.id === 'ziad-plan'; })) {
+          state.activePlanId = 'ziad-plan';
+          try { saveState(); } catch (e2) {}
+        }
+      } catch (e) {}
+      return false;
+    }
     // The calendar belongs to his file. It is switched on only where the file already carries it as
     // his; a new install never gets it, whoever fills in the setup afterwards.
     if (!mineOwnsCalendar()) return false;
@@ -12433,8 +12573,65 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
     return true;
   };
 
+  // ---- the plan that is running ----
+  // A plan that has not started yet is not the plan that is running. If the plan that is on starts
+  // after today and another plan in the file covers today, the covering plan is the one that runs and
+  // the future one stays in the list, where he can look at it. A plan that covers today and is on is
+  // never touched, so nothing he switched on deliberately is taken away from him.
+  function coversToday(p) {
+    try {
+      var pd = planDays(p);
+      if (!pd.length) return false;
+      var tk = realTodayKey();
+      return tk >= pd[0].d && tk <= pd[pd.length - 1].d;
+    } catch (e) { return false; }
+  }
+  function startOfId(id) {
+    try {
+      if (id === 'lean-build-plan') return (BUILTIN_PLAN && BUILTIN_PLAN.start) || '';
+      var list = state.customPlans || [];
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return String(list[i].start || '');
+    } catch (e) {}
+    return '';
+  }
+  // A plan with a tick or a logged session on one of its own days is the one he has been using.
+  function hasActivity(p) {
+    try {
+      var pd = planDays(p), dates = {}, i;
+      for (i = 0; i < pd.length; i++) dates[pd[i].d] = 1;
+      var keys = Object.keys(state.checks || {}).concat(Object.keys(state.sessions || {}));
+      for (i = 0; i < keys.length; i++) if (dates[keys[i]]) return true;
+      var w = state.work || {};
+      for (i = 0; i < keys.length; i++) { if (dates[keys[i]] && w[keys[i]]) return true; }
+    } catch (e) {}
+    return false;
+  }
+  function fixRunningPlan() {
+    try {
+      var id = state.activePlanId, tk = realTodayKey();
+      if (!id) return false;
+      var start = startOfId(id);
+      if (start && start <= tk) return false;            // it covers today: leave it exactly as it is
+      var list = (state.customPlans || []).filter(function (p) { return p && p.id && p.id !== id && coversToday(p); });
+      if (!list.length) return false;
+      // The one he has been using first, then the coach's calendar, then the one that started latest.
+      list.sort(function (a, b) {
+        var aa = hasActivity(a) ? 1 : 0, bb = hasActivity(b) ? 1 : 0;
+        if (aa !== bb) return bb - aa;
+        var ac = a.id === 'ziad-plan' ? 1 : 0, bc = b.id === 'ziad-plan' ? 1 : 0;
+        if (ac !== bc) return bc - ac;
+        return String(b.start || '').localeCompare(String(a.start || ''));
+      });
+      state.activePlanId = list[0].id;
+      try { saveState(); } catch (e) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  window.lbFixRunningPlan = fixRunningPlan;
+
   var baseRender6 = render;
   render = function () {
+    try { fixRunningPlan(); } catch (e) {}
     try { handover(); } catch (e) {}
     baseRender6();
   };
@@ -12442,6 +12639,7 @@ window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "
   // The first render of the page happens before this script loads, so draw it once more now.
   try { ensurePlan(); } catch (e) {}
   try { activate(); } catch (e) {}
+  try { fixRunningPlan(); } catch (e) {}
   try { applyActivePlan(); } catch (e) {}
   try { render(); } catch (e) {}
 })();
@@ -21609,6 +21807,10 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   function ownDays() {
     try {
       if (!PLAN) return [];
+      // A derived list points at the list it was made from. Without this, a second pass over the same
+      // render read the already-changed figures as if they were the plan's own, and a +150 system
+      // moved the day by 300: the label said one thing and the numbers another.
+      if (PLAN.days && PLAN.days.__derived && PLAN.days.__own) return PLAN.days.__own;
       if (PLAN.days && !PLAN.days.__derived) PLAN.__ownDays = PLAN.days;
       return PLAN.__ownDays || [];
     } catch (e) { return []; }
@@ -21647,10 +21849,15 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       });
       if (day.targetKcal != null && isFinite(Number(day.targetKcal))) d.targetKcal = Math.round(Number(day.targetKcal) + kd);
       if (day.targetProtein != null && isFinite(Number(day.targetProtein))) d.targetProtein = r1(Number(day.targetProtein) + pd);
+      // The day's own figure moves with the system as well. It is the number the Today card prints,
+      // and leaving it where it was made the card say 1,600 while the food page said 1,750.
+      if (day.kcal != null && isFinite(Number(day.kcal))) d.kcal = Math.round(Number(day.kcal) + kd);
+      if (day.protein != null && isFinite(Number(day.protein))) d.protein = r1(Number(day.protein) + pd);
       spread(d.meals, f, null);
       return d;
     });
     out.__derived = true;
+    out.__own = days;
     PLAN.days = out;
   };
 
@@ -21694,6 +21901,7 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   var dietSheet = '';       // the system whose sheet is open
   var dietEdit = '';        // '' | 'new:<base>' | <copy id>
   var dietDel = '';         // copy id waiting for its one-step confirm
+  var dietUseAsk = '';      // system id whose apply is waiting on the tick warning
 
   function fieldHTML(id, label, val, ph, type) {
     return '<label for="' + id + '"><span>' + esc(label) + '</span><input id="' + id + '" type="' + (type || 'number') +
@@ -21745,6 +21953,21 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     return h;
   }
 
+  // A system brings its own food for every day of the plan, so a tick already made on one of those
+  // days is a tick on food that is about to be replaced. Counting them first is what lets the app say
+  // what is about to be lost instead of quietly losing it.
+  function marksAtStake() {
+    var n = 0;
+    try {
+      var it = state.it || {};
+      Object.keys(it).forEach(function (dk) {
+        var m = it[dk] || {};
+        Object.keys(m).forEach(function (k) { var r = m[k]; if (r && (r.st === 'ate' || r.st === 'skip' || r.st === 'swap')) n++; });
+      });
+    } catch (e) { return 0; }
+    return n;
+  }
+
   function cardHTML(r) {
     var a = state.dietApplied, on = a && (a.key === r.key);
     var h = '<div class="dietcard' + (r.copy ? ' is-copy' : '') + '">' +
@@ -21769,9 +21992,18 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
         T('Delete this copy', '\u0627\u0645\u0633\u062d \u0627\u0644\u0646\u0633\u062e\u0629') + '</button>' +
         '<button type="button" class="mini" data-dietdelno="1">' + T('Keep it', '\u0633\u064a\u0628\u0647\u0627') + '</button></div>';
     } else {
+      if (dietUseAsk === r.key) {
+        var mk = marksAtStake();
+        h += '<p class="cap dietwarn">' + esc(T(
+          'This system brings its own food for every day of the plan. You have ' + N(mk) + (mk === 1 ? ' tick' : ' ticks') + ' on those days, and they stop counting when it applies.',
+          '\u0627\u0644\u0646\u0638\u0627\u0645 \u062f\u0647 \u0628\u064a\u062c\u064a\u0628 \u0623\u0643\u0644 \u0645\u0646 \u0639\u0646\u062f\u0647 \u0644\u0643\u0644 \u0623\u064a\u0627\u0645 \u0627\u0644\u062e\u0637\u0629. \u0639\u0646\u062f\u0643 ' + N(mk) + ' \u0639\u0644\u0627\u0645\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u064a\u0627\u0645 \u062f\u064a\u060c \u0648\u0645\u0634 \u0647\u062a\u062a\u062d\u0633\u0628 \u0644\u0645\u0627 \u064a\u062a\u0634\u063a\u0651\u0644.')) + '</p>';
+      }
       h += '<div class="btnrow">' +
         (on ? '<button type="button" class="mini is-applied" disabled aria-disabled="true">' + esc(T('In use on ', '\u0634\u063a\u0627\u0644 \u0639\u0644\u0649 ') + a.planName) + '</button>'
-            : '<button type="button" class="primary" data-dietuse="' + esc(r.key) + '">' + T('Use this system', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0646\u0638\u0627\u0645 \u062f\u0647') + '</button>') +
+            : (dietUseAsk === r.key
+              ? '<button type="button" class="primary" data-dietuseyes="' + esc(r.key) + '">' + T('Use it anyway', '\u0634\u063a\u0651\u0644\u0647') + '</button>' +
+                '<button type="button" class="mini" data-dietuseno="1">' + T('Keep what I have', '\u0633\u064a\u0628 \u0627\u0644\u0644\u064a \u0639\u0646\u062f\u064a') + '</button>'
+              : '<button type="button" class="primary" data-dietuse="' + esc(r.key) + '">' + T('Use this system', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0646\u0638\u0627\u0645 \u062f\u0647') + '</button>')) +
         '<button type="button" class="mini" data-dietedit="' + esc(r.key) + '">' +
         (r.copy ? T('Edit', '\u0639\u062f\u0651\u0644') : T('Edit as a copy', '\u0639\u062f\u0651\u0644 \u0641\u064a \u0646\u0633\u062e\u0629')) + '</button>' +
         '<button type="button" class="mini" data-dietfull="' + esc(r.key) + '">' +
@@ -22079,7 +22311,17 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     var shc = t.closest('[data-dietsheetclose]');
     if (shc) { closeDietSheet(); return; }
     var u = t.closest('[data-dietuse]');
-    if (u) { applyDiet(u.getAttribute('data-dietuse')); render(); window.scrollTo(0, 0); return; }
+    if (u) {
+      var uk = u.getAttribute('data-dietuse');
+      // Nothing to lose means nothing to ask: a system change with no tick on any day goes through
+      // on the press. When there is something to lose, the card says how much before it goes.
+      if (marksAtStake() > 0) { dietUseAsk = uk; dietEdit = ''; dietDel = ''; render(); window.scrollTo(0, 0); return; }
+      applyDiet(uk); render(); window.scrollTo(0, 0); return;
+    }
+    var uy = t.closest('[data-dietuseyes]');
+    if (uy) { dietUseAsk = ''; applyDiet(uy.getAttribute('data-dietuseyes')); render(); window.scrollTo(0, 0); return; }
+    var un = t.closest('[data-dietuseno]');
+    if (un) { dietUseAsk = ''; render(); return; }
     var rs = t.closest('[data-dietreset]');
     if (rs) { resetDiet(); render(); window.scrollTo(0, 0); return; }
     var ed = t.closest('[data-dietedit]');
@@ -22234,7 +22476,10 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     var dayK = null, dayP = null;
     try {
       var t = (typeof planToday === 'function') ? planToday() : null;
-      var d = t && PLAN && PLAN.days ? PLAN.days[t.index] : null;
+      // The plan's own day is the base, never a day a system has already moved: reading the adjusted
+      // day here made every system count its delta twice, so a +150 system moved the day by 300.
+      var arr = (PLAN && PLAN.days && PLAN.days.__derived && PLAN.days.__own) ? PLAN.days.__own : (PLAN && PLAN.days);
+      var d = t && arr ? arr[t.index] : null;
       if (d) {
         dayK = Number(d.targetKcal || d.kcal) || null;
         dayP = Number(d.targetProtein || d.protein) || null;
@@ -22370,8 +22615,11 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       var k = dayKeyOf(day);
       var tg = window.lbDietTargets(a.base);
       var isRest = /rest/i.test(String(day.session || ''));
-      var tK = (isRest ? tg.rest.k : tg.train.k) + kd;
-      var tP = (isRest ? tg.rest.p : tg.train.p) + pd;
+      // lbDietTargets already answers with the system's own delta applied (it takes a stated kcal
+      // delta at its word). Adding kd here as well counted every system twice: +150 moved the day by
+      // 300, which is exactly what the card's words and the day's numbers disagreed about.
+      var tK = isRest ? tg.rest.k : tg.train.k;
+      var tP = isRest ? tg.rest.p : tg.train.p;
       var sd = own ? plateOfOwn(mday) : scaleMenuDay(mday, tK, tP);
       if (own) { sd.targetK = Math.round(tK); sd.targetP = Math.round(tP * 10) / 10; }
       day.meals = sd.meals;
@@ -26681,6 +26929,22 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   function secJSON(name) { try { return JSON.stringify(secData(name)); } catch (e) { return ''; } }
   function h(s) { var x = 5381, i; for (i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return x; }
+  // The plan that is on is the one thing a pull must never clear. A copy written while the phone had
+  // no plan carries no plan, and applying it deleted the plan that was on here: the phone then fell
+  // back to the built-in plan and its dates, which is not his plan at all. So the phone keeps its own
+  // active plan and its own entry for it, and the next write brings the account copy up to match.
+  function applySectionSafe(name, data) {
+    if (name !== 'plans') { applySection(name, data); return; }
+    var keepActive = state.activePlanId, keepList = state.customPlans;
+    applySection(name, data);
+    if (!state.activePlanId && keepActive) {
+      state.activePlanId = keepActive;
+      var has = (state.customPlans || []).some(function (p) { return p && p.id === keepActive; });
+      if (!has && keepList && keepList.some(function (p) { return p && p.id === keepActive; })) {
+        state.customPlans = (state.customPlans || []).concat(keepList.filter(function (p) { return p && p.id === keepActive; }));
+      }
+    }
+  }
   function applySection(name, data) {
     if (!data) return;
     var keys = SECTIONS[name];
@@ -27013,7 +27277,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       var r = (remote.sec && remote.sec[name]) || null;
       var lts = m.ts[name] || 0;
       var rts = r ? (r.ts || 0) : 0;
-      if (r && (localEmpty ? true : rts > lts)) { applySection(name, r.data); m.ts[name] = rts; m.hash[name] = h(secJSON(name)); pulled.push(NAME[name]); }
+      if (r && (localEmpty ? true : rts > lts)) { applySectionSafe(name, r.data); m.ts[name] = rts; m.hash[name] = h(secJSON(name)); pulled.push(NAME[name]); }
       else if (!localEmpty && lts > rts && (lts || r)) { push[name] = { ts: lts, data: secData(name) }; pushed.push(NAME[name]); }
     });
     m.owner = uidv;
@@ -27051,10 +27315,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var keep = { lang: state.lang };
     Object.keys(state).forEach(function (k) { if (k.indexOf('lb') === 0 && k !== 'lbSync') delete state[k]; });
     Object.keys(SECTIONS).forEach(clearSection);
-    var m = { owner: uidv, ts: {}, hash: {}, rev: nowMs(), log: [] };
+    var before0 = meta();
+    var m = { owner: uidv, ts: {}, hash: {}, rev: nowMs(), log: [],
+              // The day's backup file has already been written once on this phone. Losing that mark on a
+              // pull is what made the browser ask again, twice, over the app.
+              backupAt: before0.backupAt || 0, declinedAt: before0.declinedAt || 0, nagAt: before0.nagAt || 0 };
     Object.keys(SECTIONS).forEach(function (n) {
       var r = (remote.sec || {})[n];
-      if (r) { applySection(n, r.data); m.ts[n] = r.ts || 0; m.hash[n] = h(secJSON(n)); }
+      if (r) { applySectionSafe(n, r.data); m.ts[n] = r.ts || 0; m.hash[n] = h(secJSON(n)); }
     });
     state.lbSync = m;
     if (keep.lang) state.lang = keep.lang;
@@ -27537,7 +27805,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var open = openKey === r.n;
     var h = '<div class="lbsrow' + (open ? ' is-open' : '') + '">' +
       '<button type="button" class="lbshead" data-lbsrow="' + esc(r.n) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-        '<span class="lbsname">' + esc(r.n) + (r.ar ? '<i>' + esc(r.ar) + '</i>' : '') + '</span>' +
+        '<span class="lbsname">' + esc(window.lbFoodDisp ? lbFoodDisp(r.n) : r.n) + (r.ar ? '<i>' + esc(r.ar) + '</i>' : '') + '</span>' +
         '<span class="lbscount">' + (r.times
           ? N(r.times) + ' ' + T(r.times === 1 ? 'time' : 'times', 'مرة') + (r.g > 0 ? ' \u00b7 ' + N(Math.round(r.g)) + ' ' + unitWord(r.n) : '')
           : T('not logged yet', 'لسه متسجلش')) + '</span>' +

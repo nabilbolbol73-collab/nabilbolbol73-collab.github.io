@@ -2497,7 +2497,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210" data-d="20 Dec 2026" data-t="22:30">Xprove v210 - 20 Dec 2026, 22:30. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210" data-d="20 Dec 2026" data-t="23:06">Xprove v210 - 20 Dec 2026, 23:06. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3222,6 +3222,12 @@ const KEY = 'leanbuild.offline.v2';
 // its own key beside it, so two accounts on one phone never share a store and signing out returns
 // to the phone's own copy untouched.
 function storeKeyNow() {
+  // The fallback shape runs on this phone's own key for the whole session, signed in or not: the
+  // account receives a copy only when the person answers the question, never before it.
+  try { if (window.LB_LOCALFIRST) return KEY; } catch (e) {}
+  // The phone's own copy, when that is the copy the person chose to keep working on: the account's
+  // store is then neither read nor written, and nothing of his is moved into it behind his answer.
+  try { if (window.lbPhoneOnly && window.lbPhoneOnly()) return KEY; } catch (e) {}
   try { if (window.lbStoreKey) { var k = window.lbStoreKey(); if (k) return k; } } catch (e) {}
   return KEY;
 }
@@ -3625,7 +3631,7 @@ function loadState(){
     // ownerless store beside it is somebody else's: it is never read into the page here. The account's
     // own store is adopted the moment the account is known (lbAdoptOwnedStore, offline3.js). Until
     // then the page runs on an empty ledger and writes nothing, because storageMode is 'deferred'.
-    if (window.localStorage.getItem('lbauth.last')) {
+    if (!window.LB_LOCALFIRST && window.localStorage.getItem('lbauth.last')) {
       storageMode = 'deferred';
       const empty = { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
       // The language is a preference of this phone, not of any account, so it is safe to read now and
@@ -3637,6 +3643,7 @@ function loadState(){
       return empty;
     }
     const raw = window.localStorage.getItem(storeKeyNow());
+    try { window.__lsLog = (window.__lsLog || []); window.__lsLog.push({ k: storeKeyNow(), n: (raw || '').length, flag: !!window.LB_LOCALFIRST, last: !!window.localStorage.getItem('lbauth.last'), keys: (function(){var o=[];for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(String(kk).indexOf('leanbuild')===0||String(kk).indexOf('lbauth')===0)o.push(kk+':'+String(localStorage.getItem(kk)||'').length);}return o.join(',');})() }); } catch (e0) {}
     storageMode = 'local';
     if (!raw) return { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
     const s = JSON.parse(raw);
@@ -3768,11 +3775,40 @@ function lbDropEmptySessions(){
     });
   } catch (e) {}
 }
+// Does this object hold anything of a person's? Used to stop a page that has not loaded a copy yet
+// from writing its emptiness over a copy that is really there.
+function lbStateHasPerson(o){
+  try {
+    if (!o || typeof o !== 'object') return false;
+    var p = o.profile || {};
+    if (String(p.name || '').trim() || String(p.nameAr || '').trim()) return true;
+    if (Number(p.kg) > 0 || Number(p.cm) > 0 || Number(p.age) > 0) return true;
+    if ((o.customPlans || []).length) return true;
+    if (Object.keys(o.checks || {}).length) return true;
+    if (Object.keys(o.log || {}).length) return true;
+    if (Object.keys(o.work || {}).length) return true;
+    if (o.activePlanId) return true;
+    if (Object.keys(o.skips || {}).length) return true;
+  } catch (e) {}
+  return false;
+}
 function saveState(){
   lbDropEmptySessions();
   if (storageMode === 'local') {
     try {
       var rawLive = JSON.stringify(state);
+      // A page that has not read this store yet holds nothing; it must never write that nothing over
+      // the copy that is on the phone. This is the write that sent him back to the details form after
+      // a refresh, with his own copy already saved beside it.
+      try {
+        var kNow = storeKeyNow();
+        var had = window.localStorage.getItem(kNow);
+        if (had && had.length > 2 && !lbStateHasPerson(state)) {
+          var oldCopy = null;
+          try { oldCopy = JSON.parse(had); } catch (e2) { oldCopy = null; }
+          if (lbStateHasPerson(oldCopy)) return;
+        }
+      } catch (e3) {}
       window.localStorage.setItem(storeKeyNow(), rawLive);
       storageFull = false;
       keepBackup(rawLive);
@@ -7246,6 +7282,9 @@ window.ZIAD_DAYS = [
   // been written into the account's store, and the account's store has to be read again even though
   // this uid was already restored once with an empty one.
   function restoreOwned(force) {
+    // In the fallback shape the phone's copy is the working copy; the account's store is never put on
+    // the page behind his back. It arrives only through the bring-in question.
+    try { if (window.LB_LOCALFIRST) return false; } catch (e) {}
     var o = ownerStore();
     if (!o || (restoredFor === o.uid && !force)) return false;
     // Whatever this page started with, the account that has just been resolved is the only one whose
@@ -7286,6 +7325,31 @@ window.ZIAD_DAYS = [
     return true;
   }
   window.lbRestoreOwned = restoreOwned;
+
+  // ---- the phone's own copy, chosen over the account ----
+  // A person who answers "leave it on the phone" to the bring-in question must still see his data:
+  // the phone's copy becomes the copy the page runs on and writes to, and the account's store is not
+  // read, not written and not cleared. This is the local-first promise, and it is the one that was
+  // broken when an empty account store turned the app into a blank form.
+  var phoneOnly = false;
+  window.lbPhoneOnly = function () { return phoneOnly; };
+  window.lbRestorePhoneOnly = function () {
+    var raw = null;
+    try { raw = window.localStorage.getItem(KEY); } catch (e) { return false; }
+    if (!raw) return false;
+    phoneOnly = true;
+    restoredFor = '';
+    adopt(KEY);
+    try { if (window.lbEnsurePlan) window.lbEnsurePlan(); } catch (e) {}
+    try {
+      var t = document.getElementById('lbTour');
+      if (!(t && t.classList.contains('on')) && typeof render === 'function') render();
+    } catch (e) {}
+    return true;
+  };
+  // While the phone's copy is the working copy, every write goes to it, not to the account's store.
+  // The switch is read inside storeKeyNow() itself, because the account layer assigns its own
+  // window.lbStoreKey later in the bundle and any wrapper put here would be thrown away.
   // The account answers asynchronously and can change while the page is open. One light tick asks
   // again, and it never guesses: with nobody signed in it does nothing at all.
   try { setInterval(restoreOwned, 250); } catch (e) {}
@@ -25938,6 +26002,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function afterAuth() {
     if (!user) return;
     var go = function () {
+      // The account's own copy on this phone is put on the page before anything is decided about
+      // this person. Without this, a refresh decided "new user" from an empty page while the phone
+      // already held his profile in the account's store, and he was sent back to the details form.
+      try { if (window.lbRestoreOwned) window.lbRestoreOwned(); } catch (e) {}
+      // He chose to keep his data on the phone. That answer has to survive a refresh, or the next load
+      // shows him an empty account and he has to answer the same question again.
+      try {
+        if (window.lbBringAnswerFor && window.lbBringAnswerFor(user && user.uid) === 'left-on-phone' && window.lbRestorePhoneOnly) window.lbRestorePhoneOnly();
+      } catch (e) {}
       // Nothing about this person is decided until the account's copy has been read: not whether the
       // details form is needed, not whether to go into the app. A read that failed, or one that has
       // not finished, leaves the wait screen up with a Retry instead of a guess.
@@ -25949,7 +26022,27 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }
       var need = false;
       try { need = !!(window.lbNeedProfile && window.lbNeedProfile()); } catch (e) {}
-      if (need) { try { if (window.lbAcctProfile) window.lbAcctProfile(); } catch (e) {} return; }
+      // His copy is on the account already: the sync runs from here, so a set ticked or a meal logged
+      // reaches the account with no button. Never in the phone-only answer, where nothing may be sent.
+      try {
+        var po = !!(window.lbPhoneOnly && window.lbPhoneOnly());
+        var ans = window.lbBringAnswerFor ? window.lbBringAnswerFor(user && user.uid) : '';
+        if (!need && !po && ans !== 'left-on-phone' && window.lbSyncStart) window.lbSyncStart();
+      } catch (e) {}
+      if (need) {
+        // Before the mandatory form is shown, the phone's own data gets its one question. A person
+        // whose phone holds his plan must never be met with an empty form; the form is for someone
+        // with nothing on this phone at all.
+        var pending = false;
+        try { pending = !!(window.lbBringPending && window.lbBringPending(user && user.uid)); } catch (e) { pending = false; }
+        if (pending && window.lbAskBringIn) {
+          var pr = null;
+          try { pr = window.lbAskBringIn(user.uid); } catch (e) { pr = null; }
+          if (pr && pr.then) { pr.then(function () { go(); }, function () { go(); }); return; }
+        }
+        try { if (window.lbAcctProfile) window.lbAcctProfile(); } catch (e) {}
+        return;
+      }
       maybeEnter();
     };
     // The account's own copy is settled first: which person's data this is decides what the app may
@@ -26857,6 +26950,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       '<div class="lbt-acctbody">' +
         '<p class="lbt-wkick">' + esc(T('Step 1 of ' + flowTotal() + ' \u00b7 Your details', '\u0627\u0644\u062e\u0637\u0648\u0629 1 \u0645\u0646 ' + flowTotal() + ' \u00b7 \u0628\u064a\u0627\u0646\u0627\u062a\u0643')) + '</p>' +
         '<h1 class="lbt-wname lbt-wname2">' + esc(T('Once, and it stays on your phone', '\u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0648\u0628\u062a\u0641\u0636\u0644 \u0639\u0644\u0649 \u062a\u0644\u064a\u0641\u0648\u0646\u0643')) + '</h1>' +
+        // The screen must never be a dead end. Signing out is always here, and it puts the app back on
+        // this phone's own copy, which is exactly what a person who did not mean to be here wants.
+        '<div class="lbt-acctout"><button type="button" class="lbt-mini" data-tour="acctexit">' + esc(T('Sign out', '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c')) + '</button></div>' +
         '<div class="lbt-pfp">' +
           '<button type="button" class="lbt-avabig" data-tour="acctphoto">' +
             (src ? '<img src="' + esc(src) + '" alt="">' : '<span>' + esc(acctInitial()) + '</span>') +
@@ -27333,6 +27429,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (act === 'acctphoto') { var fi = document.querySelector('[data-acctfile]'); if (fi) fi.click(); return; }
       if (act === 'acctgoogle') {
         try { var ss = window.lbSession && window.lbSession(); if (ss && ss.photo) { prof().photo = ss.photo; delete prof().photoAuto; save(); showAcctProfile(); } } catch (e) {}
+        return;
+      }
+      if (act === 'acctexit') {
+        // Out of the form, out of the account: the phone keeps working on its own copy.
+        try { if (window.lbSignOut) window.lbSignOut(); } catch (e) {}
+        try { var hx = host(); hx.classList.remove('lbt-mandatory'); } catch (e) {}
+        ACPROF = false;
+        try { dismiss(); } catch (e) {}
         return;
       }
       if (act === 'acctsex') { prof().gender = el.getAttribute('data-sex') === 'female' ? 'female' : 'male'; save(); showAcctProfile(); return; }
@@ -28157,7 +28261,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         return { action: 'foreign', uid: uidv, error: read.error };
       }
       markRead(uidv, read.kind);
-      try { if (read.updateTime) { var mm = meta(); mm.cloudUpdateTime = read.updateTime; save(); } } catch (e) {}
+      try {
+        if (read.updateTime) { var mm = meta(); mm.cloudUpdateTime = read.updateTime; }
+        // What the account document holds, remembered for the push rule: a document that carries
+        // something of this person's is never overwritten by a page that carries nothing.
+        var mm2 = meta();
+        mm2.remoteHasPerson = (read.kind === 'ok') ? !!(read.doc && remoteHoldsPerson(read.doc)) : false;
+        save();
+      } catch (e) {}
       // The one question about the phone's own data comes before anything is decided for this account.
       return askBringIn(uidv).then(function () {
         return reconcile(uidv, read.kind === 'missing' ? null : read.doc, read.kind);
@@ -28216,8 +28327,35 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // It is not cleared by a successful read: being allowed to read says nothing about being allowed to
   // write. It goes away only when the account changes or the session ends.
   var DENIED = { uid: '' };
+  function payloadHasPerson(payload) {
+    try {
+      var sec = (payload && payload.sec) || {};
+      var prof = sec.profile && sec.profile.data && sec.profile.data.profile;
+      if (prof && (String(prof.name || '').trim() || String(prof.nameAr || '').trim() || Number(prof.kg) > 0 || Number(prof.cm) > 0 || Number(prof.age) > 0)) return true;
+      if (sec.plans && sec.plans.data && ((sec.plans.data.customPlans || []).length || sec.plans.data.activePlanId)) return true;
+      var keys = Object.keys(sec);
+      for (var i = 0; i < keys.length; i++) {
+        var d = sec[keys[i]] && sec[keys[i]].data;
+        if (d && typeof d === 'object' && Object.keys(d).length && keys[i] !== 'sync') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   function put(uidv, payload, opts) {
     opts = opts || {};
+    // The fallback shape does not move anything to the account until the person says so.
+    try {
+      if (window.LB_LOCALFIRST && window.lbBringAnswerFor && window.lbBringAnswerFor(uidv) !== 'brought-in') {
+        log('write held back: this phone has not been told to send its copy to the account');
+        return Promise.resolve({ ok: false, kind: 'not-answered', reason: 'the bring-in question has not been answered yes' });
+      }
+    } catch (e) {}
+    // The push side of the same rule the phone keeps: a page that has nothing of this person's must
+    // not write that nothing over a document that holds something of his.
+    if (!payloadHasPerson(payload)) {
+      var mm0 = meta();
+      if (mm0 && mm0.remoteHasPerson) { log('write refused: this page holds nothing of his and the account does'); return Promise.resolve({ ok: false, kind: 'empty-payload', reason: 'an empty page never overwrites a real account copy' }); }
+    }
     var attempt = (opts.attempt || READ_ATTEMPT);
     var live = authLiveUid();
     if (!live) return Promise.resolve(authFail('no-signed-in-user'));
@@ -28335,6 +28473,20 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // The copy kept beside the store follows the same rule as the store: one per account.
   function prevKeyOf(k) { try { return PREV + String(k || '').replace(STORE, ''); } catch (e) { return PREV; } }
 
+  function remoteHoldsPerson(remote) {
+    try {
+      var sec = (remote && remote.sec) || {};
+      var prof = sec.profile && sec.profile.data && sec.profile.data.profile;
+      if (prof && (String(prof.name || '').trim() || String(prof.nameAr || '').trim() || Number(prof.kg) > 0 || Number(prof.cm) > 0 || Number(prof.age) > 0)) return true;
+      if (sec.plans && sec.plans.data && ((sec.plans.data.customPlans || []).length || sec.plans.data.activePlanId)) return true;
+      var keys = Object.keys(sec);
+      for (var i = 0; i < keys.length; i++) {
+        var d = sec[keys[i]] && sec[keys[i]].data;
+        if (d && typeof d === 'object' && Object.keys(d).length && keys[i] !== 'sync') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   function remoteHasAny(remote) {
     try {
       var sec = (remote && remote.sec) || {};
@@ -28411,12 +28563,31 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       return !!(o && typeof o === 'object' && anyLocalIn(o));
     } catch (e) { return false; }
   }
+  // Emptiness is a question about the person, not about bytes. A store that carries a sync shell, an
+  // owner marker or an older empty skeleton still holds nothing of anyone, and the question about the
+  // phone's own copy must still be asked. Reading it as bytes is how a 337-byte shell could look like
+  // an account with data in it and silence the one question that brings his plan across.
+  function holdsPerson(o) {
+    try {
+      if (!o || typeof o !== 'object') return false;
+      var p = o.profile || {};
+      if (String(p.name || '').trim() || String(p.nameAr || '').trim()) return true;
+      if (Number(p.kg) > 0 || Number(p.cm) > 0 || Number(p.age) > 0) return true;
+      if ((o.customPlans || []).length) return true;
+      if (o.activePlanId) return true;
+      if (Object.keys(o.checks || {}).length) return true;
+      if (Object.keys(o.log || {}).length) return true;
+      if (Object.keys(o.work || {}).length) return true;
+      if (Object.keys(o.skips || {}).length) return true;
+    } catch (e) {}
+    return false;
+  }
   function accountStoreEmpty(uidv) {
     try {
       var raw = window.localStorage.getItem(KEY + '::' + uidv);
       if (!raw) return true;
       var o = JSON.parse(raw);
-      return !(o && typeof o === 'object' && anyLocalIn(o));
+      return !holdsPerson(o);
     } catch (e) { return true; }
   }
   // The answer is kept beside the stores, not inside the synced state: the pull replaces whole
@@ -28478,18 +28649,35 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
             // screen before anything is compared with the account copy. Without this the copy was
             // merged from an empty page and his plan was overwritten by it.
             try { if (ok && window.lbRestoreOwned) window.lbRestoreOwned(true); } catch (e) {}
+            // From here the account keeps itself up to date: the copy was the start, not the whole job.
+            try { if (ok && !(window.lbPhoneOnly && window.lbPhoneOnly()) && window.lbSyncStart) window.lbSyncStart(); } catch (e) {}
             res({ action: ok ? 'brought-in' : 'bring-failed', uid: uidv });
           },
           function () {
             markBrought(uidv, 'left-on-phone');
             log('he chose to leave the phone copy where it is');
+            // Leaving it on the phone is not a decision to see an empty app: the phone's copy becomes
+            // the copy on screen, and the account's store is left alone.
+            try { if (window.lbRestorePhoneOnly) window.lbRestorePhoneOnly(); } catch (e) {}
             res({ action: 'bring-declined', uid: uidv });
           });
     });
   }
   window.lbAskBringIn = askBringIn;
+  // Is there still an unanswered question about this phone's own data for this account? The account
+  // layer asks it before it decides the person needs the details form, so a phone holding his data is
+  // never met with an empty form.
+  window.lbBringAnswerFor = function (uidv) {
+    try { var m = bringMark(); return (m && m.uid === uidv) ? String(m.answer || '') : ''; } catch (e) { return ''; }
+  };
+  window.lbBringPending = function (uidv) {
+    try { return !!uidv && !bringMarked(uidv) && ownerlessHasData() && accountStoreEmpty(uidv); } catch (e) { return false; }
+  };
 
   function reconcile(uidv, remote, readKind) {
+    // Nothing is compared with, pulled from or pushed to the account while the phone's own copy is
+    // the copy he chose to keep: the account document is left exactly as it was.
+    try { if (window.lbPhoneOnly && window.lbPhoneOnly()) return Promise.resolve({ action: 'phone-only', uid: uidv }); } catch (e) {}
     var confirmedMissing = (readKind === 'missing');
     var m = meta();
     // The account copy names an owner that is not this account: stop, keep what is here.
@@ -28632,16 +28820,24 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // The phone copy goes up as a whole, section by section: whatever the account holds for a section
   // the phone has, the phone's copy replaces it. A section the phone has never had is left alone.
   function pushPhone(uidv, remote, mode) {
+    // The phone-only answer means nothing of his leaves the phone. The tick can reach this without
+    // passing through flush(), so the refusal lives here too.
+    try {
+      if (window.lbPhoneOnly && window.lbPhoneOnly()) { log('write held back: this phone keeps its copy'); return Promise.resolve(false); }
+    } catch (e) {}
     if (!readGate(uidv)) return Promise.reject(new Error('gate: this account has not been read in this session'));
     var payload = { v: 1, sec: {} };
     try { if (remote && remote.sec) payload.sec = JSON.parse(JSON.stringify(remote.sec)); } catch (e) { payload.sec = {}; }
     var snap = snapshot();
+    // The sections this write carries. `sentIds` needs their names; the list was never built, so every
+    // push threw "names is not defined" and nothing ever reached the account.
+    var sentNames = [];
     Object.keys(SECTIONS).forEach(function (n) {
       var sx = snap.sec[n];
-      if (sx && !secEmpty(n)) payload.sec[n] = { ts: sx.ts || nowMs(), data: sx.data };
+      if (sx && !secEmpty(n)) { payload.sec[n] = { ts: sx.ts || nowMs(), data: sx.data }; sentNames.push(n); }
     });
     payload.uid = uidv; payload.savedAt = nowMs();
-    var sent = sentIds(names);
+    var sent = sentIds(sentNames);
     return put(uidv, payload, { mode: (mode === 'create' ? 'create' : 'update') }).then(function (res) {
       if (!res || !res.ok) refuseWrite(res);
       ackWrite(res, sent);
@@ -28784,7 +28980,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!remoteHasAny(remote)) {
       // An account can answer with nothing in it for a moment. That is not a reason to clear a phone.
       log('the account copy is empty: nothing here was cleared');
-      if (!anyLocal()) { var m0 = meta(); m0.owner = uidv; save(); }
+      // Mark the owner in memory only. Writing the page here saved an empty state over the account's
+      // own copy on the phone, which is how a refresh lost the copy the person had just brought in.
+      if (!anyLocal()) { var m0 = meta(); m0.owner = uidv; }
       return Promise.resolve({ action: 'kept', uid: uidv, kept: true });
     }
     var key = storeKey(), pk = prevKeyOf(key);
@@ -29003,6 +29201,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     return tick();
   };
   function flush() {
+    // The phone's copy is the working copy: nothing of his leaves the phone.
+    try { if (window.lbPhoneOnly && window.lbPhoneOnly()) return Promise.resolve({ action: 'phone-only' }); } catch (e) {}
     if (STOPPED) return;
     var uidv = uid();
     if (!uidv) return;
@@ -29176,7 +29376,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // app's own keys can never take the lock's memory with it.
     try { return !!localStorage.getItem('lbauth.last'); } catch (e) { return false; }
   };
-  window.lbGateLocked = function () { return !window.lbSignedIn(); };
+  // The fallback shape (LB_LOCALFIRST) has no door: the app opens on this phone's own copy and the
+  // account is an extra, not a gate. Everything else about the account path is unchanged.
+  window.lbGateLocked = function () { if (window.LB_LOCALFIRST) return false; return !window.lbSignedIn(); };
 
   function T(en, ar) { try { return window.LB_LANG && window.LB_LANG() === 'ar' ? ar : en; } catch (e) { return en; } }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
@@ -29216,6 +29418,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // new account. While the read is in flight, or after it failed, the wait screen holds the place -
   // unless this phone already holds this account's own copy, in which case it opens on that.
   function readBlocked() {
+    // In the fallback shape there is no account read to wait for: the phone's own copy is the app.
+    if (window.LB_LOCALFIRST) return false;
     try {
       var st = window.lbReadStatus ? window.lbReadStatus() : '';
       if (st !== 'idle' && st !== 'reading' && st !== 'failed' && st !== 'foreign') return false;

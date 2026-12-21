@@ -5,7 +5,7 @@
    page. Two things fix that for good: a cache name that changes with this build, and a network-first
    fetch for the app page itself, so a new build shows up on the next open even if nobody bumps a
    string. Offline still works, because the network-first path falls back to the cache. */
-const CACHE = 'xprove-v210i-36';
+const CACHE = 'xprove-v210m-40';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

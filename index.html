@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="00000000">
-<meta name="lb-last" content="00000000">
+<meta name="lb-full" content="04264792">
+<meta name="lb-last" content="01842121">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2359,6 +2359,55 @@ body.lba-open #lbTour .lbt-screen.on { filter: brightness(.32) saturate(.7); poi
    type scale and the measure comfortable while using the room. */
 @media (min-width:900px){ .wrap{max-width:720px} }
 
+</style>
+<style id="start-surface">
+/* ---- the start surface: the welcome IS the way in ----
+   He picked this shape on 21 Dec: the HERO poster whole inside a rounded card, the greeting, the
+   headline, one gold Sign in and Create an account under it, and nothing to get past. It is not a page
+   in the app: it is what a locked app shows, and it is taken down the moment the gate opens.
+   Two things in here are decisions, not styling. The poster is never cropped: its own text is part of
+   the artwork, and a card edge through "PROGRESS MONITOR" reads as a bug. And the text block is
+   centred in the space it is given, so the slack splits above and below it: Arabic sets both the
+   headline and the note on one line each, and anchoring the button to the bottom put every spare pixel
+   in one band between them. */
+#lbTour .lbs { background:#070708; color:#f5f0e6; overflow:hidden;
+  font-family:ManropeL,CairoAR,'Cairo',system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased; }
+#lbTour .lbs-sky { position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(46% 28% at 80% 0%, rgba(216,164,92,.22), transparent 66%),
+             radial-gradient(70% 44% at 50% 120%, rgba(216,164,92,.07), transparent 70%); }
+/* the status-bar band a real phone has: the language pill lives here, never on the artwork */
+#lbTour .lbs-top { position:relative; z-index:2; flex:0 0 auto; height:52px; display:flex; align-items:center;
+  justify-content:flex-end; padding:0 14px; direction:ltr; }
+#lbTour .lbs-lang { display:inline-flex; gap:2px; padding:3px; border-radius:999px;
+  background:rgba(11,10,9,.72); border:1px solid rgba(216,164,92,.28); }
+#lbTour .lbs-lang button { appearance:none; -webkit-appearance:none; border:0; background:transparent;
+  color:rgba(245,240,230,.55); font-family:inherit; font-size:.6875rem; letter-spacing:.04em;
+  min-height:26px; padding:0 9px; border-radius:999px; cursor:pointer; }
+#lbTour .lbs-lang button.on { background:#d8a45c; color:#141210; font-weight:600; }
+/* the poster whole: its height follows its own width, and the width gives way on a short screen
+   before the text does. 0.7255 is the poster's own ratio. */
+#lbTour .lbs-card { position:relative; z-index:2; flex:0 0 auto; margin:2px auto 0; overflow:hidden;
+  border-radius:20px; border:1px solid rgba(216,164,92,.20); background:#0b0a09;
+  width:min(350px, calc((100vh - 362px) * 0.7255)); }
+#lbTour .lbs-card img { display:block; width:100%; height:auto; }
+#lbTour .lbs-body { position:relative; z-index:2; flex:1 1 auto; display:flex; flex-direction:column;
+  padding:16px 24px calc(20px + env(safe-area-inset-bottom)); }
+#lbTour .lbs-text { margin:auto 0; }
+#lbTour .lbs-kick { margin:0 0 8px; font-size:.8125rem; font-weight:600; color:#d8a45c; }
+#lbTour .lbs-name { margin:0; font-weight:600; font-size:1.625rem; line-height:1.42; color:#fff; text-wrap:balance; }
+#lbTour .lbs-note { margin:10px 0 0; font-size:.8125rem; line-height:1.6; color:rgba(245,240,230,.58); }
+#lbTour .lbs-cta { padding-top:18px; }
+#lbTour .lbs-go { display:flex; align-items:center; justify-content:center; width:100%; height:52px;
+  border:0; border-radius:14px; color:#150f07; cursor:pointer;
+  background:linear-gradient(180deg,#f4d39b 0%,#d8a45c 62%,#c9944d 100%);
+  font-family:inherit; font-size:.9375rem; font-weight:700; letter-spacing:.01em;
+  box-shadow:0 10px 26px rgba(216,164,92,.20), inset 0 1px 0 rgba(255,255,255,.45); }
+/* the account sheet opens over the surface, not instead of it: the screen dims under the sheet and
+   stops taking taps, which is what the app already does to its own welcome pages */
+body.lba-open #lbTour .lbs { pointer-events:none; filter:brightness(.42) saturate(.75); }
+#lbTour .lbs-alt { display:flex; align-items:center; justify-content:center; width:100%; height:44px;
+  margin-top:6px; border:0; background:none; color:#e7c48c; font-family:inherit; font-size:.875rem;
+  font-weight:600; cursor:pointer; }
 </style><style id="clean-css">
 #lbTour .lbt-vbig .lbt-ph { font-size: 1.375rem; font-weight: 400; color: #8a8a8a; font-family:ManropeL,CairoAR,var(--tsans); }
 #lbTour .lbt-vsmall .lbt-ph { font-size: .9375rem; font-weight: 400; color: #8a8a8a; }
@@ -2497,7 +2546,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210" data-d="21 Dec 2026" data-t="00:59">Xprove v210 - 21 Dec 2026, 00:59. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210m" data-d="21 Dec 2026" data-t="03:24">Xprove v210m - 21 Dec 2026, 03:29. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3625,6 +3674,16 @@ function lbFirstDayKey(){
 }
 let memory = { checks: {}, log: {}, sessions: {}, skips: {}, routine: {} };
 let storageMode = 'none';
+// One source for the caption and for the write: saveState() writes when the mode is 'local', keeps the
+// state in memory when it is 'memory', and waits when it is 'deferred'. The warning is only true in the
+// one case where a change really cannot be saved.
+window.lbSaveCaption = function () {
+  try {
+    var el = document.getElementById('storage');
+    if (!el) return;
+    el.textContent = storageFull ? LB('ui.storagefull') : (storageMode === 'memory' ? LB('ui.nosave') : '');
+  } catch (e) {}
+};
 function loadState(){
   try {
     // A phone that was signed in is not an ownerless phone. Its data belongs to the account, and the
@@ -3645,6 +3704,7 @@ function loadState(){
     const raw = window.localStorage.getItem(storeKeyNow());
     try { window.__lsLog = (window.__lsLog || []); window.__lsLog.push({ k: storeKeyNow(), n: (raw || '').length, flag: !!window.LB_LOCALFIRST, last: !!window.localStorage.getItem('lbauth.last'), keys: (function(){var o=[];for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(String(kk).indexOf('leanbuild')===0||String(kk).indexOf('lbauth')===0)o.push(kk+':'+String(localStorage.getItem(kk)||'').length);}return o.join(',');})() }); } catch (e0) {}
     storageMode = 'local';
+    try { window.lbSaveCaption && window.lbSaveCaption(); } catch (eC1) {}
     if (!raw) return { checks:{}, log:{}, sessions:{}, work:{}, sleep:{}, skips:{}, routine:{} };
     const s = JSON.parse(raw);
     // Keep every key he has, not only the ones this file knows about: the plans he entered, the
@@ -3838,6 +3898,12 @@ function saveState(){
 }
 
 let tab = 'today';
+// One owner of which page is showing: the navigation. Once the person has chosen a page, nothing that
+// runs later - a welcome layer leaving, an enter-app callback, a deferred render - may move it. The
+// welcome layer may choose the page only before that, which is what it did on his phone after a tap.
+let pageOwned = false;
+window.lbPageOwned = function () { return pageOwned; };
+window.lbPageOwn = function () { pageOwned = true; };
 let foodOffset = null;
 let trainPick = null;
 let draft = { weight: '', waist: '', touched: false };
@@ -5985,9 +6051,7 @@ function render(){
   main.style.animation = '';
   // v53: the "saved on this phone" caption is gone from the footer. A real storage failure still
   // says so here, because that is not a caption, it is a warning.
-  document.getElementById('storage').textContent = storageFull
-    ? LB('ui.storagefull')
-    : (storageMode === 'local' ? '' : LB('ui.nosave'));
+  window.lbSaveCaption && window.lbSaveCaption();
 }
 
 document.addEventListener('click', function(e){
@@ -5997,6 +6061,7 @@ document.addEventListener('click', function(e){
     // Leaving it open put another page's overlay on top of the page he just chose.
     try { if (window.lbMenuClose && window.lbMenuIsOpen && window.lbMenuIsOpen()) window.lbMenuClose(); } catch (e) {}
     try { if (window.lbSheetClose) window.lbSheetClose(); } catch (e) {}
+    try { window.lbPageOwn && window.lbPageOwn(); } catch (e) {}
     tab = tb.getAttribute('data-tab'); message = ''; state.lbMealSheet = null; render(); window.scrollTo(0, 0); return;
   }
   const tk = e.target.closest('[data-tick]');
@@ -7276,6 +7341,17 @@ window.ZIAD_DAYS = [
     // page crashes on a section that was simply never written.
     try { if (window.lbEnsureShape) window.lbEnsureShape(state); } catch (e) {}
     try { storageMode = 'local'; } catch (e) {}
+    // A copy that has just been adopted is a person's copy, and the app must open on it. The welcome
+    // is decided before the account is known, so without this the poster stays over his own data.
+    try {
+      var obw = state.onboard || (state.onboard = {});
+      var open = (obw.active !== false) || !state.welcomed;
+      if (open && window.lbStateHasPerson && window.lbStateHasPerson(state) && window.lbEnterApp) {
+        state.welcomed = 1; obw.active = false; obw.seen = true; obw.step = obw.total || 3;
+        try { window.localStorage.setItem(key, JSON.stringify(state)); } catch (eW) {}
+        window.lbEnterApp();
+      }
+    } catch (eW2) {}
     return true;
   }
   // Data on a phone that was never signed in cannot be shown to belong to the first account that signs
@@ -8435,7 +8511,24 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
   // The menu must be openable from anywhere, including a page that has no header to put the
   // hamburger in. This is the one way in, and the bottom bar's More mark uses it.
-  window.lbMenuOpen = function () { if (menuOpen) return true; menuOpen = true; try { render(); } catch (e) {} return true; };
+  window.lbMenuOpen = function () {
+    if (menuOpen) return true;
+    menuOpen = true;
+    try { render(); } catch (e) {}
+    // The panel is rebuilt every time it opens. Its current-page mark is written when it is built, and
+    // the node is cached, so without this the gold item is whatever page he was on when the panel was
+    // first inserted: his showed Today for the whole session, mine showed nothing at all.
+    try {
+      var old = document.querySelector('.menupanel');
+      if (old && window.__menuPanel) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = window.__menuPanel();
+        var fresh = tmp.firstElementChild;
+        if (fresh && old.parentNode) old.parentNode.replaceChild(fresh, old);
+      }
+    } catch (e) {}
+    return true;
+  };
   window.lbMenuClose = function () { if (!menuOpen) return false; var my = window.pageYOffset || 0; menuOpen = false; try { render(); } catch (e) {} if (Math.abs((window.pageYOffset || 0) - my) > 1) { try { window.scrollTo(0, my); } catch (e) {} } return true; };
   window.lbMenuIsOpen = function () { return !!menuOpen; };
 
@@ -20964,6 +21057,7 @@ window.LB_NUTRITION = {
       // account row lives in it and this is the only mark that reaches it.
       if (window.lbMenuOpen) { window.lbMenuOpen(); return; }
     }
+    try { window.lbPageOwn && window.lbPageOwn(); } catch (e0) {}
     try { tab = k; message = ''; state.lbMealSheet = null; render(); window.scrollTo(0, 0); setTimeout(clearStrip, 60); } catch (er) {}
   }, false);
   // A tappable row must not sit under the bar when the page comes to rest: if the skipped-day strip
@@ -26025,6 +26119,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       // this person. Without this, a refresh decided "new user" from an empty page while the phone
       // already held his profile in the account's store, and he was sent back to the details form.
       try { if (window.lbRestoreOwned) window.lbRestoreOwned(); } catch (e) {}
+      // The answer is in: if this person has data on this phone or this account, the welcome must close.
+      try { if (window.lbWelcomeRecheck) window.lbWelcomeRecheck(); } catch (e) {}
       // He chose to keep his data on the phone. That answer has to survive a refresh, or the next load
       // shows him an empty account and he has to answer the same question again.
       try {
@@ -26287,7 +26383,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function coverBehind() {
     try {
       var t = document.getElementById('lbTour');
-      if (t && t.classList.contains('on') && t.style.display !== 'none') {
+      // The entry surface stays: the sheet dims it (body.lba-open #lbTour .lbs) and takes its taps,
+      // and pulling the layer out is what exposed the old panel underneath.
+      if (t && t.classList.contains('on') && t.style.display !== 'none' && !t.querySelector('.lbs')) {
         t.style.display = 'none';
         covered.push(t);
       }
@@ -26869,7 +26967,42 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }).join('') + '</div>';
   }
 
+  // ---- the entry surface: the poster, the greeting, and the way in ----
+  // One screen and nothing else. It carries no Start and no Not now: the two things on it are the two
+  // things a person can do, and both open the account sheet the app already has. The language pill
+  // keeps the app's own switcher (data-welang), so the three modes behave exactly as they do inside.
+  function startHTML() {
+    var post = posterSrc();
+    var c = 'ar';
+    try { c = (window.LB_LANG && window.LB_LANG()) || 'ar'; } catch (e) {}
+    return '<div class="lbt-screen on lbs" data-scr="start">' +
+      '<div class="lbs-sky"></div>' +
+      '<div class="lbs-top">' +
+        '<div class="lbs-lang" role="group" aria-label="' + esc(T('Language', '\u0627\u0644\u0644\u063a\u0629')) + '">' +
+          ['ar', 'en', 'mix'].map(function (l) {
+            return '<button type="button" class="' + (l === c ? 'on' : '') + '" data-welang="' + l + '"' +
+              ' aria-pressed="' + (l === c ? 'true' : 'false') + '">' + esc(langName(l)) + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+      (post ? '<div class="lbs-card"><img src="' + post + '" alt=""></div>' : '') +
+      '<div class="lbs-body">' +
+        '<div class="lbs-text">' +
+          '<p class="lbs-kick">' + esc(T('Hi Champ!', '\u0623\u0647\u0644\u0627\u064b \u064a\u0627 \u0628\u0637\u0644!')) + '</p>' +
+          '<h1 class="lbs-name">' + esc(T('Your whole plan, in your hand', '\u062e\u0637\u062a\u0643 \u0643\u0644\u0647\u0627 \u0641\u064a \u0625\u064a\u062f\u0643')) + '</h1>' +
+          '<p class="lbs-note">' + esc(T('Your plan, your food and your training open on the account you sign in to.',
+            '\u062e\u0637\u062a\u0643 \u0648\u0623\u0643\u0644\u0643 \u0648\u062a\u0645\u0631\u064a\u0646\u0643 \u0628\u064a\u0641\u062a\u062d\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0644\u064a \u062a\u062f\u062e\u0644 \u0628\u064a\u0647.')) + '</p>' +
+        '</div>' +
+        '<div class="lbs-cta">' +
+          '<button type="button" class="lbs-go" data-lba="open">' + esc(T('Sign in', '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644')) + '</button>' +
+          '<button type="button" class="lbs-alt" data-lba="openup">' + esc(T('Create an account', '\u062d\u0633\u0627\u0628 \u062c\u062f\u064a\u062f')) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '</div>';
+  }
+
   function welcomeHTML() {
+    if (ACCOUNTS) return startHTML();
     var post = posterSrc();
     return '<div class="lbt-screen on' + (ACCOUNTS ? ' lbt-hasacct' : '') + '" data-scr="welcome">' +
       '<div class="lbt-acct"' + (ACCOUNTS ? '' : ' hidden') + '>' +
@@ -27414,7 +27547,42 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       wireRuler();
     }
   }
-  function showWelcome() { var h = host(); screenIdx = -1; h.innerHTML = welcomeHTML(); h.setAttribute('dir', isAr() ? 'rtl' : 'ltr'); open(); }
+  function showWelcome() {
+    // With accounts on, a signed-in person is never shown the way in: what is behind it is the order's
+    // own first step, and that is where they land. A locked one gets the entry surface, and the gate
+    // shows the same screen through lbStartShow, so the two can never disagree about what is up.
+    if (ACCOUNTS && !(window.lbGateLocked && window.lbGateLocked())) { go(0); return; }
+    var h = host(); screenIdx = -1; h.innerHTML = welcomeHTML(); h.setAttribute('dir', isAr() ? 'rtl' : 'ltr'); open();
+  }
+
+  // The gate's two calls. Named lbStart* so nothing else in the file can claim them, and both are
+  // no-ops unless accounts are on: the fallback shape has no door and keeps the old welcome.
+  window.lbStartShow = function () {
+    try {
+      if (!ACCOUNTS) return false;
+      if (window.lbGateLocked && !window.lbGateLocked()) return false;
+      var h = host();
+      // Painting again would throw away the layer's own entry animation on every gate tick, so the
+      // screen is only redrawn when it is not the one already up. A language change redraws it through
+      // the picker's own handler, which calls show(-1).
+      if (!h.querySelector('.lbs')) {
+        h.innerHTML = startHTML();
+        h.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
+      }
+      open();
+      // The plain panel the fallback path paints must never be left sitting in #view behind the
+      // surface: the account sheet hides the tour layer, and whatever is still in #view shows through.
+      var v = document.getElementById('view');
+      if (v && v.getAttribute('data-lb-lock')) { v.innerHTML = ''; v.removeAttribute('data-lb-lock'); }
+      return true;
+    } catch (e) { return false; }
+  };
+  window.lbStartHide = function () {
+    try {
+      var h = document.getElementById('lbTour');
+      if (h && h.querySelector('.lbs')) { h.classList.remove('on'); h.innerHTML = ''; }
+    } catch (e) {}
+  };
 
   // The door a signed-in person comes through. Nothing calls it while accounts are off. When they land,
   // logging in or signing up calls this and lands in the app: the rest of the welcome pages are skipped
@@ -27424,7 +27592,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var o = ob();
     o.active = false; o.seen = true; o.step = IDS.length;
     save();
-    leave(function () { close(); try { tab = 'today'; render(); window.scrollTo(0, 0); } catch (e) {} });
+    leave(function () { close(); try { if (!(window.lbPageOwned && window.lbPageOwned())) { tab = 'today'; render(); window.scrollTo(0, 0); } } catch (e) {} });
   };
   // A session on this phone also keeps the welcome shut, with no data of his own in the file yet. The
   // account system will answer this; until then it answers no, and the gate is unchanged.
@@ -27449,14 +27617,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var o = ob();
     o.active = false; o.seen = true;
     save();
-    leave(function () { close(); try { tab = 'today'; render(); window.scrollTo(0, 0); } catch (e) {} });
+    leave(function () { close(); try { if (!(window.lbPageOwned && window.lbPageOwned())) { tab = 'today'; render(); window.scrollTo(0, 0); } } catch (e) {} });
   }
   function finish() {
     state.welcomed = 1;
     var o = ob();
     o.active = false; o.seen = true; o.step = IDS.length;
     save();
-    leave(function () { close(); try { tab = 'today'; render(); window.scrollTo(0, 0); } catch (e) {} });
+    leave(function () { close(); try { if (!(window.lbPageOwned && window.lbPageOwned())) { tab = 'today'; render(); window.scrollTo(0, 0); } } catch (e) {} });
   }
 
   // ---- a write that would replace something he already has asks first, in the tour's own layer ----
@@ -27755,6 +27923,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   // ---------- the way back in, from the menu ----------
   function ensureMenuEntry() {
+    if (ACCOUNTS) return;   // the entry surface is not a page: nothing in the menu opens it
     var p = document.getElementById('menuPanel');
     if (!p || p.querySelector('[data-tab="welcome"]')) return;
     var btn = document.createElement('button');
@@ -27831,6 +28000,20 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       tab = 'welcome';
       showWelcome();
     }
+    // The auth answer can arrive after this page has already decided, when the network is slow. When it
+    // does and there is something of his, the welcome closes itself: a returning person must never be
+    // left looking at the poster because the answer took a moment.
+    window.lbWelcomeRecheck = function () {
+      try {
+        if (!hasHisOwn()) return false;
+        var o = ob();
+        if (!o.active && document.getElementById('lbTour') && !document.getElementById('lbTour').classList.contains('on')) return false;
+        o.active = false; o.seen = true; o.step = IDS.length;
+        state.welcomed = 1; save(); close();
+        try { if (!(window.lbPageOwned && window.lbPageOwned())) { tab = 'today'; render(); window.scrollTo(0, 0); } } catch (e) {}
+        return true;
+      } catch (e) { return false; }
+    };
     // With accounts on, a session on this phone decides this, not the file. The first answer from the
     // account state can take a moment, and flashing the welcome at someone who is already signed in
     // is exactly what this page exists to stop. accounts.js answers within four seconds even when
@@ -28341,6 +28524,12 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         return { action: 'foreign', uid: uidv, error: read.error };
       }
       markRead(uidv, read.kind);
+      // The bring-in question is decided from what the ACCOUNT actually holds, read here, so it can
+      // never be asked over an account that already has a person's copy in it.
+      try {
+        REMOTE_PERSON = { uid: uidv, state: (read.kind === 'missing') ? 'empty'
+          : ((read.kind === 'ok' && read.doc && remoteHoldsPerson(read.doc)) ? 'person' : 'unknown') };
+      } catch (eRP2) {}
       try {
         if (read.updateTime) { var mm = meta(); mm.cloudUpdateTime = read.updateTime; }
         // What the account document holds, remembered for the push rule: a document that carries
@@ -28549,7 +28738,15 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   var declinedThisRun = false;
   var PREV = 'leanbuild.prev.v2';
   var STORE = 'leanbuild.offline.v2';
-  function storeKey() { try { return window.lbStoreKeyNow ? window.lbStoreKeyNow() : STORE; } catch (e) { return STORE; } }
+  // The key this app actually writes to. storeKeyNow() is the one saveState() uses, so the pull must
+  // verify against that one and not against a different key: checking a key nothing was written to
+  // made every restore read back nothing and roll itself back.
+  function storeKey() {
+    try { if (window.lbStoreKeyNow) return window.lbStoreKeyNow(); } catch (e) {}
+    try { if (typeof storeKeyNow === 'function') return storeKeyNow(); } catch (e) {}
+    try { if (window.storeKeyNow) return window.storeKeyNow(); } catch (e) {}
+    return STORE;
+  }
   // The copy kept beside the store follows the same rule as the store: one per account.
   function prevKeyOf(k) { try { return PREV + String(k || '').replace(STORE, ''); } catch (e) { return PREV; } }
 
@@ -28711,6 +28908,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   function askBringIn(uidv) {
     if (bringMarked(uidv)) return Promise.resolve({ action: 'answered', uid: uidv });
+    // One rule, in one place: there is nothing to bring in when the account already holds a person's
+    // copy. Checked here as well as in lbBringPending, because this is the function that puts the
+    // question on the screen and it must never ask over an account that already has his data.
+    if (REMOTE_PERSON.uid === uidv && REMOTE_PERSON.state === 'person') return Promise.resolve({ action: 'nothing', uid: uidv });
     if (!ownerlessHasData() || !accountStoreEmpty(uidv)) return Promise.resolve({ action: 'nothing', uid: uidv });
     return new Promise(function (res) {
       ask(T('This phone has data from before you signed in', '\u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u062f\u0647 \u0641\u064a\u0647 \u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0646 \u0642\u0628\u0644 \u0645\u0627 \u062a\u062f\u062e\u0644 \u0628\u062d\u0633\u0627\u0628\u0643'),
@@ -28750,8 +28951,50 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   window.lbBringAnswerFor = function (uidv) {
     try { var m = bringMark(); return (m && m.uid === uidv) ? String(m.answer || '') : ''; } catch (e) { return ''; }
   };
+  // One rule, one place: the bring-in question exists only for a phone that holds data and an account
+  // that holds none. If the account already holds a person's copy there is nothing to bring in that it
+  // does not already have, and the only question worth asking is which of the two copies to keep.
+  // Three states, never two: 'unknown' (this account has not been read yet, or the read failed),
+  // 'empty' (read, and it holds no person's copy), 'person' (read, and it holds one). Guessing here is
+  // what broke it: treating "not read yet" as either answer asks the wrong question or hides the right
+  // one. The bring-in question belongs to 'empty' only; 'person' suppresses it; 'unknown' waits.
+  var REMOTE_PERSON = { uid: '', state: 'unknown' };
   window.lbBringPending = function (uidv) {
-    try { return !!uidv && !bringMarked(uidv) && ownerlessHasData() && accountStoreEmpty(uidv); } catch (e) { return false; }
+    try {
+      if (!uidv || bringMarked(uidv) || !ownerlessHasData() || !accountStoreEmpty(uidv)) return false;
+      if (REMOTE_PERSON.uid === uidv && REMOTE_PERSON.state === 'person') return false;
+      return true;
+    } catch (e) { return false; }
+  };
+
+  // ---- the one decision ------------------------------------------------------------------------
+  // What the phone holds and what the account holds, each empty / person / unread, and one answer.
+  // Every caller asks this and acts on it; no other path may ask a question of its own, because that is
+  // how a fix in one place silently switched off a question in another.
+  //   phone empty + account empty        -> 'onboard'          (no questions)
+  //   phone empty + account holds        -> 'restore-account'  (no questions)
+  //   phone holds + account empty        -> 'bring-in'
+  //   phone holds + account holds, same  -> 'sync-quiet'
+  //   phone holds + account holds, differ-> 'diverge'          (never the bring-in question)
+  //   anything unread                    -> 'wait'
+  function phoneHolds() { try { return (anyLocal() || phoneStoreHasPerson()) ? 'person' : 'empty'; } catch (e) { return 'unread'; } }
+  function accountHolds(remote, readKind, uidv) {
+    if (readKind === 'missing') return 'empty';
+    // The read itself is the authority on whether the account holds a person: it is set the moment the
+    // document comes back, and the object handed around afterwards is not always the same shape.
+    if (uidv && REMOTE_PERSON.uid === uidv && (REMOTE_PERSON.state === 'person' || REMOTE_PERSON.state === 'empty')) return REMOTE_PERSON.state;
+    if (readKind === 'ok' || (!readKind && remote && remote.sec)) return (remote && remoteHoldsPerson(remote)) ? 'person' : 'empty';
+    return 'unread';
+  }
+  window.lbDecide = function (uidv, remote, readKind) {
+    var phone = phoneHolds(), acct = accountHolds(remote, readKind, uidv);
+    if (phone === 'unread' || acct === 'unread') return { code: 'wait', phone: phone, account: acct, why: '' };
+    if (phone === 'empty' && acct === 'empty') return { code: 'onboard', phone: phone, account: acct, why: '' };
+    if (phone === 'empty' && acct === 'person') return { code: 'restore-account', phone: phone, account: acct, why: '' };
+    if (phone === 'person' && acct === 'empty') return { code: 'bring-in', phone: phone, account: acct, why: '' };
+    var why = '';
+    try { why = identitiesDiffer(identityLocal(), identityRemote(remote)); } catch (e) { why = ''; }
+    return { code: why ? 'diverge' : 'sync-quiet', phone: phone, account: acct, why: why };
   };
 
   function reconcile(uidv, remote, readKind) {
@@ -28759,6 +29002,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // the copy he chose to keep: the account document is left exactly as it was.
     try { if (window.lbPhoneOnly && window.lbPhoneOnly()) return Promise.resolve({ action: 'phone-only', uid: uidv }); } catch (e) {}
     var confirmedMissing = (readKind === 'missing');
+    try {
+      REMOTE_PERSON = { uid: uidv, state: confirmedMissing ? 'empty' : (remoteHoldsPerson(remote) ? 'person' : 'unknown') };
+    } catch (eRP) {}
     var m = meta();
     // The account copy names an owner that is not this account: stop, keep what is here.
     try {
@@ -28792,20 +29038,274 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       return pullAccount(uidv, remote).then(function (r) { return { action: 'pulled', uid: uidv }; },
                                             function () { return { action: 'pull-pending', uid: uidv }; });
     }
+    // ---- one decision, taken once --------------------------------------------------------------
+    try {
+      var D = window.lbDecide(uidv, remote, readKind);
+      if (D.code === 'diverge') {
+        log('the two copies differ on ' + (D.why || 'their content') + ': asking which one to keep');
+        return askWhichCopy(uidv, remote);
+      }
+      if (D.code === 'bring-in') {
+        return askBringIn(uidv).then(function (r) {
+          return { action: (r && r.action) ? ('bring-in:' + r.action) : 'bring-in', uid: uidv };
+        }, function () { return { action: 'bring-in-failed', uid: uidv }; });
+      }
+      if (D.code === 'restore-account') {
+        log('restore-account: the account copy carries sections: ' + (remoteHasAny(remote) ? Object.keys((remote && remote.sec) || {}).join('+') : 'none'));
+        return download(uidv, remote).then(function (r) { return { action: (r && r.action) ? r.action : 'downloaded', uid: uidv }; });
+      }
+    } catch (eD) { log('the decision could not be taken: ' + ((eD && eD.message) || 'unknown')); }
+
+    // ---- two copies, two different people's plans: never decided silently ------------------------
+    // A phone that holds a person's data and an account that holds a person's data are compared by
+    // what they are, not by their size: which plan, when it starts, what it is called, and whose name
+    // is on it. When those disagree, the app stops and shows both, and nothing is written either way
+    // until the person picks. This is the rule that was missing when his own plan was on the phone and
+    // another plan was on the account: the sections were merged one by one and the screen was a mix.
+    // Does the PHONE's own store hold a person, whether or not the page has loaded it? On a signed-in
+    // phone the page starts empty by design, so asking the page is not the same as asking the phone,
+    // and that difference is exactly how a real copy was replaced by a stranger's copy.
+    function phoneStoreHasPerson() {
+      try {
+        var raw = window.localStorage.getItem(KEY);
+        if (!raw) return false;
+        return holdsPerson(JSON.parse(raw));
+      } catch (e) { return false; }
+    }
+    // What a plan is at today's date, in the words the app itself uses: week, day of the plan, of how many.
+    function planWhen(p) {
+      try {
+        if (!p || !p.start) return { week: '', day: '', total: '' };
+        var st = Date.parse(String(p.start) + 'T00:00:00');
+        if (!isFinite(st)) return { week: '', day: '', total: '' };
+        var days = Math.floor((Date.now() - st) / 86400000);
+        var total = (p.days && p.days.length) ? p.days.length : (Number(p.daysCount) || 0);
+        return { week: days < 0 ? '' : String(Math.floor(days / 7) + 1), day: days < 0 ? '' : String(days + 1), total: total ? String(total) : '' };
+      } catch (e) { return { week: '', day: '', total: '' }; }
+    }
+    // The name of the diet system or the split a copy carries, read from the same tables the pages read.
+    function sysName(kind, id) {
+      if (!id) return '';
+      try {
+        var arS = window.LB_LANG && window.LB_LANG() === 'ar';
+        var r = kind === 'diet' ? (window.lbDietRow && window.lbDietRow(id))
+                                : (window.lbSplitRow && window.lbSplitRow(id));
+        if (r) return String((arS ? (r.ar || r.nameAr) : (r.en || r.name)) || r.en || r.name || id);
+      } catch (e) {}
+      // An id is not a name. If the copy carries only an id, the screen still has to read like a person
+      // wrote it: "five" on the split line becomes "five-day", the way the app speaks about it.
+      return kind === 'split' ? (String(id).indexOf(' ') < 0 ? String(id) + '-day' : String(id)) : String(id);
+    }
+    function dayWords(x) {
+      if (!x.at) return '';
+      var d = new Date(Number(x.at));
+      if (!isFinite(d.getTime())) return '';
+      try { return d.toLocaleDateString(window.LB_LANG && window.LB_LANG() === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+      catch (e) { return ''; }
+    }
+    // A copy that loses is never deleted: it is written under its own key, with when and why, so it can be
+    // read back. The newest three are kept; the key names the account it came from.
+    function setAside(uidv, side, data, reason) {
+      try {
+        var k = 'leanbuild.aside.v2::' + String(uidv || '');
+        var list = [];
+        try { list = JSON.parse(localStorage[k] || '[]') || []; } catch (e) { list = []; }
+        list.unshift({ at: nowMs(), side: String(side), reason: String(reason || ''), data: data });
+        localStorage[k] = JSON.stringify(list.slice(0, 3));
+        return true;
+      } catch (e) { return false; }
+    }
+    function phoneCopyRaw() {
+      try { var raw = localStorage[storeKeyNow()]; return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+    function sideWords(title, x) {
+      var parts = [];
+      var plan = (x.planName || x.planId || '');
+      if (plan) {
+        var when = '';
+        if (x.week && x.day) when = (window.LB_LANG && window.LB_LANG() === 'ar' ? ' \u0627\u0644\u0623\u0633\u0628\u0648\u0639 ' : 'week ') + x.week +
+                     (window.LB_LANG && window.LB_LANG() === 'ar' ? ' \u00b7 \u064a\u0648\u0645 ' : ' \u00b7 day ') + x.day + (x.total ? ' / ' + x.total : '');
+        parts.push(plan + (when ? ' \u2014 ' + when : ''));
+      }
+      if (x.dietId || x.dietName) parts.push((window.LB_LANG && window.LB_LANG() === 'ar' ? '\u0627\u0644\u0646\u0638\u0627\u0645: ' : 'diet: ') + (x.dietName || x.dietId));
+      if (x.splitId || x.splitName) parts.push((window.LB_LANG && window.LB_LANG() === 'ar' ? '\u0627\u0644\u062a\u0642\u0633\u064a\u0645: ' : 'split: ') + (x.splitName || x.splitId));
+      var at = dayWords(x);
+      if (at) parts.push((window.LB_LANG && window.LB_LANG() === 'ar' ? '\u0622\u062e\u0631 \u062a\u063a\u064a\u064a\u0631: ' : 'last change: ') + at);
+      return title + (parts.length ? '\n' + parts.join(' \u00b7 ') : ' \u2014 ?');
+    }
+    // What the phone itself holds, whether or not the page has loaded it yet. On a signed-in phone the
+    // page starts empty by design, and a question about "this phone" must never be answered from a page
+    // that has not read the phone's own store: that is how it came out as "On this phone - ?".
+    function phoneSource() {
+      try {
+        if ((state.customPlans || []).length || state.activePlanId) return state;
+        var raw = null;
+        try { raw = localStorage[storeKeyNow()]; } catch (e1) { raw = null; }
+        if (!raw) { try { raw = localStorage[KEY]; } catch (e2) { raw = null; } }
+        if (!raw) return state;
+        var o = JSON.parse(raw);
+        return (o && typeof o === 'object') ? o : state;
+      } catch (e) { return state; }
+    }
+    function identityLocal() {
+      try {
+        var src = phoneSource();
+        var plans = src.customPlans || [];
+        var pid = String(src.activePlanId || '');
+        var p = plans.filter(function (x) { return x && String(x.id) === pid; })[0] || plans[0] || null;
+        var prof = src.profile || {};
+        var _d = String((src.dietApplied || {}).planId || ''), _s = String((src.splitApplied || {}).planId || '');
+        var _w = planWhen(p);
+        return { planId: p ? String(p.id || '') : '', planStart: p ? String(p.start || '') : '',
+                 planName: p ? String(p.name || '') : '', name: String(prof.name || ''), nameAr: String(prof.nameAr || ''),
+                 dietId: _d, splitId: _s,
+                 dietName: String((src.dietApplied || {}).name || '') || sysName('diet', _d),
+                 splitName: String((src.splitApplied || {}).name || '') || sysName('split', _s),
+                 week: _w.week, day: _w.day, total: _w.total,
+                 at: (function () {
+                   try {
+                     var raw = localStorage[storeKeyNow()] || localStorage[KEY]; var o = raw ? JSON.parse(raw) : null;
+                     var t = String((o && (o.savedAt || o.at)) || (meta().chosenAt || '') || '');
+                     if (t) return t;
+                     // No saved stamp: the newest day this copy actually carries is the honest last change.
+                     var days = [];
+                     ['checks', 'log', 'meas'].forEach(function (k) {
+                       var m = (o && o[k]) || {};
+                       Object.keys(m).forEach(function (d) { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) days.push(d); });
+                     });
+                     days.sort();
+                     return days.length ? String(Date.parse(days[days.length - 1] + 'T12:00:00')) : '';
+                   } catch (e) { return ''; }
+                 })() };
+      } catch (e) { return { planId: '', planStart: '', planName: '', name: '', nameAr: '', dietId: '', splitId: '' }; }
+    }
+    function identityRemote(remote) {
+      try {
+        var sec = (remote && remote.sec) || {};
+        var pl = (sec.plans && sec.plans.data) || {};
+        var plans = pl.customPlans || [];
+        var pid = String(pl.activePlanId || '');
+        var p = plans.filter(function (x) { return x && String(x.id) === pid; })[0] || plans[0] || null;
+        var prof = ((sec.profile && sec.profile.data) || {}).profile || {};
+        var di = ((sec.diet && sec.diet.data) || {}).dietApplied || {};
+        var sp = ((sec.split && sec.split.data) || {}).splitApplied || {};
+        var _dd = String(di.planId || ''), _ss = String(sp.planId || '');
+        var _ww = planWhen(p);
+        return { planId: p ? String(p.id || '') : '', planStart: p ? String(p.start || '') : '',
+                 planName: p ? String(p.name || '') : '', name: String(prof.name || ''), nameAr: String(prof.nameAr || ''),
+                 dietId: _dd, splitId: _ss,
+                 dietName: String(di.name || '') || sysName('diet', _dd),
+                 splitName: String(sp.name || '') || sysName('split', _ss),
+                 week: _ww.week, day: _ww.day, total: _ww.total,
+                 at: String((remote && (remote.savedAt || (remote.doc && remote.doc.savedAt))) || '') };
+      } catch (e) { return { planId: '', planStart: '', planName: '', name: '', nameAr: '', dietId: '', splitId: '' }; }
+    }
+    function identitiesDiffer(a, b) {
+      // Only a field both copies actually carry can disagree; a field one side never wrote is not a
+      // difference, it is an absence, and absence never wins an argument.
+      // A plan on one side and no plan at all on the other is a difference, not an absence: a copy
+      // that never had a plan must not be allowed to stand in for one that has his plan in it.
+      if (a.planId && !b.planId) return 'planId';
+      if (b.planId && !a.planId) return 'planId';
+      if (a.planName && !b.planName) return 'planName';
+      if (b.planName && !a.planName) return 'planName';
+      // The diet system and the split decide what the day says as much as the plan does: a system from
+      // one copy on a plan from another is exactly the mixed screen that was photographed.
+      if (a.dietId && !b.dietId) return 'dietId';
+      if (b.dietId && !a.dietId) return 'dietId';
+      if (a.splitId && !b.splitId) return 'splitId';
+      if (b.splitId && !a.splitId) return 'splitId';
+      if (a.dietId && b.dietId && a.dietId !== b.dietId) return 'dietId';
+      if (a.splitId && b.splitId && a.splitId !== b.splitId) return 'splitId';
+      var keys = ['planId', 'planStart', 'planName', 'name', 'nameAr'];
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (a[k] && b[k] && a[k] !== b[k]) return k;
+      }
+      return '';
+    }
+    function askWhichCopy(uidv, remote) {
+      var a = identityLocal(), b = identityRemote(remote);
+      var line = function (x) {
+        var t = x.planName || x.planId || '';
+        if (x.planStart) t += ' \u00b7 ' + x.planStart;
+        if (x.name || x.nameAr) t += ' \u00b7 ' + (x.nameAr || x.name);
+        return t || '?';
+      };
+      return new Promise(function (res) {
+        ask(T('This phone and your account hold two different plans', '\u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646 \u0648\u0627\u0644\u062d\u0633\u0627\u0628 \u0641\u064a\u0647\u0645 \u062e\u0637\u062a\u064a\u0646 \u0645\u062e\u062a\u0644\u0641\u064a\u0646'),
+          [sideWords(T('On this phone', '\u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'), a),
+           sideWords(T('On your account', '\u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u0643'), b),
+           T('Nothing is changed until you choose. The copy you do not pick is kept aside, not deleted.', '\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0628\u062a\u062a\u063a\u064a\u0631 \u0644\u062d\u062f \u0645\u0627 \u062a\u062e\u062a\u0627\u0631. \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0644\u064a \u0645\u0634 \u0628\u062a\u062e\u062a\u0627\u0631\u0647\u0627 \u0628\u062a\u062a\u062d\u0641\u0638 \u0645\u0634 \u0628\u062a\u062a\u0645\u0633\u062d.')],
+          T('Keep what is on this phone', '\u0627\u062d\u062a\u0641\u0638 \u0628\u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062a\u0644\u064a\u0641\u0648\u0646'),
+          T('Use what is on my account', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u062d\u0633\u0627\u0628\u064a'),
+          function () {
+            setAside(uidv, 'account', { doc: (remote && remote.doc) || null, sec: (remote && remote.sec) || null },
+                     'two copies differed and he kept the phone copy');
+            var m = meta(); m.owner = uidv; m.phoneWins = nowMs(); delete m.accountWins; save();
+            log('two copies differed: he kept the phone copy, it goes up; the account copy was set aside');
+            pushPhone(uidv, remote, 'update').then(function () { res({ action: 'kept-phone', uid: uidv }); },
+                                                   function () { res({ action: 'kept-phone-pending', uid: uidv }); });
+          },
+          function () {
+            setAside(uidv, 'phone', phoneCopyRaw(), 'two copies differed and he chose the account copy');
+            var m = meta(); m.owner = uidv; m.accountWins = nowMs(); delete m.phoneWins; save();
+            log('two copies differed: he chose the account copy, it comes down; the phone copy was set aside');
+            download(uidv, remote).then(function () { res({ action: 'took-account', uid: uidv }); },
+                                        function () { res({ action: 'took-account-pending', uid: uidv }); });
+          });
+      });
+    }
+
+    // Both sides hold a person's data and they are not the same copy: ask, and write nothing until
+    // the answer is in. Applies whether or not this phone's copy is already marked as this account's.
+    try {
+      if (!m.phoneWins && !m.accountWins && (anyLocal() || phoneStoreHasPerson()) && remoteHasAny(remote) && remoteHoldsPerson(remote)) {
+        var differ = identitiesDiffer(identityLocal(), identityRemote(remote));
+        if (differ) {
+          log('the two copies differ on ' + differ + ': asking which one to keep');
+          return askWhichCopy(uidv, remote);
+        }
+      }
+    } catch (eDiff) {}
+
     // No marker: whatever is on this phone is unclaimed. It stays unclaimed until the person says
     // yes to copying it, and the question names the account and what would be copied.
     if (!m.owner) {
       if (!anyLocal()) {
-        if (remote) return download(uidv, remote).then(function (r) { return (r && r.action) ? r : { action: 'downloaded', uid: uidv }; });
+        // A document that came back with no sections in it is not an empty account: it is a read that
+        // carried nothing. Only a copy that actually holds something may come down, and only a read
+        // confirmed twice may say the account has nothing. Everything else waits.
+        if (remote && remoteHasAny(remote)) return download(uidv, remote).then(function (r) { return (r && r.action) ? r : { action: 'downloaded', uid: uidv }; });
+        if (!confirmedMissing) {
+          log('the account has not been read yet: nothing is decided and nothing is written');
+          return Promise.resolve({ action: 'unsettled', uid: uidv });
+        }
+        log('the account answered with nothing in it: it is empty, not unread');
         // Only a read that was confirmed twice may say this account has no document. Anything else
         // reaches this point with confirmedMissing false and is treated as "not settled yet".
         if (!confirmedMissing) return Promise.resolve({ action: 'unsettled', uid: uidv });
+        // The page is empty but the phone's own store is not: this is exactly the case the bring-in
+        // question exists for, and it must not be skipped just because the page has not loaded the
+        // store yet. Asked here, from the sync, so it no longer depends on the details form being due.
+        if (phoneStoreHasPerson()) {
+          return askBringIn(uidv).then(function (r) {
+            return { action: (r && r.action) ? ('bring-in:' + r.action) : 'bring-in', uid: uidv };
+          }, function () { return { action: 'bring-in-failed', uid: uidv }; });
+        }
         m.owner = uidv; save();
         return Promise.resolve({ action: 'nothing', uid: uidv });
       }
       // An account that already holds a copy is what this phone shows. What was here is kept aside,
       // never sent up: another person signing in on this phone must never find this data in their
       // account, and this is the line that keeps it out.
+      // The phone's own store counts here even when the page has not loaded it. A real copy on this
+      // phone is never replaced by the account's without being asked about.
+      if (phoneStoreHasPerson()) {
+        log('the account holds a copy and this phone holds one too: asking which to keep');
+        try { if (window.lbRestorePhoneOnly) window.lbRestorePhoneOnly(); } catch (e0) {}
+        return askWhichCopy(uidv, remote);
+      }
       if (remote && remoteHasAny(remote)) {
         return download(uidv, remote).then(function (r) {
           log('the account already had a copy: it came down, and what was on this phone was kept aside');
@@ -29098,6 +29598,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     state.lbSync = m;
     if (keep.lang) state.lang = keep.lang;
     save();
+    // The store is written here, by the pull itself, and not left to the page's save path: before the
+    // app is ready that path keeps the state in memory only, so the read-back found nothing written and
+    // every restore rolled itself back. The pull owns its write.
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (eW) { log('the pull could not write the store: ' + ((eW && eW.name) || 'unknown')); }
     // Read back the store that is now on the phone: the pull counts as done only when it holds what
     // came down, field for field.
     var got = null;
@@ -29130,6 +29634,19 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       log('the pull did not land: this phone kept its own copy');
       return Promise.resolve({ action: 'kept', uid: uidv, kept: true });
     }
+    // A copy that has just come down is a person's copy: the app must open on it, not sit behind the
+    // welcome layer. The welcome is closed here for the same reason the pull exists - this person has
+    // data on this account, so there is nothing to introduce and nothing to ask.
+    try {
+      if (holdsPerson(state)) {
+        state.welcomed = 1;
+        var obw = state.onboard || (state.onboard = {});
+        obw.active = false; obw.seen = true; obw.step = obw.total || 3;
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch (eW2) {}
+        if (window.lbEnterApp) { try { window.lbEnterApp(); } catch (eW3) {} }
+        log('the copy that came down is a person\'s: the welcome is closed and the app opens on it');
+      }
+    } catch (eW4) {}
     // The pages read the plan this phone points at, and that was chosen at boot: point it again at
     // the copy that just came down, or the account's data sits in the store while his old day stays
     // on the screen.
@@ -29475,9 +29992,16 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   window.lbPaintLock = function () {
     try { document.body.classList.add('lb-locked'); } catch (e) {}
-    shutWelcome();
+    // The way in is the start surface. The plain panel is kept for a file whose tour module did
+    // not load: the door must never depend on the screen that draws it.
+    var startUp = false;
+    try { startUp = !!(window.lbStartShow && window.lbStartShow()); } catch (e) {}
+    if (!startUp) shutWelcome();
     var v = document.getElementById('view');
-    if (v) {
+    // While the surface is up, the plain panel must not be left sitting in the page behind it:
+    // the sheet hides the tour layer, and anything left in #view shows through.
+    if (v && startUp && v.getAttribute('data-lb-lock')) { v.innerHTML = ''; v.removeAttribute('data-lb-lock'); }
+    if (v && !startUp) { v.setAttribute('data-lb-lock', '1');
       v.innerHTML = '<div class="lblock"><p class="label">' + esc(T('Your account', '\u062d\u0633\u0627\u0628\u0643')) + '</p>' +
         '<h2 class="welch">' + esc(T('Sign in to open the app', '\u0627\u062f\u062e\u0644 \u0628\u062d\u0633\u0627\u0628\u0643 \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642')) + '</h2>' +
         '<p class="cap">' + esc(T('Your plan, your food and your training open on the account you sign in to. Logging out closes them again until you sign in.',
@@ -29510,6 +30034,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   window.lbGateChanged = function () {
     try {
       if (window.lbGateLocked()) { window.lbPaintLock(); return; }
+      try { if (window.lbStartHide) window.lbStartHide(); } catch (e) {}
       if (readBlocked()) {
         document.body.classList.remove('lb-locked');
         if (window.lbShowReadWait) window.lbShowReadWait();
@@ -29552,7 +30077,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       try { st = window.lbReadStatus ? window.lbReadStatus() : ''; } catch (e) { st = ''; }
       if (st === 'reading') return;
       if (now !== last) { last = now; window.lbGateChanged(); }
-      if (!now) shutWelcome();
+      if (!now) { if (window.lbStartShow) window.lbStartShow(); else shutWelcome(); }
     } catch (e) {}
   }, 800);
   try {

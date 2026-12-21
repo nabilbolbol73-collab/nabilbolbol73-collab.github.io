@@ -15,7 +15,10 @@
    manifest, no worker and no icon files beside it: the mark is embedded in the head above and the
    whole app is inside this file. Served from a folder over http(s) it also wires up the manifest and
    the worker, so the very same file is the installable app when it is hosted. Nothing here reads,
-   writes or clears localStorage, where his ticks, meals and weights live. */
+   writes or clears localStorage, where his ticks, meals and weights live.
+
+   The worker answers the page from its cache and checks the server in the background. When a newer
+   build is found it says so, and this shows one line with an Update button; the person decides when. */
 (function () {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   try {
@@ -24,13 +27,60 @@
     l.href = './manifest.webmanifest';
     document.head.appendChild(l);
   } catch (e) {}
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
-        try { reg.update(); } catch (e) {}
-      }).catch(function () {});
-    });
+  if (!('serviceWorker' in navigator)) return;
+
+  function pageBuild() {
+    try { var b = document.getElementById('buildstamp'); return b ? (b.getAttribute('data-v') || '') : ''; } catch (e) { return ''; }
   }
+  function isAr() {
+    try { return typeof window.LB_LANG === 'function' ? window.LB_LANG() !== 'en' : true; } catch (e) { return true; }
+  }
+  function showUpdate() {
+    try {
+      if (document.getElementById('lbUpdate')) return;
+      var ar = isAr();
+      var bar = document.createElement('div');
+      bar.id = 'lbUpdate';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
+        'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;' +
+        'background:#17171a;color:#f5f0e6;border:1px solid rgba(216,164,92,.45);box-shadow:0 8px 28px rgba(0,0,0,.5);font:15px/1.4 system-ui,sans-serif;';
+      bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      var t = document.createElement('span');
+      t.textContent = ar ? 'في نسخة جديدة من Xprove' : 'A new version of Xprove is ready';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = ar ? 'حدّث' : 'Update';
+      btn.style.cssText = 'flex:none;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#d8a45c;color:#1a1308;font:600 15px system-ui,sans-serif;';
+      btn.addEventListener('click', function () { location.reload(); });
+      bar.appendChild(t); bar.appendChild(btn);
+      (document.body || document.documentElement).appendChild(bar);
+    } catch (e) {}
+  }
+
+  navigator.serviceWorker.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (!d) return;
+    // The page changed on the server: always offer it. A worker that has just taken over only
+    // matters when it belongs to a different build than the one on screen.
+    if (d.type === 'PAGE_CHANGED') showUpdate();
+    else if (d.type === 'SW_ACTIVATED' && d.build && pageBuild() && d.build !== pageBuild()) showUpdate();
+  });
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
+      // A phone app can stay open for days: when it comes back to the front, ask again, at most
+      // once every ten minutes.
+      var last = Date.now();
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden || Date.now() - last < 600000) return;
+        last = Date.now();
+        try { reg.update(); } catch (e) {}
+        try { if (reg.active) reg.active.postMessage({ type: 'CHECK' }); } catch (e) {}
+      });
+    }).catch(function () {});
+  });
 })();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
@@ -2546,7 +2596,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210o" data-d="21 Dec 2026" data-t="05:09">Xprove v210o - 21 Dec 2026, 05:09. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210p" data-d="21 Dec 2026" data-t="05:40">Xprove v210p - 21 Dec 2026, 05:40. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----

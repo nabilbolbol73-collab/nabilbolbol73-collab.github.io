@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04276900">
-<meta name="lb-last" content="01852695">
+<meta name="lb-full" content="04291574">
+<meta name="lb-last" content="01863585">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,10 +15,7 @@
    manifest, no worker and no icon files beside it: the mark is embedded in the head above and the
    whole app is inside this file. Served from a folder over http(s) it also wires up the manifest and
    the worker, so the very same file is the installable app when it is hosted. Nothing here reads,
-   writes or clears localStorage, where his ticks, meals and weights live.
-
-   The worker answers the page from its cache and checks the server in the background. When a newer
-   build is found it says so, and this shows one line with an Update button; the person decides when. */
+   writes or clears localStorage, where his ticks, meals and weights live. */
 (function () {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   try {
@@ -27,60 +24,38 @@
     l.href = './manifest.webmanifest';
     document.head.appendChild(l);
   } catch (e) {}
-  if (!('serviceWorker' in navigator)) return;
-
-  function pageBuild() {
-    try { var b = document.getElementById('buildstamp'); return b ? (b.getAttribute('data-v') || '') : ''; } catch (e) { return ''; }
-  }
-  function isAr() {
-    try { return typeof window.LB_LANG === 'function' ? window.LB_LANG() !== 'en' : true; } catch (e) { return true; }
-  }
-  function showUpdate() {
+  // A new build announces itself; the page offers one button and nothing reloads on its own.
+  window.lbShowUpdate = function () {
     try {
       if (document.getElementById('lbUpdate')) return;
-      var ar = isAr();
+      var ar = false;
+      try { ar = (document.documentElement.lang === 'ar') || (window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e) { ar = false; }
       var bar = document.createElement('div');
       bar.id = 'lbUpdate';
+      bar.className = 'strip';
       bar.setAttribute('role', 'status');
-      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;' +
-        'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;' +
-        'background:#17171a;color:#f5f0e6;border:1px solid rgba(216,164,92,.45);box-shadow:0 8px 28px rgba(0,0,0,.5);font:15px/1.4 system-ui,sans-serif;';
-      bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
-      var t = document.createElement('span');
-      t.textContent = ar ? 'في نسخة جديدة من Xprove' : 'A new version of Xprove is ready';
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = ar ? 'حدّث' : 'Update';
-      btn.style.cssText = 'flex:none;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#d8a45c;color:#1a1308;font:600 15px system-ui,sans-serif;';
-      btn.addEventListener('click', function () { location.reload(); });
-      bar.appendChild(t); bar.appendChild(btn);
-      (document.body || document.documentElement).appendChild(bar);
-    } catch (e) {}
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:78px;z-index:9999;';
+      bar.innerHTML = '<div><b>' + (ar ? 'في نسخة جديدة.' : 'A new version is ready.') + '</b> ' +
+        (ar ? 'اضغط تحديث وهتفتح على طول.' : 'Tap update and it opens straight away.') + '</div>' +
+        '<button type="button" class="stripbtn" id="lbUpdateBtn">' + (ar ? 'تحديث' : 'Update') + '</button>';
+      document.body.appendChild(bar);
+      var btn = document.getElementById('lbUpdateBtn');
+      if (btn) btn.addEventListener('click', function () { location.reload(); });
+    } catch (e) { /* the bar is a courtesy: nothing on the page depends on it */ }
+  };
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+        try { reg.update(); } catch (e) { /* an update check that fails is not a page failure */ }
+      }).catch(function (e) { try { console.warn('[xprove] sw register: ' + ((e && e.message) || e)); } catch (e2) {} });
+      try {
+        navigator.serviceWorker.addEventListener('message', function (ev) {
+          var d = ev.data || {};
+          if (d.type === 'lb-update' && navigator.serviceWorker.controller) window.lbShowUpdate();
+        });
+      } catch (e) { /* no message channel: the page still works */ }
+    });
   }
-
-  navigator.serviceWorker.addEventListener('message', function (ev) {
-    var d = ev && ev.data;
-    if (!d) return;
-    // The page changed on the server: always offer it. A worker that has just taken over only
-    // matters when it belongs to a different build than the one on screen.
-    if (d.type === 'PAGE_CHANGED') showUpdate();
-    else if (d.type === 'SW_ACTIVATED' && d.build && pageBuild() && d.build !== pageBuild()) showUpdate();
-  });
-
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
-      try { reg.update(); } catch (e) {}
-      // A phone app can stay open for days: when it comes back to the front, ask again, at most
-      // once every ten minutes.
-      var last = Date.now();
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden || Date.now() - last < 600000) return;
-        last = Date.now();
-        try { reg.update(); } catch (e) {}
-        try { if (reg.active) reg.active.postMessage({ type: 'CHECK' }); } catch (e) {}
-      });
-    }).catch(function () {});
-  });
 })();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
@@ -2596,7 +2571,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210p" data-d="21 Dec 2026" data-t="05:40">Xprove v210p - 21 Dec 2026, 05:40. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210p" data-d="21 Dec 2026" data-t="05:51">Xprove v210p - 21 Dec 2026, 05:51. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3860,6 +3835,7 @@ function stateHasData(o) {
   });
 }
 let lastBkRaw = null;
+let lastBkAt = 0;
 // Written with the string that was just stored, and only after that string has been read back and
 // parsed: a save that cannot be read is never copied into the backup, so the backup always holds a
 // state the app has proved it can load.
@@ -3870,8 +3846,13 @@ function keepBackup(raw) {
     var o = null;
     try { o = JSON.parse(raw); } catch (e) { return; }
     if (!stateHasData(o)) return;          // an empty ledger never replaces a good backup
-    window.localStorage.setItem(bkKeyNow(), JSON.stringify({ at: Date.now(), v: 1, state: o }));
+    // A full second copy on every save is a second stringify on the main thread for a file nobody
+    // reads between saves. It is kept at most once every ten minutes, and always around a restore.
+    var nowMs2 = Date.now();
+    if (lastBkAt && (nowMs2 - lastBkAt) < 600000 && !window.__lbBackupForce) { lastBkRaw = raw; return; }
+    window.localStorage.setItem(bkKeyNow(), JSON.stringify({ at: nowMs2, v: 1, state: o }));
     lastBkRaw = raw;
+    lastBkAt = nowMs2;
   } catch (e) {}
 }
 window.lbStateHasData = stateHasData;
@@ -3926,7 +3907,7 @@ function lbStateHasPerson(o){
   } catch (e) {}
   return false;
 }
-function saveState(){
+function writeStateNow(){
   lbDropEmptySessions();
   if (storageMode === 'local') {
     try {
@@ -3953,11 +3934,40 @@ function saveState(){
       // but say so: a change that only lives in memory is lost when he closes the page.
       storageFull = true;
       memory = state;
+      // A failed write is not silent: the page draws the "not saving" strip, with the way to the
+      // backup code, at once - not on the next unrelated render.
+      try { if (window.lbLog) window.lbLog('error', 'storage', 'the store refused the write', { name: (e && e.name) || '' }); } catch (eL) { try { console.warn('[xprove] storage log: ' + ((eL && eL.message) || eL)); } catch (eL2) {} }
+      try { if (typeof render === 'function') render(); } catch (eR) { try { console.warn('[xprove] render after save failure: ' + ((eR && eR.message) || eR)); } catch (eR2) {} }
       return;
     }
   }
   memory = state;
 }
+
+// A write is a full stringify of the whole state plus a second full copy for the backup, both on the
+// main thread. Several saves inside the same second are the same write, so they are folded into one,
+// and the write is flushed before anything reads the store and on the way out of the page.
+let saveTimer = 0, savePending = false;
+window.lbFlushSave = function () {
+  try {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+    if (savePending) { savePending = false; writeStateNow(); }
+  } catch (e) { try { console.warn('[xprove] flush save: ' + ((e && e.message) || e)); } catch (e2) {} }
+};
+function saveState(){
+  lbDropEmptySessions();
+  if (storageMode !== 'local') { memory = state; return; }
+  savePending = true;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    saveTimer = 0;
+    if (savePending) { savePending = false; writeStateNow(); }
+  }, 350);
+}
+try {
+  window.addEventListener('pagehide', function () { window.lbFlushSave(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) window.lbFlushSave(); });
+} catch (e) { try { console.warn('[xprove] save listeners: ' + ((e && e.message) || e)); } catch (e2) {} }
 
 // The page he is on belongs to him, not to the boot: it is kept on this phone and put back before
 // the first render, so a reload - whatever caused it - opens where he was, never on the start screen.
@@ -20331,7 +20341,7 @@ window.LB_NUTRITION = {
     if (!pending) { cb && cb('none'); return; }
     var pdata = pending;
     pending = null;
-    try { applyData(pdata); } catch (e) { cb && cb('apply'); return; }
+    try { window.__lbBackupForce = true; applyData(pdata); } catch (e) { cb && cb('apply'); return; } finally { window.__lbBackupForce = false; }
     cb && cb(null);
   };
 
@@ -20501,6 +20511,112 @@ window.LB_NUTRITION = {
   setTimeout(stamp, 800);
   try { new MutationObserver(stamp).observe(document.body, { childList: true, subtree: false }); } catch (e) {}
 })();
+
+/* One log, in one place. The app had 556 empty catches: a failure that nobody could see and nobody
+   could report. This keeps the last fifty events on the phone, with the area they came from, and the
+   diagnostics sheet in More shows them and copies them. It never throws and never blocks a save. */
+(function () {
+  'use strict';
+  var KEY = 'leanbuild.log.v1';
+  var CAP = 50;
+  var mem = [];
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    if (parsed instanceof Array) mem = parsed;
+  } catch (e) {
+    mem = [];
+    try { console.warn('[xprove] log load: ' + ((e && e.message) || e)); } catch (e2) { /* console is gone */ }
+  }
+  function persist() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(mem.slice(-CAP))); }
+    catch (e) { try { console.warn('[xprove] log persist: ' + ((e && e.name) || e)); } catch (e2) { /* nothing left to try */ } }
+  }
+  window.lbLog = function (level, area, msg, data) {
+    try {
+      var ev = { at: Date.now(), level: String(level || 'info'), area: String(area || ''), msg: String(msg == null ? '' : msg) };
+      if (data !== undefined) {
+        try { ev.data = JSON.parse(JSON.stringify(data)); } catch (eD) { ev.data = String(data); }
+      }
+      mem.push(ev);
+      if (mem.length > CAP) mem = mem.slice(-CAP);
+      persist();
+      if (ev.level === 'error' || ev.level === 'warn') {
+        try { console.warn('[xprove] ' + ev.area + ': ' + ev.msg + (ev.data !== undefined ? ' ' + JSON.stringify(ev.data) : '')); } catch (eC) { /* console is gone */ }
+      }
+      return ev;
+    } catch (e) { return null; }
+  };
+  window.lbLogList = function () { try { return mem.slice().reverse(); } catch (e) { return []; } };
+  window.lbLogClear = function () { try { mem = []; persist(); return true; } catch (e) { return false; } };
+  window.lbLogText = function () {
+    try {
+      return window.lbLogList().map(function (x) {
+        var d = '';
+        try { d = new Date(x.at).toISOString(); } catch (e) { d = String(x.at); }
+        return d + ' [' + x.level + '] ' + x.area + ' - ' + x.msg + (x.data !== undefined ? ' ' + JSON.stringify(x.data) : '');
+      }).join('\n');
+    } catch (e) { return ''; }
+  };
+  // The one number he will ask for the first time a save fails: how big the last account copy was.
+  window.lbLogCopy = function (bytes, photo, ok) {
+    try {
+      var m = (typeof state !== 'undefined' && state) ? (state.lbSync = state.lbSync || {}) : null;
+      if (m) { m.lastBytes = Number(bytes) || 0; m.lastPhoto = String(photo || ''); m.lastCopyOk = !!ok; }
+      window.lbLog(ok ? 'info' : 'warn', 'account', 'copy ' + (ok ? 'written' : 'refused'), { bytes: Number(bytes) || 0, photo: String(photo || '') });
+    } catch (e) { try { console.warn('[xprove] log copy: ' + ((e && e.message) || e)); } catch (e2) { /* nothing left */ } }
+  };
+})();
+  // The diagnostics sheet: the last fifty events, and the size of the last account copy it tried to
+  // write, in one place a person can copy and send.
+  window.lbDiagRow = function () {
+    try {
+      var ar = false;
+      try { ar = !!(window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e0) { ar = false; }
+      var m = (typeof state !== 'undefined' && state && state.lbSync) ? state.lbSync : {};
+      var sub = m.lastBytes
+        ? ((ar ? 'آخر نسخة حساب: ' : 'Last account copy: ') + Math.round(Number(m.lastBytes) / 1000) + (ar ? ' كيلوبايت' : ' KB') + (m.lastPhoto && m.lastPhoto !== 'none' ? ' · ' + m.lastPhoto : ''))
+        : (ar ? 'مفيش نسخة اتقاست لسه.' : 'No copy measured yet.');
+      return '<div class="lbwblock lbacctblock"><div class="row"><div class="main">' +
+        '<div class="title">' + (ar ? 'تشخيص' : 'Diagnostics') + '</div>' +
+        '<div class="sub">' + sub + '</div>' +
+        '</div><div class="lbwact"><button type="button" class="lbmbtn" data-lbdiag="1">' + (ar ? 'افتح' : 'Open') + '</button></div></div></div>';
+    } catch (e) { try { console.warn('[xprove] diag row: ' + ((e && e.message) || e)); } catch (e2) {} return ''; }
+  };
+  function closeDiag() {
+    try { var s = document.getElementById('sheet'); if (s) { s.className = 'sheet'; s.innerHTML = ''; } } catch (e) { try { console.warn('[xprove] diag close: ' + ((e && e.message) || e)); } catch (e2) {} }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-lbdiag],[data-lbsheetx]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.getAttribute('data-lbsheetx') !== null) { closeDiag(); return; }
+    try {
+      var ar = false;
+      try { ar = !!(window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e0) { ar = false; }
+      var list = window.lbLogList();
+      var rows = list.length ? list.map(function (x) {
+        var when = '';
+        try { when = new Date(x.at).toLocaleTimeString(); } catch (e1) { when = ''; }
+        return '<div class="lbexline"><span class="cap">' + when + '</span> <b>' + (x.area || '') + '</b> ' + (x.msg || '') +
+          (x.data !== undefined ? ' <span class="cap">' + JSON.stringify(x.data) + '</span>' : '') + '</div>';
+      }).join('') : '<p class="lbexline">' + (ar ? 'مفيش أحداث.' : 'Nothing recorded yet.') + '</p>';
+      var html = '<div class="sheetcard" role="dialog" aria-modal="true"><div class="sheethead"><div>' +
+        '<p class="label">' + (ar ? 'تشخيص' : 'Diagnostics') + '</p>' +
+        '<h3>' + (ar ? 'آخر ٥٠ حدث' : 'The last 50 events') + '</h3></div>' +
+        '<button type="button" class="sheetx" data-lbsheetx="1" aria-label="' + (ar ? 'اقفل' : 'Close') + '">\u2715</button></div>' +
+        rows + '<button type="button" class="primary" id="lbDiagCopy">' + (ar ? 'انسخ' : 'Copy') + '</button></div>';
+      var s = document.getElementById('sheet');
+      if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.appendChild(s); }
+      s.className = 'sheet is-open';
+      s.innerHTML = html;
+      var b = document.getElementById('lbDiagCopy');
+      if (b) b.addEventListener('click', function () {
+        try { navigator.clipboard.writeText(window.lbLogText()); b.textContent = ar ? 'اتنسخ' : 'Copied'; }
+        catch (eC) { try { console.warn('[xprove] diag copy: ' + ((eC && eC.message) || eC)); } catch (eC2) {} }
+      });
+    } catch (e) { try { console.warn('[xprove] diag: ' + ((e && e.message) || e)); } catch (e2) {} }
+  }, true);
 
 /* ---- The week's review: one decision ----
    One recommendation for the coming week, worked out from the week's own numbers, with the reason
@@ -24453,8 +24569,8 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
    a base64 copy of that would blow the storage quota and look like a bug. */
 (function () {
   'use strict';
-  var MAX_CHARS = 215000;                 // about 160KB decoded, the cap I keep the stored photo under
-  var STEPS = [[720, 0.82], [560, 0.80], [480, 0.78], [400, 0.75]];
+  var MAX_CHARS = 60000;                  // about 45KB decoded: a 256px photo is a face, not a print
+  var STEPS = [[256, 0.80], [256, 0.70], [224, 0.70], [192, 0.68]];
   var posterSrc = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
@@ -26330,6 +26446,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   }
   window.lbSignIn = signIn;
 
+  // Signing out forgets every cached page that could hold anything of this account.
+  function purgeCachedPages() {
+    try {
+      var sw = navigator.serviceWorker;
+      if (sw && sw.controller) sw.controller.postMessage({ type: 'lb-purge' });
+    } catch (e) { try { console.warn('[xprove] purge: ' + ((e && e.message) || e)); } catch (e2) {} }
+  }
+
   function signOut() {
     if (!auth) return;
     // Leaving is always possible, in every state of the data gate: an account that cannot be read is
@@ -26348,6 +26472,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         try { if (window.lbEndReadSession) window.lbEndReadSession(); } catch (e) {}
         // The screen is the gate's to paint: signed out, that is the sign-in screen. The app is not
         // repainted on the way out.
+        purgeCachedPages();
         try { if (window.lbGateChanged) window.lbGateChanged(); } catch (e) {}
       }).catch(function () { window.__lbSigningOut = false; });
     };
@@ -26731,7 +26856,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
           '<div class="sub">' + escT(T('Still needed: ', '\u0646\u0627\u0642\u0635: ') + miss.join(T(', ', '\u060c '))) + '</div></div>' +
           '<div class="lbwact"><button type="button" class="lbmbtn" data-lba="details">' + escT(T('Fill in', '\u0643\u0645\u0651\u0644')) + '</button></div></div></div>'
       : '';
-    return detailRow + '<p class="label">' + T('Your account', '\u062d\u0633\u0627\u0628\u0643') + '</p>' +
+    return detailRow + (window.lbDiagRow ? window.lbDiagRow() : '') + '<p class="label">' + T('Your account', '\u062d\u0633\u0627\u0628\u0643') + '</p>' +
       '<div class="lbwblock lbacctblock"><div class="row"><div class="main">' +
         '<div class="title" dir="auto">' + escT(signed ? (who || T('Signed in', '\u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) : T('Not signed in', '\u0645\u0634 \u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) + '</div>' +
         (function () { var ln = ''; try { ln = window.lbSyncLineHTML ? window.lbSyncLineHTML() : ''; } catch (eS) { ln = ''; } return ln ? ln : '<div class="sub">' + escT(note) + '</div>'; })() + '</div>' +
@@ -28233,7 +28358,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   function ar() { try { return window.LB_LANG && window.LB_LANG() === 'ar'; } catch (e) { return false; } }
   function T(en, s) { return ar() ? s : en; }
   function nowMs() { return Date.now(); }
-  function save() { try { if (typeof saveState === 'function') saveState(); else if (typeof save === 'function') save(); } catch (e) {} }
+  function save() { try { if (typeof saveState === 'function') saveState(); else if (typeof save === 'function') save(); } catch (e) { try { console.warn('[xprove] save: ' + ((e && e.message) || e)); } catch (e2) {} }
+    // The sync reads the store back after a save; the save is debounced, so it is flushed here first.
+    try { if (window.lbFlushSave) window.lbFlushSave(); } catch (e3) { try { console.warn('[xprove] flush: ' + ((e3 && e3.message) || e3)); } catch (e4) {} } }
   function rerender() { try { if (typeof render === 'function') render(); } catch (e) {} }
 
   function meta() {
@@ -28755,13 +28882,33 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         return { ok: false, kind: 'session-changed', reason: 'the account changed while the token was being acquired' };
       }
       var blob = JSON.stringify(payload);
-      // A document is 1 MiB, and a phone that cannot write is worse than one that leaves the photo out.
-      if (blob.length > 700000) {
+      // Firestore's limit is 1 MiB per document, measured in BYTES. The old check counted characters,
+      // and a character is not a byte: Arabic is two bytes or more. It is measured here, and a copy
+      // that cannot fit is refused before it is sent rather than failing at the server.
+      var byteLen = byteLength(blob);
+      var photoState = (payload && payload.sec && payload.sec.profile && payload.sec.profile.data && payload.sec.profile.data.profile && payload.sec.profile.data.profile.photo) ? 'included' : 'none';
+      try { if (window.lbLog) window.lbLog('info', 'account', 'measuring the copy', { bytes: byteLen, photo: photoState }); } catch (eM) { try { console.warn('[xprove] measure log: ' + ((eM && eM.message) || eM)); } catch (eM2) {} }
+      if (byteLen > 800000) {
+        // The photo is the one field that is big and is not a measurement. It is left out only over
+        // the warning line, and the person is told - never dropped in silence.
         try {
           var ph = payload && payload.sec && payload.sec.profile && payload.sec.profile.data && payload.sec.profile.data.profile;
-          if (ph && ph.photo) { delete ph.photo; blob = JSON.stringify(payload); log('the photo was left out of the account copy: the copy was too large'); }
-        } catch (e) {}
+          if (ph && ph.photo) {
+            delete ph.photo;
+            blob = JSON.stringify(payload);
+            byteLen = byteLength(blob);
+            log('the photo was left out of the account copy: the copy was too large');
+            window.lbSyncNotice && window.lbSyncNotice('photo');
+          }
+        } catch (e) { try { console.warn('[xprove] photo strip: ' + ((e && e.message) || e)); } catch (e2) {} }
       }
+      if (byteLen > 950000) {
+        log('the account copy was not written: ' + byteLen + ' bytes is over the limit');
+        try { if (window.lbLogCopy) window.lbLogCopy(byteLen, photoState, false); } catch (eC1) { try { console.warn('[xprove] copy log: ' + ((eC1 && eC1.message) || eC1)); } catch (eC2) {} }
+        window.lbSyncNotice && window.lbSyncNotice('toobig');
+        return { ok: false, kind: 'toobig', reason: 'the copy is over the account limit' };
+      }
+      try { if (window.lbLogCopy) window.lbLogCopy(byteLen, photoState, true); } catch (eC3) { try { console.warn('[xprove] copy log: ' + ((eC3 && eC3.message) || eC3)); } catch (eC4) {} }
       var fields = { blob: { stringValue: blob }, updatedAt: { integerValue: String(nowMs()) } };
       return fetch(url(uidv) + q, {
         method: 'PATCH',
@@ -28844,6 +28991,32 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     } catch (e) { return ''; }
   };
 
+  // Bytes, not characters: one Arabic letter is two bytes or more in UTF-8.
+  function byteLength(s) {
+    try { return new TextEncoder().encode(String(s)).length; }
+    catch (e) { try { console.warn('[xprove] byte measure: ' + ((e && e.message) || e)); } catch (e2) {} return String(s).length * 2; }
+  }
+  // A copy that is too large, or a photo left out of it, is said on the page in one line, with the way
+  // to a backup beside it. Silence here is how a person loses a save and finds out days later.
+  window.lbSyncNotice = function (kind) {
+    try {
+      var old = document.getElementById('lbSyncNote');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var ar = false;
+      try { ar = !!(window.LB_LANG && window.LB_LANG() === 'ar'); } catch (e0) { ar = false; }
+      var txt = (kind === 'photo')
+        ? (ar ? 'صورتك مش في نسخة الحساب لأن الحجم كبير. باقي بياناتك اتحفظت.' : 'Your photo is not in the account copy because the copy is too large. Everything else was saved.')
+        : (ar ? 'نسخة الحساب كبيرة أوي ومش هتتحفظ. صدّر نسخة احتياطية دلوقتي من History.' : 'The account copy is too large to save. Export a backup now from History.');
+      var bar = document.createElement('div');
+      bar.id = 'lbSyncNote';
+      bar.className = 'strip';
+      bar.setAttribute('role', 'alert');
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:78px;z-index:9999;';
+      bar.innerHTML = '<div>' + txt + '</div><button type="button" class="stripbtn" data-tab="history">' + (ar ? 'نسخة احتياطية' : 'Backup') + '</button>';
+      document.body.appendChild(bar);
+    } catch (e) { try { console.warn('[xprove] sync notice: ' + ((e && e.message) || e)); } catch (e2) {} }
+  };
+
   function secEmpty(name) {
     var d = secData(name);
     for (var k in d) { if (d[k] !== undefined && d[k] !== null && d[k] !== '') return false; }
@@ -28863,6 +29036,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var m = meta();
     m.log = (m.log || []).slice(-19);
     m.log.push({ at: nowMs(), what: line });
+    try { if (window.lbLog) window.lbLog('info', 'sync', line); } catch (eL) { try { console.warn('[xprove] log: ' + ((eL && eL.message) || eL)); } catch (eL2) {} }
   }
 
   // ---- what is on this phone, in words a person can check before anything moves ----

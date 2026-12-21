@@ -38,4 +38,4 @@ on the phone with what is in the file, after the app says what the file contains
 
 ## Version
 
-v210p. The build stamp is at the bottom of every page.
+v192. The build stamp is at the bottom of every page.

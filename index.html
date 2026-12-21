@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lb-full" content="04264792">
-<meta name="lb-last" content="01842121">
+<meta name="lb-full" content="04276900">
+<meta name="lb-last" content="01852695">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2546,7 +2546,7 @@ body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210m" data-d="21 Dec 2026" data-t="03:24">Xprove v210m - 21 Dec 2026, 03:29. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
+  <footer><span id="buildstamp" data-v="v210o" data-d="21 Dec 2026" data-t="05:09">Xprove v210o - 21 Dec 2026, 05:09. Everything is inside this one file: no connection needed, and your ticks and numbers stay on this phone.</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3677,6 +3677,18 @@ let storageMode = 'none';
 // One source for the caption and for the write: saveState() writes when the mode is 'local', keeps the
 // state in memory when it is 'memory', and waits when it is 'deferred'. The warning is only true in the
 // one case where a change really cannot be saved.
+// Is this phone still reading the copy it is signed in for? Then nothing on screen may say "no plan":
+// a read in flight is not an empty store, and a person watching must not see their data disappear.
+window.lbCopyLoading = function () {
+  try {
+    if (!(window.lbSignedIn && window.lbSignedIn())) return false;
+    if (typeof storageMode !== 'undefined' && storageMode === 'deferred') return true;
+    var st = '';
+    try { st = window.lbReadStatus ? String(window.lbReadStatus()) : ''; } catch (e) { st = ''; }
+    if (!st) return true;              // no read has answered yet for this account
+    return st === 'reading' || st === 'idle';
+  } catch (e) { return false; }
+};
 window.lbSaveCaption = function () {
   try {
     var el = document.getElementById('storage');
@@ -3897,11 +3909,16 @@ function saveState(){
   memory = state;
 }
 
-let tab = 'today';
+// The page he is on belongs to him, not to the boot: it is kept on this phone and put back before
+// the first render, so a reload - whatever caused it - opens where he was, never on the start screen.
+let tab = (function () { try { var p = localStorage.getItem('lbpage.v1'); return (p && /^[a-z]+$/.test(p)) ? p : 'today'; } catch (e) { return 'today'; } })();
 // One owner of which page is showing: the navigation. Once the person has chosen a page, nothing that
 // runs later - a welcome layer leaving, an enter-app callback, a deferred render - may move it. The
 // welcome layer may choose the page only before that, which is what it did on his phone after a tap.
 let pageOwned = false;
+// A page restored from this phone is the choice he made before the reload: it counts as navigation,
+// so nothing that runs later - a welcome layer leaving, an enter-app callback - may move it.
+try { if (tab && tab !== 'today') pageOwned = true; } catch (e0) {}
 window.lbPageOwned = function () { return pageOwned; };
 window.lbPageOwn = function () { pageOwned = true; };
 let foodOffset = null;
@@ -6029,6 +6046,9 @@ function coachWeekOf(t){
 function render(){
   // Signed out, there are no pages: the lock is the whole app, and every route to a page lands here.
   try { if (window.lbGateLocked && window.lbGateLocked()) { window.lbPaintLock(); return; } } catch (e) {}
+  // Only a page the person chose is remembered: a page forced by a welcome layer or the boot is not his
+  // choice and must not overwrite the one he was on.
+  try { if (pageOwned) localStorage.setItem('lbpage.v1', String(tab)); } catch (e0) {}
   const t = planToday();
   var cw0 = t.pre ? null : coachWeekOf(t);
   document.getElementById('fact').textContent = t.pre ? LBf('ui.dayone', { n: t.daysToStart })
@@ -9488,7 +9508,18 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         '<div class="strip" role="alert"><div><b>This copy is not saving.</b> Anything you tick or log is gone the moment you close the page. ' +
         'Your backup code is on History, at the top, and copying it is the only way to keep today\u2019s work.</div>' +
         '<button type="button" class="stripbtn" data-tab="history">Get the code</button></div>');
-      view.insertAdjacentHTML('beforeend', waFooter());
+      // Not on the Train page, and not on the log page while a session is running: a link that opens
+      // WhatsApp from under the set controls is a trap mid-workout.
+      try {
+        var waOff = (tab === 'train');
+        if (!waOff && tab === 'log') {
+          try {
+            var wk = (state.work || {})[planToday().dateKey] || {};
+            waOff = Object.keys(wk.sessions || {}).some(function (k) { return wk.sessions[k] && wk.sessions[k].running; });
+          } catch (e1) { waOff = false; }
+        }
+        if (!waOff) view.insertAdjacentHTML('beforeend', waFooter());
+      } catch (e0) { view.insertAdjacentHTML('beforeend', waFooter()); }
     }
     // v53: the overlay sits on the body, outside the container of the page it opens over
     try { syncMenu(); } catch (e) {}
@@ -26653,7 +26684,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     return detailRow + '<p class="label">' + T('Your account', '\u062d\u0633\u0627\u0628\u0643') + '</p>' +
       '<div class="lbwblock lbacctblock"><div class="row"><div class="main">' +
         '<div class="title" dir="auto">' + escT(signed ? (who || T('Signed in', '\u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) : T('Not signed in', '\u0645\u0634 \u062f\u0627\u062e\u0644 \u0628\u062d\u0633\u0627\u0628')) + '</div>' +
-        '<div class="sub">' + escT(note) + '</div></div>' +
+        (function () { var ln = ''; try { ln = window.lbSyncLineHTML ? window.lbSyncLineHTML() : ''; } catch (eS) { ln = ''; } return ln ? ln : '<div class="sub">' + escT(note) + '</div>'; })() + '</div>' +
         '<div class="lbwact"><button type="button" class="lbmbtn" data-lba="' + (signed ? 'accountopen' : 'open') + '">' +
           escT(signed ? T('Account', '\u0627\u0644\u062d\u0633\u0627\u0628') : T('Sign in', '\u062f\u062e\u0648\u0644')) + '</button></div></div></div>';
   };
@@ -26876,6 +26907,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     try { return !!(state.dietApplied || state.splitApplied); } catch (e) { return true; }
   }
   var GATED = ['today', 'food', 'train', 'calendar', 'log', 'report', 'analysis', 'history'];
+  // A phone that is signed in and has not finished reading its copy is not a phone with no plan.
+  // The screen says it is opening, and the "no plan yet" card is only for a read that came back empty.
+  function readingHTML() {
+    return '<div class="noplan lbreading"><p class="label">' + esc(T('Opening', 'بيفتح')) + '</p><h2 class="welch">' +
+      esc(T('Opening your account', 'بيفتح حسابك')) + '</h2>' +
+      '<p class="cap">' + esc(T('Your plan, your food and your training are coming back from your account. One moment.',
+        'خطتك وأكلك وتمرينك بيرجعوا من حسابك. لحظة.')) + '</p></div>';
+  }
   function noPlanHTML() {
     // Three ways out, in the order they help: choose a plan, bring the plan back from the file he
     // saved, or walk the order again. The restore is a button on this card and not a trip to the
@@ -27971,7 +28010,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       }
       if (!chosen() && GATED.indexOf(tab) >= 0 && view) {
         var f3 = view.querySelector('footer');
-        view.innerHTML = noPlanHTML() + (f3 ? f3.outerHTML : '');
+        var waiting = false;
+        try { waiting = !!(window.lbCopyLoading && window.lbCopyLoading()); } catch (eW) { waiting = false; }
+        view.innerHTML = (waiting ? readingHTML() : noPlanHTML()) + (f3 ? f3.outerHTML : '');
       }
       ensureMenuEntry();
     } catch (e) {}
@@ -27989,6 +28030,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var o0 = ob();
     function openFirstRun() {
       if (hasHisOwn()) return;
+      // A signed-in phone has its own introduction (the start surface) and its own copy on the way.
+      // Opening the welcome here is what put the start page in front of him for a moment on a reload.
+      try { if (window.lbSignedIn && window.lbSignedIn()) return; } catch (eS) {}
       if (o0.active) {
         // A reload in the middle of the setup comes back to the step the person was on, with the
         // answers still in the fields: losing the flow on a refresh loses what they typed with it.
@@ -28130,7 +28174,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     body:     ['log', 'meas'],
     food:     ['it', 'eats', 'checks'],
     training: ['sessions', 'work', 'sleep', 'routine', 'skips'],
-    swaps:    ['lbSwaps']
+    swaps:    ['lbSwaps', 'exSwap']
   };
   var NAME = { profile: 'your details', plans: 'your plans', diet: 'your food plan', split: 'your split',
                goal: 'your goal', onboard: 'the setup', body: 'your weigh-ins', food: 'your food log',
@@ -28203,7 +28247,24 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       if (data[k] === undefined) continue;
-      state[k] = data[k];
+      var cur = state[k], inc = data[k];
+      if (isPlainObj(cur) && isPlainObj(inc)) {
+        // The phone is the base. A record the copy carries replaces the phone's only when it is both
+        // strictly newer and no emptier; a record only the phone has stays; a tie, or a record that
+        // cannot say which is newer, keeps the phone's value. This is the rule that stops an older
+        // account session - or a later one with nothing in it - taking tonight's sets off his phone.
+        var out = {}, kk;
+        for (kk in cur) if (Object.prototype.hasOwnProperty.call(cur, kk)) out[kk] = cur[kk];
+        for (kk in inc) if (Object.prototype.hasOwnProperty.call(inc, kk)) {
+          if (out[kk] === undefined) { out[kk] = inc[kk]; continue; }
+          if (recTime(inc[kk]) > recTime(out[kk]) && recWeight(inc[kk]) >= recWeight(out[kk])) out[kk] = inc[kk];
+        }
+        state[k] = out;
+      } else if (!hasContent(cur)) {
+        // A scalar the phone has nothing for is filled from the copy. A scalar the phone has is the
+        // phone's: without a time on either side the copy cannot prove it is newer.
+        state[k] = inc;
+      }
     }
   }
   // A plan is a diet or a split the person chose, or a plan they switched on. The plan entry the app
@@ -28684,12 +28745,54 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var m = meta();
     var kind = (res && res.kind) || 'unknown';
     m.pushFailedAt = nowMs();
+    // A save that did not go through is said out loud on the account line, not only in a console.
+    m.lastSaveFail = nowMs();
+    m.lastSaveErr = (res && (res.kind || res.status)) ? String(res.kind || res.status) : 'error';
     m.pushError = kind + (res && res.status ? ' ' + res.status : '') + (res && res.code ? ' ' + res.code : '');
     if (kind === 'doubt') m.writeInDoubt = { at: nowMs() };
     save();
     log('the write was refused (' + m.pushError + '): every pending change is kept');
     throw new Error(m.pushError);
   }
+
+  // The account line: one glance, in his language, and never a debug panel. It says when the account
+  // last took a save, what that save carried, when the phone last read the account, and - when it is
+  // true - that the last save did not go through and the phone still has everything.
+  window.lbSyncLineHTML = function () {
+    try {
+      if (!(window.lbSession && window.lbSession())) return '';
+      var m = meta();
+      var clock = function (ms) {
+        try {
+          var d = new Date(Number(ms)), hh = d.getHours(), mm = d.getMinutes();
+          var ap = hh >= 12 ? T('PM', 'م') : T('AM', 'ص');
+          var h12 = hh % 12; if (!h12) h12 = 12;
+          return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+        } catch (e) { return ''; }
+      };
+      var words = {
+        plans: T('plan', 'الخطة'), training: T('session', 'التمرين'), food: T('food log', 'الأكل'),
+        swaps: T('swaps', 'التبديلات'), profile: T('details', 'بياناتك'), body: T('weigh-ins', 'الوزن'),
+        onboard: T('setup', 'الإعداد'), diet: T('food plan', 'خطة الأكل'), split: T('split', 'التقسيم'),
+        goal: T('goal', 'الهدف')
+      };
+      var out = '';
+      if (m.lastSaveFail) {
+        out += '<div class="sub lbSyncBad">' + T('The last save to your account did not go through (' + clock(m.lastSaveFail) + '). This phone still has everything.',
+          'آخر حفظ على حسابك مجاش (' + clock(m.lastSaveFail) + '). كل حاجة لسه على التليفون.') + '</div>';
+      } else if (m.lastSave) {
+        var secs = (m.lastSaveSec || []).map(function (n) { return words[n] || n; });
+        out += '<div class="sub">' + T('Saved to your account ' + clock(m.lastSave) + (secs.length ? ' · ' + secs.join(', ') : ''),
+          'اتحفظ على حسابك ' + clock(m.lastSave) + (secs.length ? ' · ' + secs.join('، ') : '')) + '</div>';
+      } else {
+        out += '<div class="sub">' + T('Not saved to your account yet.', 'لسه متحفظش على حسابك.') + '</div>';
+      }
+      if (m.lastRead) {
+        out += '<div class="sub">' + T('Read from your account ' + clock(m.lastRead), 'اتقرأ من حسابك ' + clock(m.lastRead)) + '</div>';
+      }
+      return out;
+    } catch (e) { return ''; }
+  };
 
   function secEmpty(name) {
     var d = secData(name);
@@ -29482,6 +29585,11 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var m = meta();
     if (String(res.uid || '') !== String(uid()) || res.attempt !== READ_ATTEMPT) return false;
     m.cloudUpdateTime = res.updateTime || m.cloudUpdateTime || '';
+    // What the account line reads: the last save that actually landed, when, and what it carried.
+    m.lastSave = nowMs();
+    m.lastSaveSec = Object.keys(sent || {});
+    delete m.lastSaveFail;
+    delete m.lastSaveErr;
     m.base = m.base || {};
     Object.keys(sent || {}).forEach(function (n) {
       if (secId(n) === sent[n]) { m.base[n] = { h: sent[n] }; delete (m.pending || {})[n]; delete (m.dirtyUnread || {})[n]; }
@@ -29521,9 +29629,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         pulled.push(NAME[name]);
         return;
       }
-      // Both moved. Identical content needs no write; anything else keeps both sides and stops.
+      // Both moved. Identical content needs no write. Under phoneWins the account's records are
+      // folded in by the same per-record rule and the phone's merged copy goes up; otherwise both
+      // sides are kept and nothing is written.
       if (lh === rh) { m.base[name] = { h: rh }; m.ts[name] = r.ts || 0; m.hash[name] = h(secJSON(name)); same.push(NAME[name]); return; }
-      conflicts.push(name);
+      applySectionSafe(name, r.data);
+      m.base[name] = { h: rh }; m.ts[name] = r.ts || 0;
+      if (!secEmpty(name)) { push[name] = { ts: m.ts[name] || nowMs(), data: secData(name) }; pushed.push(NAME[name]); }
+      return;
     });
     m.owner = uidv;
     var done = function (act) {
@@ -29550,6 +29663,63 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       return done('merged');
     });
   }
+  // Is there anything in this value at all? An empty object from the boot's empty ledger is not a
+  // value a phone's own record should lose to.
+  function hasContent(x) {
+    if (x === undefined || x === null || x === '') return false;
+    if (typeof x === 'object') { try { return Object.keys(x).length > 0; } catch (e) { return false; } }
+    return true;
+  }
+  function isPlainObj(x) {
+    return !!x && typeof x === 'object' && !(x instanceof Array);
+  }
+  // Which of two records is newer? A record carries its own time in one of a few fields, and a logged
+  // set carries 'at'. The largest number found is that record's time. 0 means the record cannot say,
+  // and a record that cannot say never wins: the phone keeps what it has.
+  function recTime(x) {
+    var best = 0;
+    (function walk(v, depth) {
+      if (depth > 3 || !v || typeof v !== 'object') return;
+      Object.keys(v).forEach(function (k) {
+        var n = v[k];
+        if (typeof n === 'number' && (k === 'at' || k === 'ts' || k === 'savedAt' || k === 'startedAt' || k === 'endedAt' || k === 'updatedAt')) {
+          if (n > best) best = n;
+        } else if (n && typeof n === 'object') walk(n, depth + 1);
+      });
+    })(x, 0);
+    return best;
+  }
+  // How much a record holds: the number of non-empty values it carries, so a day with sets beats the
+  // same day with nothing logged, however the timestamps read.
+  function recWeight(x) {
+    var n = 0;
+    (function walk(v, depth) {
+      if (depth > 3 || v === undefined || v === null) return;
+      if (typeof v === 'object') { Object.keys(v).forEach(function (k) { walk(v[k], depth + 1); }); return; }
+      if (v !== '' && v !== false && v !== 0) n++;
+    })(x, 0);
+    return n;
+  }
+  // The store this phone already holds, for this account, laid under the page's state so the account
+  // copy can only add or bring something strictly newer. A copy whose marker names someone else is
+  // never adopted: that phone must show that account and nothing of the person before it.
+  function adoptOwnStore(uidv) {
+    try {
+      var raw = null;
+      try { raw = localStorage.getItem(storeKey()); } catch (e0) { raw = null; }
+      if (!raw) return 0;
+      var own = JSON.parse(raw);
+      if (!own || typeof own !== 'object') return 0;
+      var owner = (own.lbSync && own.lbSync.owner) || '';
+      if (owner && String(owner) !== String(uidv)) return 0;
+      var took = 0;
+      Object.keys(own).forEach(function (k) {
+        if (k === 'lbSync' || k === 'lang') return;
+        if (!hasContent(state[k]) && hasContent(own[k])) { state[k] = own[k]; took++; }
+      });
+      return took;
+    } catch (e) { return 0; }
+  }
   // A pull runs in one order, and the order is the whole point: the account copy is proved to hold
   // data first, this phone's store is written aside second, and the store that is left is read back
   // and checked against what came down. Nothing here clears a phone on the strength of a copy that
@@ -29566,6 +29736,9 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       return Promise.resolve({ action: 'kept', uid: uidv, kept: true });
     }
     var key = storeKey(), pk = prevKeyOf(key);
+    // The phone's own copy is the base the account copy is laid over, so a read can no longer take
+    // off this phone what only this phone holds: today's session, its sets, the swap just made.
+    adoptOwnStore(uidv);
     var before = null;
     try {
       before = localStorage.getItem(key);
@@ -29596,6 +29769,24 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       m.base[n] = { h: canonHash(n, r.data) };
     });
     state.lbSync = m;
+    // When this phone last read the account, and it only counts when the read landed.
+    m.lastRead = nowMs();
+    m.lastReadSec = Object.keys(remote.sec || {});
+    m.lastRead = nowMs();
+    m.lastReadSec = Object.keys(remote.sec || {});
+    // The phone's copy is the base, and after a read it goes up: a section the account holds emptier
+    // than this phone, or does not hold at all, is written from here on the next sync. This is the
+    // transition he asked for - his export is the copy the account takes, not the other way round.
+    try {
+      var goUp = false;
+      Object.keys(SECTIONS).forEach(function (n) {
+        if (secEmpty(n)) return;
+        var r0 = (remote.sec || {})[n];
+        if (!r0 || !r0.data) { goUp = true; return; }
+        if (canonHash(n, r0.data) !== canonHash(n, secData(n))) goUp = true;
+      });
+      if (goUp) m.phoneWins = true;
+    } catch (eUp) {}
     if (keep.lang) state.lang = keep.lang;
     save();
     // The store is written here, by the pull itself, and not left to the page's save path: before the
@@ -29615,7 +29806,23 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         // Only what the copy carried is checked: a key it never had is left as the phone had it, and
         // counting that as a failed pull reverted every pull onto a phone that had its own defaults.
         if (r.data[k] === undefined) continue;
-        if (JSON.stringify(got[k]) !== JSON.stringify(r.data[k])) return false;
+        // The copy's own records must be on the phone for the pull to count as landed, unless the
+        // phone's record is at least as new - the phone's newer record is the one that stays. Records
+        // the phone holds beside them are never a failure: counting them as one reverted every pull
+        // onto a phone that had logged anything of its own.
+        var gv = got[k], dv = r.data[k];
+        if (isPlainObj(gv) && isPlainObj(dv)) {
+          var same = true;
+          Object.keys(dv).forEach(function (kk) {
+            if (gv[kk] === undefined) { same = false; return; }
+            if (JSON.stringify(gv[kk]) === JSON.stringify(dv[kk])) return;
+            if (recTime(gv[kk]) >= recTime(dv[kk])) return;
+            same = false;
+          });
+          if (!same) return false;
+        } else if (JSON.stringify(gv) !== JSON.stringify(dv)) {
+          if (!hasContent(gv)) return false;
+        }
       }
       return true;
     });

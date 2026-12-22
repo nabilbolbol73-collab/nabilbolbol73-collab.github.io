@@ -9,7 +9,7 @@
    4. A request that is not a page never gets index.html back. A JSON read must fail as a failed
       read, not as a page.
    5. A new build tells the page, and the page offers one button to update. */
-const CACHE = 'xprove-v210r-48';
+const CACHE = 'xprove-v210s-49';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

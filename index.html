@@ -24,16 +24,60 @@
     l.href = './manifest.webmanifest';
     document.head.appendChild(l);
   } catch (e) {}
-  // A new build announces itself; the page offers one button and nothing reloads on its own.
-    // The update strip is gone with the reload it offered: a new version is served by the service
-  // worker the next time the app is opened, and nothing here asks the page to reload itself.
+  // A new build has to land on its own. The old rule here was that the next open would serve it and
+  // nothing reloads the page; that only holds while every open is a navigation, and on a phone the
+  // app is kept alive between opens, so nothing navigated and the worker was never asked again. The
+  // app sat on its old build however many times it was opened and closed.
+  //
+  // What happens now: every return to the front asks the worker for an update, a worker that is
+  // waiting is let in, and the one controller change that follows reloads the page once. Stored
+  // data is not touched by any of it: the reload reads the same localStorage and IndexedDB.
   window.lbShowUpdate = function () {};
   if ('serviceWorker' in navigator) {
+    var lbReg = null, lbReloaded = false;
+    // Whether this page was served by a worker, not whether a controller is visible yet: the
+    // controller is handed to the page a moment after its first script runs, so reading it here
+    // says null even on a page the worker just served, and the reload below would never fire.
+    var lbHadController = (function () {
+      try {
+        var n = performance.getEntriesByType('navigation')[0];
+        if (n && n.workerStart > 0) return true;
+      } catch (e) {}
+      return !!navigator.serviceWorker.controller;
+    })();
+    var lbLetIn = function (reg) {
+      try { if (reg && reg.waiting) reg.waiting.postMessage({ type: 'lb-skip' }); } catch (e) {}
+    };
+    var lbReloadOnce = function () {
+      // Only a page that was already running a worker is reloaded: the first visit is not an update.
+      if (lbReloaded || !lbHadController) return;
+      var a = document.activeElement;
+      var typing = !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable));
+      // Never reload under a half-typed form, and never while the app is in the background.
+      if (typing || document.visibilityState !== 'visible') return;
+      lbReloaded = true;
+      location.reload();
+    };
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+        lbReg = reg;
         try { reg.update(); } catch (e) { /* an update check that fails is not a page failure */ }
+        lbLetIn(reg);
+        try { reg.addEventListener('updatefound', function () { lbLetIn(reg); }); } catch (e) {}
       }).catch(function (e) { try { console.warn('[xprove] sw register: ' + ((e && e.message) || e)); } catch (e2) {} });
-      // No message channel is listened to: nothing on the page may be raised by a service worker.
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', lbReloadOnce);
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (e && e.data && e.data.type === 'lb-update') lbReloadOnce();
+    });
+    // The phone brings the app back to the front instead of navigating to it, so this is the open.
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !lbReg) return;
+      var now = Date.now();
+      if (now - (window.__lbUpdAt || 0) < 60000) return;
+      window.__lbUpdAt = now;
+      try { lbReg.update(); } catch (e) {}
+      lbLetIn(lbReg);
     });
   }
 })();
@@ -2724,7 +2768,7 @@ html, body { overscroll-behavior-y: contain; }
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v210y" data-d="23 Dec 2026" data-t="04:10">Xprove v210y - 23 Dec 2026, 04:10</span></footer>
+  <footer><span id="buildstamp" data-v="v211a" data-d="23 Dec 2026" data-t="04:29">Xprove v211a - 23 Dec 2026, 04:29</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----

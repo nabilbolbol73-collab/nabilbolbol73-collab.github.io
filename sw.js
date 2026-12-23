@@ -9,13 +9,22 @@
    4. A request that is not a page never gets index.html back. A JSON read must fail as a failed
       read, not as a page.
    5. A new build tells the page, and the page offers one button to update. */
-const CACHE = 'xprove-v210y-75';
+// One build id, and the footer's data-v is the same string. Bump both together: the cache name is
+// what tells an old store from a new one, and a name that never changes is a store that never turns
+// over. It is not read from the page - a worker cannot - so it lives here as its own constant.
+const BUILD = 'v211a';
+const CACHE = 'xprove-' + BUILD + '-78';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-512.png'];
 
+// The shell is fetched past the HTTP cache on purpose. addAll() takes whatever the browser has,
+// and a page served with a ten-minute max-age would fill a brand-new cache with the old build -
+// a new worker, a new cache name, and the old app inside it. cache:'reload' asks the server.
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(SHELL))
+      .then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'reload' }))
+        .then((res) => { if (res && res.status === 200 && res.type === 'basic') return c.put(u, res); return null; })
+        .catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -26,7 +35,13 @@ self.addEventListener('activate', (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({ type: 'window' }))
-      .then((list) => list.forEach((c) => c.postMessage({ type: 'lb-update', cache: CACHE })))
+      .then((list) => list.forEach((c) => {
+        try { c.postMessage({ type: 'lb-update', cache: CACHE }); } catch (e2) {}
+        // A page that is already open is running the build it was served with, and a build that has
+        // no reload hook of its own cannot be asked to reload. Navigating the client here is what
+        // puts the new build on screen in the same open instead of the one after it.
+        try { if (c.navigate && c.url && sameOrigin(c.url) && c.visibilityState === 'visible') c.navigate(c.url); } catch (e3) {}
+      }))
   );
 });
 
@@ -76,6 +91,8 @@ self.addEventListener('fetch', (e) => {
 // shell goes, and inside the shell anything that is not this origin goes with it.
 self.addEventListener('message', (e) => {
   const data = e.data || {};
+  // A worker that is waiting is a new build the page has already asked for: take over now.
+  if (data.type === 'lb-skip') { e.waitUntil(self.skipWaiting()); return; }
   if (data.type !== 'lb-purge') return;
   e.waitUntil(
     caches.keys()

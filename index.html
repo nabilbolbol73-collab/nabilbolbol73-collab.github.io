@@ -2768,7 +2768,7 @@ html, body { overscroll-behavior-y: contain; }
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v211a" data-d="23 Dec 2026" data-t="04:29">Xprove v211a - 23 Dec 2026, 04:29</span></footer>
+  <footer><span id="buildstamp" data-v="v211d" data-d="24 Dec 2026" data-t="05:41">Xprove v211d - 24 Dec 2026, 05:41</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -4917,7 +4917,12 @@ function mealBlock(meal, done, withTick, dkDay){
   // the variable and it may go over, which is the whole point of printing the two side by side. The
   // card used to take its target from the meal "as it now stands", so once he had eaten (or swapped)
   // everything the target became the eaten figure and Left was always zero.
-  const shownK = Math.round(mm.kcal);
+  // The meal's number is the sum of the rows it sits above, not the plan's figure for the meal. The
+  // macros under it already moved with a swap and the calories did not, so a swapped meal printed a
+  // header that no longer added up from its own rows. One roll feeds both: the header and the bars
+  // are the meal as it now stands, and the plan's own figure stays where it belongs, as the card's
+  // goal (tK below) and as the day's fixed denominator.
+  const shownK = (roll0 && roll0.kn != null) ? Math.round(roll0.kn) : Math.round(mm.kcal);
   // the same figures at full precision, for the card's target: fat of half a gram must not round to 0
   const tK = Math.round(mm.kcal);
   const tP = Math.round(mm.protein * 10) / 10;
@@ -5966,7 +5971,9 @@ function foodEaten(dk, meals){
       var now = null;
       try { now = window.lbItemNow ? window.lbItemNow(it, window.lbIt ? window.lbIt(dk, m.slot, it.n) : null) : null; } catch (e) { now = null; }
       if (!now) return;
-      var mi = (typeof itemMacros === 'function') ? (itemMacros(it) || {}) : {};
+      var itE = it;
+      try { if (window.lbEatIt) itE = window.lbEatIt(it, dk, m.slot); } catch (e) { itE = it; }
+      var mi = (typeof itemMacros === 'function') ? (itemMacros(itE) || {}) : {};
       var k = 0, p = 0, c = 0, f = 0, fb = null;
       if (now.st === 'ate') {
         k = Number(now.k) || 0; p = Number(now.p) || 0;
@@ -11029,8 +11036,28 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       // A food inside a meal opens the card, not the old facts sheet. The card is handed the item
       // itself, so it reads the same sources for the same weight the row behind it used.
       if (window.lbFoodCard) {
-        window.lbFoodCard(null, null, {
-          n: ib.getAttribute('data-n') || '',
+        var ibDk = ib.getAttribute('data-dk') || planToday().dateKey;
+        var ibSlot = ib.getAttribute('data-slot') || '';
+        var ibN = ib.getAttribute('data-n') || '';
+        var ibRec = (window.lbIt ? window.lbIt(ibDk, ibSlot, ibN) : null);
+        var ibEaten = (ibRec && ibRec.st === 'ate' && Number(ibRec.g) > 0) ? Number(ibRec.g) : 0;
+        // A day he has not reached yet cannot be eaten, and a swapped item is a different food:
+        // both keep the card they had, which only reads.
+        var ibSave = !(ibRec && ibRec.st === 'swap') && !(String(ibDk) > String(realTodayKey()));
+        window.lbFoodCard(null, ibSave ? function (pk) {
+          // The weight on the card is the weight he ate: it is saved on this item, on this day, as
+          // the same food. No substitute, no "instead of", no difference to put back.
+          if (!pk || !(Number(pk.g) > 0)) return;
+          var recW = { st: 'ate', at: Date.now(), g: Math.round(Number(pk.g) * 10) / 10 };
+          if (pk.unit === 'pc' && pk.count) recW.qty = String(pk.count);
+          if (window.lbSetIt) { window.lbSetIt(ibDk, ibSlot, ibN, recW); }
+          else {
+            state.it = state.it || {}; state.it[ibDk] = state.it[ibDk] || {};
+            state.it[ibDk][ibSlot + '#' + ibN] = recW; saveState();
+          }
+          render();
+        } : null, {
+          n: ibN,
           ar: ib.getAttribute('data-ar') || '',
           q: ib.getAttribute('data-q') || '',
           raw: Number(ib.getAttribute('data-raw')) || 0,
@@ -11038,7 +11065,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
           p: Number(ib.getAttribute('data-p')),
           note: ib.getAttribute('data-note') || '',
           notear: ib.getAttribute('data-notear') || ''
-        });
+        }, { startG: ibEaten, saveLabel: ['Save this weight', '\u0627\u062d\u0641\u0638 \u0627\u0644\u0648\u0632\u0646'] });
         return;
       }
       openSheet(ib);
@@ -11290,6 +11317,9 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (!rec) delete m[itKey(slot, n)]; else m[itKey(slot, n)] = rec;
     saveState();
   }
+  // The food card lives in another script and records an eaten weight through this, so there is one
+  // writer for an item's record and no second copy of the state shape.
+  window.lbSetIt = setIt;
 
   function f1b(x) { return Math.round(x * 10) / 10; }
   // Some names carry their own portion ("YOPOLIS PRO SALTED CARAMEL, 165 G CUP"). Printing the grams
@@ -11325,11 +11355,39 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     return one(k, 'bar.kcal') + ' \u00b7 ' + one(p, 'bar.protein') + ' \u00b7 ' +
       one(c, 'bar.carbs') + ' \u00b7 ' + one(f, 'bar.fat') + ' \u00b7 ' + one(fb, 'bar.fibre');
   }
+  // ---- the weight he actually ate ----
+  // A card that lets him change the grams is not a swap: it is the same food at the weight that went
+  // in. One function turns that weight into the item, so every reader - the row, the meal, the day,
+  // the week, the search - reads the same food at the same weight, and nothing has to know that a
+  // weight was ever edited.
+  function atWeight(it, g) {
+    var base = num(it && it.raw), gg = num(g);
+    if (!(gg > 0) || !(base > 0) || Math.abs(gg - base) < 0.05) return it;
+    var r = gg / base, k = num(it.kcal), p = num(it.protein), out = {};
+    for (var kk in it) if (Object.prototype.hasOwnProperty.call(it, kk)) out[kk] = it[kk];
+    out.raw = gg;
+    if (k != null) out.kcal = Math.round(k * r * 10) / 10;
+    if (p != null) out.protein = Math.round(p * r * 10) / 10;
+    if (it.cb != null) out.cb = Math.round(Number(it.cb) * r * 10) / 10;
+    if (it.f != null) out.f = Math.round(Number(it.f) * r * 10) / 10;
+    return out;
+  }
+  window.lbAtWeight = atWeight;
+  // The item as the day should read it: the weight in its own record when he set one, the plan's own
+  // weight when he did not. A record that is not an eaten one (a swap, a skip) is left alone.
+  function eatIt(it, dk, slot) {
+    var rec = (typeof window.lbIt === 'function') ? window.lbIt(dk, slot, it.n) : null;
+    var g = (rec && rec.st === 'ate') ? num(rec.g) : null;
+    return g > 0 ? atWeight(it, g) : it;
+  }
+  window.lbEatIt = eatIt;
+
   function itemNow(it, rec) {
     if (!rec) return { st: 'unlogged', k: null, p: null };
     if (rec.st === 'skip') return { st: 'skip', k: 0, p: 0 };
     if (rec.st === 'swap' && rec.sw) return { st: 'swap', ticked: !!rec.ticked, k: num(rec.sw.k), p: num(rec.sw.p), sw: rec.sw };
-    return { st: 'ate', k: num(it.kcal), p: num(it.protein) };
+    var ate = atWeight(it, num(rec.g));
+    return { st: 'ate', k: num(ate.kcal), p: num(ate.protein), g: num(rec.g) > 0 ? num(rec.g) : null };
   }
   window.lbItemNow = itemNow;
 
@@ -11337,13 +11395,23 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   window.lbItemRow = function (it, slot, dk, withTick) {
     var rec = lbIt(dk, slot, it.n);
     var now = itemNow(it, rec);
+    // The row prints the food he ate at the weight he ate it: the weight and the figures are the
+    // eaten ones, and the plan's own weight is named beside them so the change is not silent.
+    var ateIt = eatIt(it, dk, slot);
+    var planG = num(it.raw);
+    // A swapped row leads with the amount the substitute was applied at: the figures beside it are
+    // that amount's figures, so the weight at the top of the row has to be that amount, never the
+    // weight the plan gave the food it replaced.
+    var qShown = qtext(ateIt);
+    if (now.st === 'swap' && rec && rec.sw && num(rec.sw.g) > 0)
+      qShown = (window.lbNum ? window.lbNum(num(rec.sw.g)) : num(rec.sw.g)) + ' ' + LB('bar.unit.g');
     var cls = 'itrow is-' + now.st + (now.st === 'swap' && now.ticked ? ' is-ate' : '');
     // A swap means he ate the replacement, so the badge leads with eaten and then names what it was.
     var badge = now.st === 'ate' ? '\u2713 ' + LB('it.ate.badge') : now.st === 'skip' ? '\u2715 ' + LB('it.skip.badge') :
       now.st === 'swap' ? (now.ticked ? '\u2713 ' + LB('it.ate.badge') + ' \u00b7 \u21c4 ' + esc(rec.sw.a || rec.sw.n) : '\u21c4 ' + esc(rec.sw.a || rec.sw.n)) : LB('it.none.badge');
       now.st === 'swap' ? '\u21c4 ' + esc(rec.sw.a || rec.sw.n) : '\u0644\u0633\u0647 \u0645\u062a\u0633\u062c\u0644\u0634';
     // the item's own figures, on the row, always: what it is worth, not only what it is called
-    var mi = itemMacros(it);
+    var mi = itemMacros(ateIt);
     var mk = mi && mi.kcal != null ? Math.round(mi.kcal) : null;
     var mp = mi && mi.protein != null ? Math.round(mi.protein * 10) / 10 : null;
     var mc = mi && mi.carbs != null ? Math.round(mi.carbs * 10) / 10 : null;
@@ -11362,10 +11430,15 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     var h = '<li class="' + cls + '">' +
       '<button type="button" class="itembtn" data-item="1" data-n="' + esc(it.n) + '" data-q="' + esc(qtext(it)) + '" data-ar="' + esc(it.ar || '') +
       '" data-kcal="' + it.kcal + '" data-p="' + it.protein + '" data-raw="' + it.raw +
+      '" data-dk="' + esc(dk) + '" data-slot="' + esc(slot) +
       '" data-note="' + esc(it.note || '') + '" data-notear="' + esc(it.noteAr || '') + '" aria-label="' + esc(it.n + ', ' + it.q + ', show what is in it') + '">' +
       '<span class="aritem"' + (window.LB_LANG && window.LB_LANG() === 'ar' ? ' dir="rtl"' : '') + '>' +
       esc(window.lbName ? window.lbName(it.n, it.ar) : (it.ar || it.n)) + '</span>' +
-      '<span class="q">' + esc(qtext(it)) + '</span>' +
+      '<span class="q">' + esc(qShown + ((now.st === 'ate' && now.g && planG > 0 && Math.abs(now.g - planG) > 0.05)
+        ? ' \u00b7 ' + ((window.LB_LANG && window.LB_LANG() === 'ar')
+            ? '\u0645\u0646 ' + (window.lbNum ? window.lbNum(planG) : planG) + ' \u062c\u0645'
+            : 'of ' + (window.lbNum ? window.lbNum(planG) : planG) + ' g')
+        : '')) + '</span>' +
       '<span class="itbadge">' + esc(badge) + '</span></button>' + (now.st === 'swap' ? '' : mac);
     if (now.st === 'swap') {
       // One block, three lines: what it was, what it is now, and what changed. The replacement's
@@ -11414,7 +11487,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       (m.items || []).forEach(function (it) {
         var rec0 = lbIt(dk, m.slot, it.n);
         var now = itemNow(it, rec0);
-        var mi = itemMacros(it);
+        var mi = itemMacros(eatIt(it, dk, m.slot));
         var pk = mi && mi.kcal != null ? mi.kcal : 0;
         var pp = mi && mi.protein != null ? mi.protein : 0;
         var pc = mi && mi.carbs != null ? mi.carbs : 0;
@@ -19998,6 +20071,10 @@ window.LB_NUTRITION = {
   function paint() {
     var host = document.getElementById('fcbody');
     if (!host || !cur) return;
+    // The number in the field is the number the card is using: it is written back whenever he is not
+    // the one typing in it, so the stepper and the field can never show two different weights.
+    var gin0 = document.getElementById('fcgin');
+    if (gin0 && document.activeElement !== gin0) { try { gin0.value = srvVal(); } catch (e) {} }
     var W = values();
     var sc = W.sc, vsc = cur.g / 100;
     var name = cur.item ? cur.item.n : cur.row.n;
@@ -20185,7 +20262,8 @@ window.LB_NUTRITION = {
 
   // Two ways in, one card. From the picker it is given a table row; from a meal it is given the item
   // the row behind it is built from, and reads that item's own sources at that item's own weight.
-  window.lbFoodCard = function (row, onUse, item) {
+  window.lbFoodCard = function (row, onUse, item, opts) {
+    opts = opts || {};
     if (!row && !item) return;
     style();
     var name = item ? item.n : row.n;
@@ -20202,7 +20280,10 @@ window.LB_NUTRITION = {
     if (pcw > 0 && pcu) portion = { g: pcw, unit: pcu };
     // A cup-based row already counts in its own portion: there is no second unit to offer.
     if (portion && Math.abs(portion.g - base) < 0.001 && bu !== 'g' && bu !== 'ml') portion = null;
-    cur = { row: row || null, item: item || null, onUse: onUse || null, g: base, base: base, maxG: 0,
+    // Opened on an item he has already eaten, the card starts on the weight he ate, not on the
+    // plan's: he is changing his own number, not being read the plan's back to himself.
+    var startG = Number(opts.startG) > 0 ? Number(opts.startG) : base;
+    cur = { row: row || null, item: item || null, onUse: onUse || null, g: startG, base: base, maxG: 0,
       bu: bu, portion: portion, unit: 'base', baseOk: item ? (Number(item.raw) > 0) : true };
     // Opened from the picker, a row that has a portion opens on it: one loaf, one spoon, one can.
     // Opened from a meal it keeps the plan's own weight in grams, which is what the plan gave.
@@ -20235,7 +20316,7 @@ window.LB_NUTRITION = {
       '</div>' +
       '<div id="fcbody"></div>' +
       (onUse
-        ? '<button type="button" class="fcuse" data-fcuse="1">' + esc(L('Use this food', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0623\u0643\u0644\u0647 \u062f\u064a')) + '</button>'
+        ? '<button type="button" class="fcuse" data-fcuse="1">' + esc(opts.saveLabel ? L(opts.saveLabel[0], opts.saveLabel[1]) : L('Use this food', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0623\u0643\u0644\u0647 \u062f\u064a')) + '</button>'
         : (item ? '<button type="button" class="fcuse" data-fcclose="1">' + esc(L('Back to the page', '\u0631\u062c\u0648\u0639 \u0644\u0644\u0635\u0641\u062d\u0629')) + '</button>' : '')) +
       '</div>';
     document.body.appendChild(s);
@@ -20251,6 +20332,20 @@ window.LB_NUTRITION = {
 
   // A typed amount, in either unit. Arabic-Indic digits and a comma are read as the numbers they are,
   // because he types on an Arabic keyboard.
+  // A tap on the weight selects what is in the field, so the first key replaces the number instead of
+  // appending to it. The card redraws its body, not the field, so the caret is his to keep.
+  document.addEventListener('focusin', function (e) {
+    if (!e.target || e.target.id !== 'fcgin') return;
+    try { e.target.select(); } catch (err) {}
+  }, true);
+  // A second tap on a field that already has the caret moves the caret instead of selecting, so the
+  // tap itself selects too: the number he is replacing is the number he started with, not a tail
+  // glued onto it.
+  document.addEventListener('click', function (e) {
+    if (!e.target || e.target.id !== 'fcgin') return;
+    try { e.target.select(); } catch (err) {}
+  }, true);
+
   document.addEventListener('input', function (e) {
     if (!e.target || e.target.id !== 'fcgin' || !cur) return;
     var raw = String(e.target.value || '')
@@ -20856,7 +20951,13 @@ window.LB_NUTRITION = {
         }
         if (rec && rec.st === 'ate') {
           out.ate++;
-          mL.lines.push({ kind: 'ate', n: nm.n, ar: nm.ar, slot: nm.slot, g: nm.g, unit: nm.unit, m: m0 });
+          // The weight he ate is the line's weight and the line's figures: the same food at the grams
+          // that went in. m0 above still built this item's place in required, and required does not
+          // move because he ate less of it.
+          var gE = num(rec.g) > 0 ? num(rec.g) : nm.g;
+          var imE = itemMac(Math.abs((num(gE) || 0) - (num(it.raw) || 0)) > 0.05 && window.lbAtWeight ? window.lbAtWeight(it, gE) : it);
+          var mE = { k: nz(imE.kcal), p: nz(imE.protein), c: nz(imE.carbs), f: nz(imE.fat) };
+          mL.lines.push({ kind: 'ate', n: nm.n, ar: nm.ar, slot: nm.slot, g: gE, unit: nm.unit, m: mE });
           return;
         }
         out.unlogged++;
@@ -21229,6 +21330,11 @@ window.LB_NUTRITION = {
     return '<p class="cap">' + '\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u0623\u0643\u0644 \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0623\u0648 \u0628\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u060c \u0648\u0627\u0644\u0628\u062d\u062b \u0628\u064a\u0648\u0635\u0644 \u0644\u0644\u0627\u0633\u0645 \u0645\u0647\u0645\u0627 \u0643\u0627\u0646 \u0627\u0644\u0625\u0645\u0644\u0627\u0621.' + '</p>';
   }
   var sheetQ = '', sheetPick = null, sheetG = '';
+  // One entry is one food, and the same ceiling the food card puts on a weight.
+  var OFF_MAX_G = 5000;
+  // Whether a focus on the grams came from his finger: a tap selects the number, the app redrawing
+  // itself does not, or every digit would replace the one before it.
+  var offSel = false;
   function openSheet() {
     var s = document.getElementById('sheet');
     if (!s) { s = document.createElement('div'); s.id = 'sheet'; document.body.appendChild(s); }
@@ -21251,7 +21357,13 @@ window.LB_NUTRITION = {
         (pg && pg.k != null ? ad(r0(pg.k * bs)) + ' \u0633\u0639\u0631\u0629' : '\u0645\u0641\u064a\u0634 \u0633\u0639\u0631\u0627\u062a \u0645\u0633\u062c\u0644\u0629') + ' \u00b7 ' +
         (pg && pg.p != null ? ad(r1(pg.p * bs)) + ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646' : '\u0645\u0641\u064a\u0634 \u0628\u0631\u0648\u062a\u064a\u0646 \u0645\u0633\u062c\u0644') + ' ' + basisAr(sheetPick) + '</span></div>' +
         '<div class="field"><span>' + '\u0627\u0644\u062c\u0631\u0627\u0645\u0627\u062a' + '</span><input type="number" id="offg" inputmode="decimal" step="5" min="0" value="' + esc(sheetG) + '" placeholder="150"></div>';
-      if (g > 0 && pg && (pg.k != null || pg.p != null || pg.c != null || pg.f != null)) {
+      // A number that cannot be one item's weight is said out loud, and the day is not recalculated
+      // from it. An empty field is empty, not a zero: it shows no figures and adds nothing.
+      if (g > OFF_MAX_G) {
+        h += '<p class="cap offbad">' + (arUI
+          ? '\u0627\u0644\u0631\u0642\u0645 \u062f\u0647 \u0643\u0628\u064a\u0631 \u0623\u0648\u064a \u0644\u0635\u0646\u0641 \u0648\u0627\u062d\u062f. \u062e\u0644\u064a\u0647 ' + ad(OFF_MAX_G) + ' \u062c\u0631\u0627\u0645 \u0623\u0648 \u0623\u0642\u0644.'
+          : 'That is too much for one item. Keep it to ' + OFF_MAX_G + ' g or less.') + '</p>';
+      } else if (g > 0 && pg && (pg.k != null || pg.p != null || pg.c != null || pg.f != null)) {
         h += '<p class="cap offdelta">' + '\u062f\u0647 ' + (pg.k != null ? ad(r0(pg.k * g)) + ' \u0633\u0639\u0631\u0629' : '\u0645\u0641\u064a\u0634 \u0633\u0639\u0631\u0627\u062a \u0645\u0646\u0634\u0648\u0631\u0629') + '\u060c ' + ad(r1((pg.p || 0) * g)) + ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646\u060c ' +
           (pg.c != null ? ad(r1(pg.c * g)) + ' \u062c\u0645 \u0643\u0627\u0631\u0628' : '\u0645\u0641\u064a\u0634 \u0643\u0627\u0631\u0628 \u0645\u0633\u062c\u0644') + '\u060c ' + (pg.f != null ? ad(r1(pg.f * g)) + ' \u062c\u0645 \u062f\u0647\u0648\u0646' : '\u0645\u0641\u064a\u0634 \u062f\u0647\u0648\u0646 \u0645\u0633\u062c\u0644\u0629') + '.' + '</p>' +
           '<button type="button" class="primary" data-lboffadd="1">' + '\u0636\u064a\u0641\u0647 \u0644\u0644\u064a\u0648\u0645' + '</button>';
@@ -21269,9 +21381,16 @@ window.LB_NUTRITION = {
       }, 70);
     });
     var gg = document.getElementById('offg');
-    if (gg) gg.addEventListener('input', function () { sheetG = gg.value; openSheet(); refocus('offg'); });
+    if (gg) {
+      gg.addEventListener('pointerdown', function () { offSel = true; });
+      gg.addEventListener('focus', function () { if (offSel) { try { gg.select(); } catch (e) {} } offSel = false; });
+      // A second tap on a field that already has the caret moves the caret instead of selecting, so
+      // the tap selects too: the number he is replacing is the one he started with, not a tail on it.
+      gg.addEventListener('click', function () { try { gg.select(); } catch (e) {} });
+      gg.addEventListener('input', function () { offSel = false; sheetG = gg.value; openSheet(); refocus('offg'); });
+    }
   }
-  function refocus(id) { setTimeout(function () { var x = document.getElementById(id); if (x) x.focus(); }, 0); }
+  function refocus(id) { setTimeout(function () { var x = document.getElementById(id); if (x) { offSel = false; x.focus(); } }, 0); }
   window.lbSheetReset = function () { sheetQ = ''; sheetPick = null; sheetG = ''; };
   window.lbOffOpen = openSheet;
   function closeSheet() {
@@ -21299,7 +21418,7 @@ window.LB_NUTRITION = {
       e.preventDefault();
       if (!sheetPick) return;
       var pg = perGram(sheetPick.n), g = num(sheetG) || 0;
-      if (!(g > 0) || !pg || pg.k == null) return;
+      if (!(g > 0) || g > OFF_MAX_G || !pg || pg.k == null) return;
       var addName = sheetPick.n, addAr = sheetPick.a || arName(sheetPick.n) || sheetPick.n;   // the sheet clears its own pick when it closes
       // the day the ledger is showing, not blindly today
       var lbox = document.getElementById('lb-ledger');
@@ -32158,12 +32277,14 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
             eat(row(sw.n, sw.a), sp.g, sp.k, sp.p, sp.c, sp.f, dk, m, true);
             return;
           }
+          var itE = it;
+          try { if (window.lbEatIt) itE = window.lbEatIt(it, dk, m.slot); } catch (e) { itE = it; }
           var mi = null;
-          try { mi = window.itemMacros ? window.itemMacros(it) : null; } catch (e) { mi = null; }
-          var g = (it.raw != null) ? Number(it.raw) : (it.g != null ? Number(it.g) : 0);
-          var kk = (it.kcal != null) ? it.kcal : it.k;
-          eat(row(it.n, it.ar), isFinite(g) ? g : 0, kk, it.protein != null ? it.protein : it.p,
-            mi ? mi.carbs : (it.cb != null ? it.cb : null), mi ? mi.fat : (it.f != null ? it.f : null), dk, m, false);
+          try { mi = window.itemMacros ? window.itemMacros(itE) : null; } catch (e) { mi = null; }
+          var g = (itE.raw != null) ? Number(itE.raw) : (itE.g != null ? Number(itE.g) : 0);
+          var kk = (itE.kcal != null) ? itE.kcal : itE.k;
+          eat(row(it.n, it.ar), isFinite(g) ? g : 0, kk, itE.protein != null ? itE.protein : itE.p,
+            mi ? mi.carbs : (itE.cb != null ? itE.cb : null), mi ? mi.fat : (itE.f != null ? itE.f : null), dk, m, false);
         });
       });
     });

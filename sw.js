@@ -12,8 +12,8 @@
 // One build id, and the footer's data-v is the same string. Bump both together: the cache name is
 // what tells an old store from a new one, and a name that never changes is a store that never turns
 // over. It is not read from the page - a worker cannot - so it lives here as its own constant.
-const BUILD = 'v211d';
-const CACHE = 'xprove-' + BUILD + '-81';
+const BUILD = 'v211f';
+const CACHE = 'xprove-' + BUILD + '-83';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-192.png', './icon-512.png'];
 
 // The shell is fetched past the HTTP cache on purpose. addAll() takes whatever the browser has,

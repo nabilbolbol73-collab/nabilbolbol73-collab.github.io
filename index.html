@@ -2768,7 +2768,7 @@ html, body { overscroll-behavior-y: contain; }
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v211d" data-d="24 Dec 2026" data-t="05:41">Xprove v211d - 24 Dec 2026, 05:41</span></footer>
+  <footer><span id="buildstamp" data-v="v211f" data-d="24 Dec 2026" data-t="05:41">Xprove v211f - 24 Dec 2026, 11:45</span></footer>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -7722,6 +7722,7 @@ function FOOD_ROW(name){
 var FOOD_AR_CACHE = null;
 function foodArName(n){
   if (!n) return '';
+  try { var LBA = window.LB_FOOD_AR && window.LB_FOOD_AR[n]; if (LBA) return LBA; } catch (eA) {}
   if (!FOOD_AR_CACHE) {
     FOOD_AR_CACHE = {};
     try {
@@ -9933,7 +9934,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         cat: r.cat || r.c || '', ss: r.ss || '',
         pk: r.pk, pkn: r.pkn, pc: r.pc, pcu: r.pcu, sv: r.sv, note: r.note, comp: r.comp, pkmiss: r.pkmiss, nopk: r.nopk });
     });
-    var etoks = out.map(function(r){ return findNorm(r.n).replace(/[^a-z\u0600-\u06ff ]+/g, ' ').split(' ').filter(Boolean); });
+    var etoks = out.map(function(r){ return findNorm(r.n + ' ' + (r.a || '')).replace(/[^a-z\u0600-\u06ff ]+/g, ' ').split(' ').filter(Boolean); });
     function covered(toks){
       return etoks.some(function(e){ return toks.length && toks.every(function(w){ return e.indexOf(w) >= 0; }); });
     }
@@ -32924,6 +32925,993 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     } catch (e) {}
   };
   try { render(); } catch (e) {}
+})();
+</script>
+<script>
+window.LB_FOOD_AR={"Corn, Kernels, Canned":"ذرة معلبة","Corn, Kernels, On Cob, Grilled":"ذرة مشوية","Corn, Puffed":"ذرة منفوشة","Macaroni/Tomato, Cooked":"مكرونة بالصلصة","Macaroni/Tomato/meat, Cooked":"مكرونة بالصلصة واللحمة","Noodles, Fried":"نودلز مقلية","Rice, Grains (short)":"أرز قصير الحبة","Rice, Fried":"أرز مقلي","Rice, Fried with Noodles":"أرز بالشعرية","Rice, Fried with Onions":"أرز بالبصل المحمر","Rice, Fortified-baby Food":"أرز مدعم (أغذية أطفال)","Rice (Koshari) Market":"أرز كشري","Rice, Puffed/crisp":"أرز منفوش","Sorghum, Grains":"ذرة رفيعة","Wheat, Grains":"قمح","Wheat, Grains (Belila, Canned)":"بليلة","Wheat, Fortified-baby Food":"قمح مدعم (أغذية أطفال)","Wheat, Koskos Sweet":"كسكس حلو","Wheat, Rubbed, Cooked":"فريك مطبوخ","Wheat, Rubbed/meat, Cooked":"فريك باللحمة","Biscuit, Chocolate Coat":"بسكوت بالشوكولاتة","Biscuit, Cream Fill":"بسكوت بالكريمة","Biscuit, Date Fill":"بسكوت بالبلح","Biscuit, Digestive":"بسكوت دايجستف","Biscuit, Nice":"بسكوت نايس","Biscuit, Plain(fe-fortified)":"بسكوت سادة","Biscuit, Salted (pretzel)":"بسكوت مالح","Biscuit, Wafers Chocolate Coat":"ويفر بالشوكولاتة","Biscuit, Wafers Cream Fill":"ويفر بالكريمة","Bread, Baladi, (wheat/corn)":"خبز بلدي (قمح وذرة)","Bread, Bran Dry (sin)":"خبز ردة ناشف (سن)","Bread, Corn/wheat (1:1)":"خبز ذرة وقمح (1:1)","Bread, Corn/wheat (1:2)":"خبز ذرة وقمح (1:2)","Bread, Corn/wheat (2:1)":"خبز ذرة وقمح (2:1)","Bread, Crumb":"بقسماط","Bread, Lebanese (brown)":"خبز لبناني أسمر","Bread, Sliced (brow Toast)":"توست أسمر","Bread, Sticks with Sesame":"أصابع خبز بالسمسم","Cakes, Cup":"كب كيك","Flaky Pastry":"فطير","Pie, Fiteer, Market":"فطير سوق","Pie, Rucak with Meat":"رقاق باللحمة","Pizza, Meat/sausage Topping":"بيتزا باللحمة والسجق","Pizza, Seafood Topping":"بيتزا سي فود","Pizza, Vegetarian":"بيتزا خضار","Sandwiches, Cheese White":"ساندوتش جبنة بيضاء","Sandwiches, Cheese, Yellow":"ساندوتش جبنة صفراء","Sandwiches, Fried Brain":"ساندوتش مخ مقلي","Sandwiches, Fried Chicken":"ساندوتش فراخ مقلية","Sandwiches, Fried Eggplant":"ساندوتش باذنجان مقلي","Sandwiches, Fried Liver":"ساندوتش كبدة","Sandwiches, Fried Shrimp":"ساندوتش جمبري","Chufa Tuber, Wet":"حب العزيز","Colocasia, Coocked":"قلقاس مطبوخ","Potatoes, Cooked with Tomato":"بطاطس بالطماطم","Potatoes, Cooked with Milk":"بطاطس باللبن","Potatoes, Mashed/meat/egg":"بطاطس مهروسة باللحمة والبيض","Potatoes, Meat Stuff":"بطاطس محشية باللحمة","Broad Beans, Decorticated":"فول مدشوش","Beans, Broad (foul), Canned":"فول مدمس معلب","Beans, Broad (Nabet) Cooked":"فول نابت مطبوخ","Beans, Kidney (White)":"فاصوليا بيضاء","Beans, Kidney White, Cooked":"فاصوليا بيضاء مطبوخة","Beans, Kidney White/meat":"فاصوليا بيضاء باللحمة","Beans, Mung":"ماش","Chickpeas, (Homos Sham)":"حمص شام","Chickpeas, Yellow":"حمص أصفر","Cowpeas, Cooked":"لوبيا مطبوخة","Cowpeas, Cooked with Meat":"لوبيا باللحمة","Lentils, Unpeeled, Cooked":"عدس مطبوخ","Lentils, Peeled (yellow)":"عدس أصفر","Lentils, Peeled/rice Cooked":"عدس أصفر بالرز","Lupines":"ترمس","Soybeans, Flour":"دقيق صويا","Pumpkin Seeds/salted":"بزر القرع مملح","Artichokes/salad":"أرضي شوكي","Broad Beans (green)":"فول أخضر","Beans, Green, Cooked":"فاصوليا خضراء مطبوخة","Brussels Sprouts":"كرنب بروكسل","Cabbage, Rice Stuff":"محشي كرنب","Cabbage, Rice/meat Stuff":"محشي كرنب باللحمة","Cauliflower, Cooked":"قرنبيط مطبوخ","Cauliflower/meat, Cooked":"قرنبيط باللحمة","Chicory":"شيكوريا","Cucumber, Pickled":"خيار مخلل","Dill":"شبت","Eggplant, Round":"باذنجان رومي","Eggplant, Cooked":"باذنجان مطبوخ","Eggplant, Cooked with Meat":"باذنجان باللحمة","Eggplant, Fired":"باذنجان مقلي","Eggplant, Rice Stuff":"محشي باذنجان","Grape Leaves, Pickled":"ورق عنب مخلل","Grape Leaves, Rice Stuff":"محشي ورق عنب","Lettuce, Ice-burg":"خس أيسبرج","Lettuce, Rice Stuff":"محشي خس","Lettuce, Rice/meat Stuff":"محشي خس باللحمة","Mallow, Cooked":"خبيزة مطبوخة","Mushrooms, Canned":"مشروم معلب","Okra, Cooked":"بامية مطبوخة","Okra, Cooked with Meat":"بامية باللحمة","Onions, Pickled":"بصل مخلل","Peas/carrot, Cooked":"بسلة بالجزر","Peppers, Orange/red/yellow":"فلفل ألوان","Radishes, White":"فجل أبيض","Radishes, White Root/leaves":"فجل أبيض بالورق","Spinach, Cooked":"سبانخ مطبوخة","Spinach, Cooked with Meat":"سبانخ باللحمة","Squash, Cooked":"كوسة مطبوخة","Squash, Cooked with Meat":"كوسة باللحمة","Squash, Rice Stuff":"محشي كوسة","Squash, Rice/meat Stuff":"محشي كوسة باللحمة","Vegetables, Pickled":"مخلل خضار","Custard-apple":"قشطة","Figs, Dried":"تين مجفف","Lemons Sweet":"ليمون حلو","Loquate":"بوصفير","Raspberries":"توت العليق","Sycamore":"جميز","Candy, Assalia":"عسلية","Candy, Fruit Flavor ( Hard)":"بونبون فواكه","Candy, Folia":"فولية","Candy, Homosia":"حمصية","Candy, Jelly Beans":"بونبون جيلي","Candy, Nogha with Nuts":"نوجا بالمكسرات","Candy, Toffee":"توفي","Chewing Gum":"لبان","Chocolate, Coconuts":"شوكولاتة بجوز الهند","Chocolate, Nuts":"شوكولاتة بالمكسرات","Corn Syrup":"شراب ذرة","Halawa Tahinia with Nuts":"حلاوة طحينية بالمكسرات","Jelly Powder":"جيلي بودر","Oriental Baklava ( Assorted)":"بقلاوة","Oriental Basbusa, Nuts":"بسبوسة بالمكسرات","Oriental Eish Saraya ( Cream)":"عيش السرايا","Oriental Kunafa, Nuts":"كنافة بالمكسرات","Sugar, Fructose":"سكر فركتوز","Sweeteners":"محليات صناعية","Topping ( Chocolate)":"صوص شوكولاتة","Beef, Basterma Meat":"بسطرمة","Beef, Brain":"مخ","Beef, Brain ( Fried)":"مخ مقلي","Beef, Burger ( Grilled)":"برجر مشوي","Beef, Frankfurter":"فرانكفورتر","Beef, Head":"راس بقري","Beef, Head Meat ( Boiled)":"لحمة راس مسلوقة","Beef, Heart":"قلب","Beef, Kidneys":"كلاوي","Beef, Kunckles":"كوارع","Beef, Lung":"رئة","Beef, Meat ( Kofta, Grilled)":"كفتة مشوية","Beef, Meat (Kofta, Rice)":"كفتة بالرز","Beef, Meat ( Kubeba, Fried)":"كبة مقلية","Beef, Meat Corned ( Canned)":"كورنيد بيف","Beef, Sausages Grilled":"سجق مشوي","Beef, Spleen":"طحال","Beef, Tongue":"لسان","Beef, Tongue ( Boiled)":"لسان مسلوق","Camel, Liver":"كبدة جمل","Chicken, Frankfurter":"فرانكفورتر فراخ","Chicken, Gizzard":"قوانص","Chicken, Lucheon":"لانشون فراخ","Chicken, Boiled":"فراخ مسلوقة","Chicken, Meat ( Dark)":"وراك فراخ","Chicken, Meat and Skin":"فراخ بالجلد","Goat Meat":"لحم ماعز","Goose, Meat and Skin":"لحم وز بالجلد","Lamb, Kidneys":"كلاوي ضاني","Lamb, Liver":"كبدة ضاني","Lamb, Meat ( Kabab)":"كباب ضاني","Pork, Meat":"لحم خنزير","Turkey, Frankfurter":"فرانكفورتر ديك رومي","Turkey, Luncheon":"لانشون ديك رومي","Eggs, Chicken White":"بياض بيض","Eggs, Chicken, Yolk":"صفار بيض","Eggs, Duck Whole":"بيض بط","Omelet ( Ijaa)":"عجة","Bream":"دنيس","Catfish, River":"قرموط","Catfish, Scaled":"قرموط","Catfish, Salted":"ملوحة","Lizard Fish,":"سبط","Mullet, Grilled":"بوري مشوي","Mullet, Salted":"بوري مملح","Sardines, Canned":"سردين معلب","Sardines, Grilled":"سردين مشوي","Sardines, Salted":"سردين مملح","Shrimp, Boiled":"جمبري مسلوق","Sole, Fried":"موسى مقلي","Tilapia, Fried":"بلطي مقلي","Tilapia, Grilled":"بلطي مشوي","Cheese, Camembert":"كاممبرت","Cheese, Gouda":"جودة","Cheese, Karesh Low Fat":"جبنة قريش قليلة الدسم","Cheese, Parmesan":"بارميزان","Cheese Spread":"جبنة كريمي","Cheese White Half Cream":"جبنة بيضاء نصف دسم","Cheese Roquefort":"روكفور","Fermented Milk":"لبن رايب","Fermented Skim Milk":"لبن رايب خالي الدسم","Milk, Human":"لبن بشري","Milk Chocolate":"لبن بالشوكولاتة","Milk Fruit":"لبن بالفواكه","Milk Half Cream":"لبن نصف دسم","Milk Low Fat Skimmed":"لبن خالي الدسم","Milk Powder Skimmed":"لبن بودرة خالي الدسم","Yoghurt, Low Fat":"زبادي قليل الدسم","Yoghurt, Fruits":"زبادي بالفواكه","Carbonated, Barley, Drinks":"مشروب شعير غازي","Carbonated, Soft Drinks Diet":"مشروبات غازية دايت","Carbonated, Tonic Water":"تونيك ووتر","Drink, Chocolate Instant":"مشروب شوكولاتة سريع التحضير","Drink, Fruit Instant Powder":"مشروب فواكه بودرة","Juice, Apple Sweetened":"عصير تفاح محلّى","Juice, Grapes Sweetened":"عصير عنب محلّى","Juice, Grapefruit":"عصير جريب فروت","Juice, Orange Sweetened":"عصير برتقال محلّى","Juice, Peach":"عصير خوخ","Nectar, Apricot":"عصير مشمش","Nectar, Fruit Cocktail":"عصير كوكتيل فواكه","Baking Powder":"بيكنج بودر","Cocoa Powder":"كاكاو بودرة","Salad Dressing":"صوص سلطة","Salt Table Cooking":"ملح طعام","Salt Soidium Reduced":"ملح قليل الصوديوم","Yeast, Dried":"خميرة ناشفة","Abu Auf Caramel Cinammon Popcorn":"Abu Auf · بوب كورن كراميل وقرفة","Abu Auf Granola nuts":"Abu Auf · جرانولا بالمكسرات","ABU AUF PRETZELS KETCHUP":"Abu Auf · بريتزل بالكاتشب","Abu Auf بوب كورن ابو عوف كراميل و شوكولاته":"Abu Auf · بوب كورن كراميل وشوكولاتة","Abu Auf Choco Pillow":"Abu Auf · شوكو بيلو","Abu Auf Baked Sea Salt Pretzels":"Abu Auf · بريتزل بالملح البحري","Abu Auf Almond Butter":"Abu Auf · زبدة لوز","Abu Auf 100% Whole Grain Oat Flakes":"Abu Auf · شوفان كامل الحبة","Abu Auf dried whole cranberries":"Abu Auf · كرانبيري مجفف","Abu Auf Smoked Almonds":"Abu Auf · لوز مدخن","Abu Auf Hot Chocolate":"Abu Auf · هوت شوكليت","Abu Auf Cashews Roasteed And Salted":"Abu Auf · كاجو محمص ومملح","Abu Auf Birthday Cake Protein Bar":"Abu Auf · بروتين بار بطعم كيك عيد الميلاد","Abu Auf Pistachios Roasted & Salted":"Abu Auf · فستق محمص ومملح","Abu Auf cranberries &coconut":"Abu Auf · بار بالكرانبيري وجوز الهند","Abu Auf Popcorn Worcester Sauce":"Abu Auf · بوب كورن بصوص ورشستر","Abu Auf Coconut & Fruit Nut Bar":"Abu Auf · بار بجوز الهند والفواكه","Abu Auf Hazelnut & Cocoa Nuts Bar":"Abu Auf · بار بالبندق والكاكاو","Abu Auf Salted Pretzel & Almond Nut Bar":"Abu Auf · بار ببريتزل مملح ولوز","Abu Auf Pistachio And Kunafa Dark Chocolate":"Abu Auf · شوكولاتة دارك بالفستق والكنافة","Cadbury Flake Milk chocolate":"Cadbury · شوكولاتة فليك باللبن","Cadbury Mandolin":"Cadbury · ماندولين","Cadbury King Size Mandolin":"Cadbury · ماندولين حجم كبير","Corona Cooking chocolate dark":"Corona · شوكولاتة دارك للطهي","Corona Drinking Chocolate Powder":"Corona · كاكاو للشرب","Corona Dark":"Corona · شوكولاتة دارك","Corona Stevia Dark Almond":"Corona · شوكولاتة دارك بالستيفيا واللوز","Galaxy جالاكسي فلوت 2 صباع بالفانيليا":"Galaxy · فلوت بالفانيليا","Galaxy Ripple":"Galaxy · ريبيل","galaxy":"Galaxy · جالاكسي","Galaxy Smooth Milk":"Galaxy · شوكولاتة باللبن","Mars Bounty":"Mars · باونتي","Nestle بسكويت فتنس ساده شوفان":"Nestlé Fitness · بسكويت بالشوفان","Nestle Coffee Mate Smooth Creamy 450GR":"Nestlé Coffee Mate · كريمر كريمي 450 جم","Nestle Kitkat icecream":"Nestlé KitKat · آيس كريم","Nestle Lion Peanut":"Nestlé Lion · بالسوداني","Nestle Lion Caramel & Chocolate":"Nestlé Lion · بالكراميل والشوكولاتة","Nestle Kitkat cookie crumble":"Nestlé KitKat · كوكي كرامبل","Nestle mega mango vanilla crunch":"Nestlé Mega · مانجو وفانيليا","Nestle Cerelac, Wheat Without Milk":"Nestlé Cerelac · قمح بدون لبن","Nestle Mega White Chocolate Ice-cream":"Nestlé Mega · آيس كريم شوكولاتة بيضاء","Nestle Chocolate Vanilla Ice Cream Cone":"Nestlé · كورن آيس كريم شوكولاتة وفانيليا","Nestle Cerelac Biscuits":"Nestlé Cerelac · بسكوت","Nestle Fitness Biscuits Honey Flavour":"Nestlé Fitness · بسكويت بالعسل","Abu Auf Chia seeda":"Abu Auf · بذور شيا","Abu Auf Seven spices":"Abu Auf · بهارات سبع","Bounty Bar 25G":"Bounty · شوكولاتة بجوز الهند 25 جم","Cadbury hazelnut":"Cadbury · شوكولاتة بالبندق","Cadbury Dairy milk hazelnut":"Cadbury Dairy Milk · شوكولاتة بالبندق","Cadbury choco coated oreo":"Cadbury · أوريو بالشوكولاتة","Cadbury dairy milk oreo":"Cadbury Dairy Milk · أوريو","Cadbury Dairy milk original":"Cadbury Dairy Milk · شوكولاتة باللبن","Cadbury Dairy Milk bubbly":"Cadbury Dairy Milk · شوكولاتة باللبن بابلز","galaxy DARK CHOCOLATE CREAM":"Galaxy · دارك شوكولاتة كريم","Galaxy Flutes 11.25g×24":"Galaxy · فلوت 24 قطعة","Galaxy Chocolate":"Galaxy · شوكولاتة","galaxy fruit and nut":"Galaxy · شوكولاتة بالفواكه والمكسرات","Mars super mini mix":"Mars · سوبر ميني ميكس","Nestle Pure Life":"Nestlé Pure Life · مياه معدنية","Nestle لبن نيدو بودر 200جرام":"Nestlé Nido · لبن بودرة 200 جم","Nestle Mega vanilla":"Nestlé Mega · آيس كريم فانيليا","Nestle Bonka Café del trópico":"Nestlé Bonka · قهوة كافيه ديل تروبيكو","Nestle Kitkat raspberry blast":"Nestlé KitKat · راسبيري بلاست","Nestle Tola":"Nestlé Tola · شوكولاتة","Nestle M$m tins":"Nestlé M&M's · شوكولاتة","Popcorn, popped in olive oil":"فشار بزيت الزيتون","Popcorn, popped with spray oil":"فشار بزيت سبراي","Popcorn, popped with caramel powder":"فشار بالكراميل","Popcorn, air-popped":"فشار بدون زيت","Popcorn, oil-popped":"فشار بالزيت","Popcorn kernels, raw":"ذرة فشار","Wonderfit premium pistachio ice cream":"Wonderfit · آيس كريم فستق","Wonderfit Pistachio Stick Ice Cream":"Wonderfit · ستيك آيس كريم فستق","Wonderfit Mango Sorbet":"Wonderfit · سوربيه مانجو","Wonderfit Guilt Free Belgian Chocolate Ice Cream":"Wonderfit · آيس كريم شوكولاتة بلجيكي بدون سكر","Organic Nation Snack Attack - Tomato & Basil":"Organic Nation · سناك أتاك طماطم وريحان","Organic Nation White Rice Cakes":"Organic Nation · رايس كيك أبيض","Organic Nation Mini Rice Cakes Milk Chocolate":"Organic Nation · ميني رايس كيك بالشوكولاتة باللبن","Organic Nation Cashew Spread":"Organic Nation · زبدة كاجو","Organic Nation Quick Oats":"Organic Nation · شوفان سريع التحضير","Organic Nation Guilt Free Chocolate Spread":"Organic Nation · شوكولاتة سبريد بدون سكر","Organic Nation Vanilla Birthday Cake Protein Bar":"Organic Nation · بروتين بار فانيليا كيك","Domty Creamy Cheese Sandwich with Roumy Cheese":"Domty · ساندوتش جبنة كريمي بالجبنة الرومي","Domty دومتي سندوتش جبنة كريمي سادة":"Domty · ساندوتش جبنة كريمي سادة","Domty Boisson kiwi citron menthe":"Domty · مشروب كيوي وليمون ونعناع","Domty High Protein Toast with Chia Seeds":"Domty · توست عالي البروتين ببذور الشيا","Domty Light White":"Domty · جبنة بيضاء لايت","Domty Light Feta Cheese":"Domty · جبنة فيتا لايت","Domty Spread Cheese With Cream And Honey":"Domty · جبنة كريمي بالكريمة والعسل","Domty Feta light cheese vegetable fat":"Domty · جبنة فيتا لايت بدهن نباتي","Domty Premium Feta Cheese":"Domty · جبنة فيتا بريميوم","Domty Cheese Barameely":"Domty · جبنة براميلي","Domty Croissant Filled With Feta Cheese":"Domty · كرواسون بالجبنة الفيتا","Domty Feta Cheese With Olive Flavor":"Domty · جبنة فيتا بطعم الزيتون","Domty Bites":"Domty · بايتس","Domty Grated Cheese mix Mozzarella & Roumy":"Domty · جبنة مبشورة موتزاريلا ورومي","Domty":"Domty · دومتي","Domty دومتي سندوتش جبنة كريمي لايت بخبز الحبة الكاملة":"Domty · ساندوتش جبنة كريمي لايت بخبز الحبة الكاملة","Domty Whole Grain Fine Bun":"Domty · عيش فينو بالحبة الكاملة","Domty Whole Grain Toast":"Domty · توست بالحبة الكاملة","Domty creamy cheese sandwich with spicy cheesy puffs flavor":"Domty · ساندوتش جبنة كريمي بطعم شيبسي حار","Vitrac Fig Jam":"Vitrac · مربى تين","Vitrac مربى فراولة":"Vitrac · مربى فراولة","PAM Original spray oil, one spray":"PAM · زيت سبراي (بخة واحدة)","Popcorn with PAM spray (30 g kernels + 4 sprays)":"PAM · فشار بزيت سبراي","Rich Bake Bread":"Rich Bake · خبز","Rich bake Arabic bread":"Rich Bake · خبز عربي","Rich Bake RBake":"Rich Bake · ريتش بيك","Rich Bake Glazed Soft Bun":"Rich Bake · عيش فينو مغطى بالسكر","Rich Bake BRAN TORTILLA":"Rich Bake · تورتيلا بالردة","Rich Bake Focaccia Toast Bread":"Rich Bake · توست فوكاتشيا","Rich Bake Whole Wheat Dry Toast":"Rich Bake · توست ناشف بالقمح الكامل","Rich Bake High Protein Toast":"Rich Bake · توست عالي البروتين","Rich Bake Barley & Whole Wheat Pita Bread":"Rich Bake · خبز بيتا بالشعير والقمح الكامل","Rich Bake LOW CARB TOAST":"Rich Bake · توست قليل الكربوهيدرات","Rich Bake Low Carb Bread":"Rich Bake · خبز قليل الكربوهيدرات","Rich Bake Glazed Soft Roll":"Rich Bake · رول مغطى بالسكر"};
+(function(){try{var M=window.LB_FOOD_AR||{},rows=window.EG_FOODS||[];for(var i=0;i<rows.length;i++){var r=rows[i];if(r&&r.n&&M[r.n])r.a=M[r.n];}}catch(e){}})();
+/* ==================================================================================================
+   PLAN LAYERS (v211e) — his numbers, systems that follow them, plans that stay put.
+
+   Built on v211d without opening anything that already passed:
+     - the food row and its card (weight, the gram figure at the head of the row, the header that
+       sums the same rows),
+     - the swap row (asks for the amount once and shows the weight it worked on),
+     - the day's own figures from Ziad's plan (1,600 kcal, 169 g), in grams,
+     - the Today screen, the weekly report, export/import.
+   The day's target does not move during the day and does not move when an item is swapped.
+
+   What this layer owns:
+     1. THE NUMBERS   weight, height, age, sex, activity -> BMR -> maintenance. One place.
+     2. THE SYSTEMS   each system is a rule on maintenance, never on a plan's day. Change a number
+                      and every system's figure moves with it, with nothing stored.
+     3. THE PLAN      a plan keeps its own figures. It is not computed from anyone's weight.
+     4. THE DAY       one target, from one source: the plan while a plan runs, the numbers only
+                      when nothing is running. Frozen the moment the day is behind him.
+   ================================================================================================== */
+(function () {
+  'use strict';
+
+  var DAY = 86400000;
+
+  function L() { try { return window.LB_LANG ? window.LB_LANG() : 'ar'; } catch (e) { return 'ar'; } }
+  function ar() { return L() === 'ar'; }
+  function T(en, a) { return ar() ? a : en; }
+  function N(x) { var v = Number(x); if (x == null || x === '' || !isFinite(v)) return String(x == null ? '' : x); return v.toLocaleString('en-US', { maximumFractionDigits: 1 }); }
+  function num(x) { var v = Number(x); return (x == null || x === '' || !isFinite(v)) ? null : v; }
+  function r0(x) { return x == null ? null : Math.round(Number(x)); }
+  function r1(x) { return x == null ? null : Math.round(Number(x) * 10) / 10; }
+  function clone(o) { var c = {}; Object.keys(o || {}).forEach(function (k) { c[k] = o[k]; }); return c; }
+  function addDays(key, n) {
+    var p = String(key || '').split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return key;
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * DAY);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  }
+  function todayKey() { try { var t = planToday(); return t && t.dateKey ? t.dateKey : isoOf(new Date()); } catch (e) { return isoOf(new Date()); } }
+  function short(key) {
+    try {
+      var p = String(key).split('-').map(Number);
+      var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var ma = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return p[2] + ' ' + (ar() ? ma[p[1] - 1] : m[p[1] - 1]);
+    } catch (e) { return String(key); }
+  }
+  function save() { try { saveState(); } catch (e) {} }
+
+  /* ---- 1. THE NUMBERS ------------------------------------------------------------------------ */
+  // A number he typed belongs to the body numbers he typed it against. While those numbers stand, his
+  // number is the live one and the formula sits under it as information. The moment a body number
+  // moves, his number is no longer about these numbers: it is dropped, the computed figure takes the
+  // field, and the card says so in one line. One maintenance is live at any moment, never two.
+  function bodyStamp(p) {
+    return [num(p.kg) || 0, num(p.cm) || 0, num(p.age) || 0, p.sex === 'f' ? 'f' : 'm', p.activity || 'moderate'].join('|');
+  }
+  window.lbNumbers = function () {
+    var p = (window.lbDietProfile ? window.lbDietProfile() : {}) || {};
+    var bmr = window.lbDietBMR ? window.lbDietBMR(p) : null;
+    var auto = window.lbDietMaintain ? window.lbDietMaintain(p) : null;
+    var typed = num(p.maintain);
+    var isTyped = (p.maintainTyped === false) ? false : (typed != null && typed > 0);
+    if (isTyped && p.maintainFor && p.maintainFor !== bodyStamp(p)) {
+      // the numbers it was typed against are gone
+      p.maintainTyped = false;
+      p.maintainDropped = { was: Math.round(typed), at: Date.now() };
+      delete p.maintainFor;
+      if (auto) p.maintain = auto;
+      try { saveState(); } catch (e) {}
+      isTyped = false;
+    }
+    if (isTyped && !p.maintainFor) { p.maintainFor = bodyStamp(p); try { saveState(); } catch (e) {} }
+    return {
+      kg: num(p.kg), cm: num(p.cm), age: num(p.age), sex: p.sex === 'f' ? 'f' : 'm',
+      activity: p.activity || 'moderate', bmr: bmr, auto: auto,
+      maintain: isTyped ? Math.round(typed) : (auto || null),
+      typed: isTyped,
+      dropped: p.maintainDropped || null
+    };
+  };
+
+  /* ---- 2. THE SYSTEMS: rules on maintenance, nothing stored ---------------------------------- */
+  // Protein is the same rule in every system: 2.0 g per kilo of bodyweight. The calories are the
+  // system's own: maintenance itself, a surplus of a stated size, or a deficit of a stated share.
+  var RULES = {
+    balanced: { avg: 1.00, proteinPerKg: 2.0 },
+    fasting:  { avg: 1.00, proteinPerKg: 2.0, from: '14:00', to: '22:00' },
+    keto:     { avg: 1.00, proteinPerKg: 2.0, carbCap: 30 },
+    lowcal:   { avg: 0.80, proteinPerKg: 2.0 },
+    gain:     { avg: 1.00, add: 300, proteinPerKg: 2.0 },
+    lean:     { avg: 1.00, add: 150, proteinPerKg: 2.0 }
+  };
+  window.lbPlanRules = RULES;
+
+  // One system, resolved for one person. Nothing here reads a plan.
+  window.lbDietTargets = function (sysId) {
+    var n = window.lbNumbers(), r = RULES[sysId] || RULES.balanced;
+    if (!n.maintain || !n.kg) {
+      return { train: { k: null, p: null }, rest: { k: null, p: null }, protein: null, maintain: n.maintain,
+        bmr: n.bmr, from: 'numbers', rule: r, add: Number(r.add) || 0, share: r.avg };
+    }
+    var avg = n.maintain * r.avg + (Number(r.add) || 0);
+    var k = Math.round(avg);
+    var p = Math.round(n.kg * r.proteinPerKg);
+    return { train: { k: k, p: p }, rest: { k: k, p: p }, protein: p, avg: k, maintain: n.maintain, bmr: n.bmr,
+      from: 'numbers', rule: r, add: Number(r.add) || 0, share: r.avg };
+  };
+
+  // What a system does to the maintenance, in words: +300, -20%, or nothing at all.
+  function ruleWords(id) {
+    var r = RULES[id] || RULES.balanced;
+    if (r.add) return (r.add > 0 ? '+' : '') + N(r.add) + T(' kcal', ' سعرة');
+    if (r.share && r.share !== 1) return '-' + Math.round((1 - r.share) * 100) + '%';
+    return T('exactly your maintenance', 'احتياجك بالظبط');
+  }
+  window.lbPlanRuleWords = ruleWords;
+
+  /* ---- 3. THE DAY'S TARGET: one source ------------------------------------------------------- */
+  // The order is fixed and short. A day that is behind him answers with the figure it was logged
+  // against. A day inside a running system answers with that system's figure from his numbers. A day
+  // on a plan answers with the plan's own figure. Nothing else may answer.
+  function snapOf(key) {
+    try { return (state.daySnap || {})[key] || null; } catch (e) { return null; }
+  }
+  function dayOf(key) {
+    var days = (PLAN && PLAN.days) || [];
+    for (var i = 0; i < days.length; i++) if (days[i] && days[i].d === key) return days[i];
+    return null;
+  }
+  window.lbDayTarget = function (key) {
+    var s = snapOf(key);
+    if (s && key < todayKey()) return { k: s.k, p: s.p, src: 'logged', name: s.name || '', frozen: true };
+    var a = state.dietApplied;
+    if (a && a.base && (!a.from || key >= a.from) && (!a.end || key < a.end)) {
+      var tg = window.lbDietTargets(a.base);
+      return { k: tg.train.k, p: tg.protein, src: 'system', key: a.key, name: a.en || a.planName || '' };
+    }
+    if (noPlan()) {
+      var nb = window.lbDietTargets('balanced');
+      return { k: nb.train.k, p: nb.protein, src: 'numbers', name: '' };
+    }
+    var d = dayOf(key);
+    if (d) {
+      var k = num(d.targetKcal); if (k == null) k = num(d.kcal);
+      var p = num(d.targetProtein); if (p == null) p = num(d.protein);
+      if (k != null) return { k: r0(k), p: r1(p), src: 'plan', name: planShortName() };
+    }
+    var t = window.lbDietTargets('balanced');
+    return { k: t.train.k, p: t.protein, src: 'numbers', name: '' };
+  };
+
+  // Freezing. Every day that is behind him keeps the figure it had, from the first moment this
+  // build sees it, so changing his numbers or his plan can never move a day he has already lived.
+  function freezeDays() {
+    var tk = todayKey(), changed = false;
+    state.daySnap = state.daySnap || {};
+    var days = (PLAN && PLAN.days) || [];
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i];
+      if (!d || !d.d || d.d >= tk) continue;
+      var s = state.daySnap[d.d];
+      if (!s) {
+        var k = num(d.targetKcal); if (k == null) k = num(d.kcal);
+        var p = num(d.targetProtein); if (p == null) p = num(d.protein);
+        if (k == null) continue;
+        state.daySnap[d.d] = { k: r0(k), p: r1(p), src: 'logged', name: planShortName(), at: Date.now() };
+        changed = true;
+      } else {
+        if (num(d.targetKcal) !== s.k) { d.targetKcal = s.k; changed = true; }
+        if (s.p != null && num(d.targetProtein) !== s.p) { d.targetProtein = s.p; changed = true; }
+      }
+    }
+    if (changed) save();
+  }
+  window.lbFreezeDays = freezeDays;
+
+  /* ---- 4. ONE WRITER: the day's food, from a date forward ------------------------------------ */
+  // The systems' own apply is kept exactly as it is (it is the one writer of a day's meals). This
+  // wraps it with the two rules it was missing: a system starts on the date he picked, and the days
+  // before that date are handed back untouched.
+  var reapplyBase = window.lbDietReapply;
+  window.lbDietReapply = function () {
+    // A system that was told to end has ended: the plan takes its days back, once, and the app goes
+    // on reading the plan's own calendar.
+    var a0 = state.dietApplied;
+    if (a0 && a0.end && todayKey() >= a0.end) {
+      state.dietApplied = null;
+      if (a0.endTo) state.activePlanId = a0.endTo;
+      try { if (window.lbRepointPlan) window.lbRepointPlan(); } catch (e0) {}
+    }
+    try { if (reapplyBase) reapplyBase.apply(this, arguments); } catch (e) {}
+    var own = window.lbDietOwnDays ? window.lbDietOwnDays() : null;
+    var a = state.dietApplied;
+    if (own && own.length && a && a.base) {
+      var from = a.from || todayKey();
+      var end = a.end || '';
+      var days = (PLAN && PLAN.days) || [];
+      if (days.__derived) {
+        var out = days.map(function (day, i) {
+          if (day && day.d && (day.d < from || (end && day.d >= end))) return own[i] || day;
+          return day;
+        });
+        out.__derived = true; out.__own = own;
+        PLAN.days = out;
+      }
+    }
+    try { freezeDays(); } catch (e2) {}
+  };
+
+  // Applying a system is a change of plan, and a plan starts on a date: tomorrow unless he says
+  // otherwise. It never reaches back into a day that has already been lived.
+  var applyBase = window.lbDietApply;
+  window.lbDietApply = function (key, from) {
+    if (!applyBase) return;
+    applyBase(key);
+    if (state.dietApplied) {
+      state.dietApplied.from = from || addDays(todayKey(), 1);
+      recordSegment();
+    }
+    save();
+  };
+
+  /* ---- the plan's name, short --------------------------------------------------------------- */
+  function planId() {
+    try {
+      if (PLAN && PLAN.id) return PLAN.id;
+      if (typeof BUILTIN_PLAN !== 'undefined' && PLAN === BUILTIN_PLAN) return 'lean-build-plan';
+      return '';
+    } catch (e) { return ''; }
+  }
+  // No plan of his own, and none chosen: nothing is running, so nothing of his is being replaced.
+  window.lbNoPlan = function () {
+    try {
+      if (state.activePlanId) return false;
+      if (hasZiad()) return false;
+      if ((state.customPlans || []).length) return false;
+      if (state.dietApplied) return false;
+      if (state.planChosen) return false;
+      return true;
+    } catch (e) { return false; }
+  };
+  function noPlan() { return !!(window.lbNoPlan && window.lbNoPlan()); }
+  function hasZiad() {
+    try {
+      if (state.activePlanId === 'ziad-plan' || state.ziadActivated || state.ziadHandedTo) return true;
+      if ((state.customPlans || []).some(function (p) { return p && p.id === 'ziad-plan'; })) return true;
+      if ((state.planRecords || []).some(function (r) { return r && r.id === 'ziad-plan'; })) return true;
+      return planId() === 'ziad-plan';
+    } catch (e) { return false; }
+  }
+  function planShortName() {
+    var id = planId();
+    if (id === 'ziad-plan') return T('Cutting', 'التنشيف');
+    if (id === 'lean-build-plan') return 'Lean Bulk';
+    try { return (PLAN && PLAN.name) || T('Your plan', 'خطتك'); } catch (e) { return T('Your plan', 'خطتك'); }
+  }
+  function planSubName() {
+    var id = planId();
+    if (id === 'ziad-plan') return T('as Ziad wrote it', 'زي ما زياد كتبها');
+    if (id === 'lean-build-plan') return hasZiad() ? T('the plan after this one', 'الخطة اللي بعد دي') : T('your plan', 'خطتك');
+    return T('the plan you are running', 'الخطة اللي شغالة');
+  }
+  function appliedName() {
+    var a = state.dietApplied;
+    if (!a) return '';
+    var r = window.lbDietRow ? window.lbDietRow(a.key) : null;
+    return r ? T(r.en, r.ar) : (ar() ? (a.ar || a.en || '') : (a.en || ''));
+  }
+  window.lbPlanNames = function () { return { plan: planShortName(), sub: planSubName(), applied: appliedName() }; };
+
+  /* ---- the log of what ran, and when --------------------------------------------------------- */
+  function recordSegment() {
+    var a = state.dietApplied;
+    state.planLog = state.planLog || [];
+    var last = state.planLog[state.planLog.length - 1];
+    var seg = { kind: 'system', key: a.key, base: a.base, from: a.from, at: Date.now() };
+    if (last && last.kind === 'system' && last.from === seg.from && last.key === seg.key) return;
+    if (last && last.kind === 'system' && !last.to && last.from < seg.from) last.to = addDays(seg.from, -1);
+    state.planLog.push(seg);
+  }
+  window.lbPlanLog = function () { return (state.planLog || []).slice(); };
+
+  try { freezeDays(); } catch (e) {}
+})();
+
+(function () {
+  'use strict';
+
+
+  var DAY = 86400000;
+  function L() { try { return window.LB_LANG ? window.LB_LANG() : 'ar'; } catch (e) { return 'ar'; } }
+  function ar() { return L() === 'ar'; }
+  function T(en, a) { return ar() ? a : en; }
+  function N(x) { var v = Number(x); if (x == null || x === '' || !isFinite(v)) return String(x == null ? '' : x); return v.toLocaleString('en-US', { maximumFractionDigits: 1 }); }
+  function num(x) { var v = Number(x); return (x == null || x === '' || !isFinite(v)) ? null : v; }
+  function esc0(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function addDays(key, n) {
+    var p = String(key || '').split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return key;
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * DAY);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  }
+  function todayKey() { try { var t = planToday(); return t && t.dateKey ? t.dateKey : isoOf(new Date()); } catch (e) { return isoOf(new Date()); } }
+  function short(key) {
+    try {
+      var p = String(key).split('-').map(Number);
+      var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var ma = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      return p[2] + ' ' + (ar() ? ma[p[1] - 1] : m[p[1] - 1]);
+    } catch (e) { return String(key); }
+  }
+  function save() { try { saveState(); } catch (e) {} }
+
+  var CSS = '' +
+    '.plx{margin:14px 0 4px}' +
+    '.plx .lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px}' +
+    '.plx .lab .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dim);font-weight:700}' +
+    '.plx .lab .s{font-size:11px;color:#9a9a9a}' +
+    '.plx-card{border:1px solid rgba(216,164,92,.28);border-radius:16px;padding:14px;background:linear-gradient(180deg,rgba(216,164,92,.05),rgba(216,164,92,.01))}' +
+    '.plx-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}' +
+    '.plx-num{text-align:center}' +
+    '.plx-num b{display:block;font-size:19px;color:#f3e6cf;font-weight:800;line-height:1.15}' +
+    '.plx-num span{display:block;font-size:11px;color:#9a9a9a;margin-top:2px}' +
+    '.plx-num input{width:100%;text-align:center;font-size:17px;font-weight:800;color:#f3e6cf;background:#151413;border:1px solid rgba(216,164,92,.35);border-radius:9px;padding:5px 2px}' +
+    '.plx-num select{width:100%;text-align:center;font-size:12px;color:#f3e6cf;background:#151413;border:1px solid rgba(216,164,92,.35);border-radius:9px;padding:6px 2px}' +
+    '.plx-line{font-size:11.5px;color:#9a9a9a;margin:10px 0 0}' +
+    '.plx-big{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px;border-top:1px solid rgba(216,164,92,.18);padding-top:10px}' +
+    '.plx-big .n{font-size:40px;font-weight:900;color:var(--gold-hi);line-height:1;letter-spacing:-.01em}' +
+    '.plx-big .side{text-align:end;font-size:11px;color:#9a9a9a;line-height:1.5}' +
+    '.plx-big .side b{color:#e8d9bf;font-weight:700}' +
+    '.plx-btns{display:flex;gap:8px;margin-top:12px}' +
+    '.plx-btns button{flex:1;padding:11px 8px;border-radius:12px;font-size:13px;font-weight:700}' +
+    '.plx-btns button.ghost{background:transparent;border:1px solid rgba(216,164,92,.45);color:var(--gold-hi)}' +
+    '.plx-plan{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}' +
+    '.plx-plan .nm{font-size:16px;font-weight:800;color:#f3e6cf}' +
+    '.plx-plan .sb{font-size:11.5px;color:#9a9a9a;margin-top:2px}' +
+    '.plx-badge{font-size:11px;font-weight:700;color:var(--gold-hi);border:1px solid rgba(216,164,92,.45);border-radius:999px;padding:4px 10px;white-space:nowrap}' +
+    '.plx-figs{font-size:22px;font-weight:900;color:#f3e6cf;margin:12px 0 2px}' +
+    '.plx-figs small{font-size:12px;font-weight:600;color:#9a9a9a;margin-inline-start:4px}' +
+    '.plx-note{font-size:11.5px;color:#9a9a9a;margin:2px 0 0}' +
+    '.plx-sys{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(216,164,92,.2);border-radius:14px;padding:11px 12px;margin:8px 0;background:rgba(255,255,255,.012)}' +
+    '.plx-sys .nm{font-size:14.5px;font-weight:800;color:#f3e6cf}' +
+    '.plx-sys .lb{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);font-weight:700;margin-bottom:2px}' +
+    '.plx-sys .on{font-size:11.5px;color:#c9bda9;margin-top:3px}' +
+    '.plx-sys .on b{color:var(--gold-hi)}' +
+    '.plx-use{border:1px solid rgba(216,164,92,.5);background:rgba(216,164,92,.12);color:var(--gold-hi);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:800;white-space:nowrap}' +
+    '.plx-use[disabled]{opacity:.65;border-style:dashed}' +
+    '.plx-rows .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(216,164,92,.14)}' +
+    '.plx-rows .r:last-child{border-bottom:0}' +
+    '.plx-rows .r .n{font-size:14px;color:#f3e6cf;font-weight:700}' +
+    '.plx-rows .r .w{font-size:11px;color:#9a9a9a;margin-top:2px}' +
+    '.plx-rows .r .v{font-size:15px;font-weight:800;color:var(--gold-hi);white-space:nowrap}' +
+    '.plx-rows .r .v small{display:block;font-size:10px;color:#9a9a9a;font-weight:600;text-align:end;margin-top:1px}' +
+    '.plx-tag{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;border-radius:5px;padding:1px 5px;margin-inline-start:6px;vertical-align:middle}' +
+    '.plx-tag.you{background:rgba(216,164,92,.18);color:var(--gold-hi)}' +
+    '.plx-tag.sys{background:rgba(120,160,255,.14);color:#a9c1ff}' +
+    '.plx-tag.plan{background:rgba(255,255,255,.09);color:#d6d6d6}' +
+    '.plx-why{border:1px solid rgba(216,164,92,.3);border-radius:14px;padding:12px;margin-top:12px;background:rgba(216,164,92,.05)}' +
+    '.plx-why b{color:var(--gold-hi);font-size:13px}' +
+    '.plx-why p{font-size:11.5px;color:#c9bda9;margin:6px 0 0;line-height:1.65}' +
+    '.plx-seg{display:flex;gap:0;border:1px solid rgba(216,164,92,.35);border-radius:12px;overflow:hidden;margin-top:6px}' +
+    '.plx-seg button{flex:1;padding:10px 4px;font-size:12.5px;background:transparent;border:0;color:#c9bda9}' +
+    '.plx-seg button.on{background:var(--gold-hi);color:#1a1409;font-weight:800}' +
+    '.plx-check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#d9cdb8;margin:8px 0}' +
+    '.plx-check i{color:#8fd18a;font-style:normal;font-weight:900}' +
+    '.plx-link{background:none;border:0;color:var(--gold-dim);font-size:11.5px;text-decoration:underline;padding:6px 0}' +
+    '.plx-steps .s{display:flex;gap:10px;align-items:flex-start;margin:8px 0}' +
+    '.plx-steps .s b{width:22px;height:22px;border-radius:50%;background:rgba(216,164,92,.18);color:var(--gold-hi);font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}' +
+    '.plx-steps .s span{font-size:12px;color:#d9cdb8;line-height:1.5}';
+  try {
+    var st = document.createElement('style');
+    st.id = 'plx-css';
+    st.textContent = CSS;
+    if (!document.getElementById('plx-css')) document.head.appendChild(st);
+  } catch (e) {}
+
+  var ui = { numEdit: false, sheet: '', when: 'tomorrow', date: '' };
+
+  function planNames() { try { return window.lbPlanNames ? window.lbPlanNames() : { plan: '', sub: '', applied: '' }; } catch (e) { return { plan: '', sub: '', applied: '' }; } }
+  function planShortName() { return planNames().plan; }
+  function planSubName() { return planNames().sub; }
+  function appliedName() { return planNames().applied; }
+  function planId() { try { return (PLAN && PLAN.id) || ''; } catch (e) { return ''; } }
+
+  /* ---- live: one render of the numbers, everywhere they are printed --------------------------- */
+  function maintSrc() {
+    var n = window.lbNumbers();
+    if (n.typed) {
+      return esc0(T('typed in by you' + (n.auto ? ' \u00b7 the formula says ' + N(n.auto) + ' at these numbers' : ''),
+        'مكتوب بإيدك' + (n.auto ? ' \u00b7 الحساب بيقول ' + N(n.auto) + ' على الأرقام دي' : '')));
+    }
+    return esc0(T('worked out from the numbers above, and it moves with them', 'محسوب من الأرقام اللي فوق، وبيتحرك معاها'));
+  }
+
+  // Said once, in the app's voice, and only while it is true of this edit: his own number was dropped
+  // because the body numbers under it changed.
+  function droppedLine() {
+    var n = window.lbNumbers();
+    if (!n.dropped || n.typed) return '';
+    return esc0(T('the ' + N(n.dropped.was) + ' you typed belonged to the numbers before this change, so it is out and the figure below is worked out from the new ones',
+      'الـ ' + N(n.dropped.was) + ' اللي كتبتها بإيدك كانت على الأرقام اللي قبل التغيير، فاتشالت والرقم اللي تحت محسوب من الأرقام الجديدة'));
+  }
+
+  function figures() {
+    var n = window.lbNumbers();
+    var out = { n: n, sys: {} };
+    (window.lbDietSystems ? window.lbDietSystems() : []).forEach(function (id) { out.sys[id] = window.lbDietTargets(id); });
+    return out;
+  }
+
+  function refreshLive() {
+    var f = figures(), n = f.n;
+    var set = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('pl-maint-num', n.maintain == null ? '—' : N(n.maintain));
+    set('pl-bmr-num', n.bmr == null ? '—' : N(Math.round(n.bmr)));
+    set('pl-bmr-line', n.bmr == null ? '' : T('\u00b7 BMR ' + N(Math.round(n.bmr)) + ' \u00b7 your need for the day',
+      '\u00b7 BMR ' + N(Math.round(n.bmr)) + ' \u00b7 احتياجك في اليوم'));
+    var src = document.getElementById('pl-maint-src');
+    if (src) src.innerHTML = maintSrc();
+    var dl = document.getElementById('pl-maint-dropped');
+    if (dl) dl.innerHTML = droppedLine();
+    var mf = document.getElementById('pl-maint');
+    if (mf && document.activeElement !== mf) mf.value = n.maintain == null ? '' : n.maintain;
+    Object.keys(f.sys).forEach(function (id) {
+      var tg = f.sys[id];
+      var el = document.querySelector('[data-plsys="' + id + '"]');
+      if (el) el.innerHTML = sysLine(tg);
+    });
+  }
+
+  function sysLine(tg) {
+    if (!tg || tg.train.k == null) return T('needs your weight and height', 'محتاج وزنك وطولك');
+    return T('on your numbers: <b>' + N(tg.train.k) + '</b> kcal · <b>' + N(tg.protein) + '</b> g protein',
+      'على أرقامك: <b>' + N(tg.train.k) + '</b> سعرة · <b>' + N(tg.protein) + '</b> جم بروتين');
+  }
+
+  /* ---- the numbers card ---------------------------------------------------------------------- */
+  var ACTS = [['sedentary', ['Sedentary', 'قعدي']], ['light', ['Light', 'خفيف']], ['moderate', ['Moderate', 'متوسط']],
+    ['active', ['Active', 'نشيط']], ['very', ['Very active', 'نشيط جدا']]];
+
+  function numbersCard() {
+    var f = figures(), n = f.n;
+    var h = '<div class="plx"><div class="lab"><span class="t">' + T('Your numbers', 'أرقامك') + '</span>' +
+      '<span class="s">' + T('not the plan\u2019s', 'مش بتاعة الخطة') + '</span></div><div class="plx-card">';
+    if (ui.numEdit) {
+      h += '<div class="plx-nums">' +
+        '<label class="plx-num"><input id="pl-kg" type="number" inputmode="decimal" step="0.01" value="' + (n.kg == null ? '' : n.kg) + '"><span>' + T('kg', 'كجم') + '</span></label>' +
+        '<label class="plx-num"><input id="pl-cm" type="number" inputmode="decimal" step="0.1" value="' + (n.cm == null ? '' : n.cm) + '"><span>' + T('cm', 'سم') + '</span></label>' +
+        '<label class="plx-num"><input id="pl-age" type="number" inputmode="numeric" step="1" value="' + (n.age == null ? '' : n.age) + '"><span>' + T('years', 'سنة') + '</span></label>' +
+        '<label class="plx-num"><select id="pl-sex"><option value="m"' + (n.sex === 'm' ? ' selected' : '') + '>' + T('Male', 'ذكر') + '</option>' +
+        '<option value="f"' + (n.sex === 'f' ? ' selected' : '') + '>' + T('Female', 'أنثى') + '</option></select><span>' + T('sex', 'النوع') + '</span></label>' +
+        '</div>' +
+        '<div class="plx-nums" style="margin-top:8px;grid-template-columns:1fr 1fr">' +
+        '<label class="plx-num" style="text-align:start"><select id="pl-act">' + ACTS.map(function (a) {
+          return '<option value="' + a[0] + '"' + (n.activity === a[0] ? ' selected' : '') + '>' + esc0(T(a[1][0], a[1][1])) + '</option>';
+        }).join('') + '</select><span>' + T('activity', 'النشاط') + '</span></label>' +
+        '<label class="plx-num" style="text-align:start"><input id="pl-maint" type="number" inputmode="numeric" step="1" value="' + (n.maintain == null ? '' : n.maintain) + '"><span>' + T('maintenance, kcal', 'الاحتياج، كالوري') + '</span></label>' +
+        '</div>';
+    } else {
+      h += '<div class="plx-nums">' +
+        '<div class="plx-num"><b>' + (n.kg == null ? '—' : n.kg) + '</b><span>' + T('kg', 'كجم') + '</span></div>' +
+        '<div class="plx-num"><b>' + (n.cm == null ? '—' : n.cm) + '</b><span>' + T('cm', 'سم') + '</span></div>' +
+        '<div class="plx-num"><b>' + (n.age == null ? '—' : n.age) + '</b><span>' + T('years', 'سنة') + '</span></div>' +
+        '<div class="plx-num"><b>' + T('Male', 'ذكر').replace('Male', n.sex === 'f' ? T('Female', 'أنثى') : 'Male') + '</b><span>' +
+        esc0(T((ACTS.filter(function (a) { return a[0] === n.activity; })[0] || ACTS[2])[1][0], (ACTS.filter(function (a) { return a[0] === n.activity; })[0] || ACTS[2])[1][1])) + '</span></div>' +
+        '</div>';
+    }
+    h += '<p class="plx-line" id="pl-bmr-line">' + (n.bmr == null ? '' : esc0(T('\u00b7 BMR ' + N(Math.round(n.bmr)) + ' \u00b7 your need for the day',
+      '\u00b7 BMR ' + N(Math.round(n.bmr)) + ' \u00b7 احتياجك في اليوم'))) + '</p>' +
+      '<div class="plx-big"><div class="n" id="pl-maint-num">' + (n.maintain == null ? '—' : N(n.maintain)) + '</div>' +
+      '<div class="side"><b>BMR <span id="pl-bmr-num">' + (n.bmr == null ? '—' : N(Math.round(n.bmr))) + '</span></b><br>' +
+      T('the number everything below is worked out from', 'الرقم اللي كل حاجة تحت بتتحسب منه') + '</div></div>' +
+      '<div class="plx-btns"><button type="button" class="ghost" data-plnumedit="' + (ui.numEdit ? '0' : '1') + '">' +
+      (ui.numEdit ? T('Done', 'خلصت') : T('Edit my numbers', 'عدّل أرقامي')) + '</button>' +
+      '<button type="button" class="ghost" data-plauto="1">' + T('Work it out for me', 'احسبهولي') + '</button></div>' +
+      '<p class="plx-note" id="pl-maint-src" style="margin-top:8px">' + maintSrc() + '</p>' +
+      '<p class="plx-note" id="pl-maint-dropped">' + droppedLine() + '</p>' +
+      '<button type="button" class="plx-link" data-plsheet="where">' + T('Where does the number come from? \u203a', 'الرقم جاي منين؟ \u203a') + '</button>' +
+      '</div></div>';
+    return h;
+  }
+
+  /* ---- the plan he is running ---------------------------------------------------------------- */
+  function noPlanCard() {
+    var n = window.lbNumbers();
+    var tg = window.lbDietTargets('balanced');
+    return '<div class="plx"><div class="lab"><span class="t">' + T('The plan you\u2019re running', 'الخطة اللي شغالة') + '</span>' +
+      '<span class="s">' + T('none yet', 'مفيش لسه') + '</span></div><div class="plx-card">' +
+      '<div class="plx-plan"><div><div class="nm">' + T('No plan is running', 'مفيش خطة شغالة') + '</div>' +
+      '<div class="sb">' + T('nothing of anyone else\u2019s is on your day', 'مفيش حاجة حد تانية على يومك') + '</div></div>' +
+      '<span class="plx-badge">' + T('your call', 'قرارك') + '</span></div>' +
+      '<div class="plx-figs">' + (tg.train.k == null ? '—' : N(tg.train.k)) + T(' kcal', ' سعرة') + ' \u00b7 ' +
+      (tg.protein == null ? '—' : N(tg.protein)) + T(' g protein', ' جم بروتين') + '</div>' +
+      '<p class="plx-note">' + T('worked out from your numbers, because nothing else is running', 'محسوبة من أرقامك، لأن مفيش حاجة تانية شغالة') + '</p>' +
+      '<div class="plx-btns"><button type="button" class="ghost" data-plgo="systems">' + T('Pick a system', 'اختار نظام') + '</button>' +
+      '<button type="button" class="ghost" data-plopenplan="1">' + T('Build your own plan', 'ابنِ خطتك') + '</button></div>' +
+      '</div></div>';
+  }
+
+  function planCard() {
+    if (window.lbNoPlan && window.lbNoPlan()) return noPlanCard();
+    var t = null; try { t = planToday(); } catch (e) {}
+    var day = null;
+    try { day = (PLAN.days || [])[t.index] || null; } catch (e2) {}
+    var a = state.dietApplied;
+    var nm = a ? appliedName() : planShortName();
+    var sub = a ? T('a system on your numbers', 'نظام على أرقامك') : planSubName();
+    var k = null, p = null, badge = '';
+    if (a) {
+      var tg = window.lbDietTargets(a.base);
+      k = tg.train.k; p = tg.protein;
+    } else if (day) {
+      k = num(day.targetKcal); if (k == null) k = num(day.kcal);
+      p = num(day.targetProtein); if (p == null) p = num(day.protein);
+      if (day.week) badge = T('week ' + day.week, 'أسبوع ' + day.week);
+      else if (t && t.week) badge = T('week ' + t.week, 'أسبوع ' + t.week);
+    }
+    var fromTo = '';
+    try {
+      if (!a && PLAN && PLAN.days && PLAN.days.length) fromTo = short(PLAN.days[0].d) + ' — ' + short(PLAN.days[PLAN.days.length - 1].d);
+    } catch (e3) {}
+    var h = '<div class="plx"><div class="lab"><span class="t">' + T('The plan you\u2019re running', 'الخطة اللي شغالة') + '</span>' +
+      '<span class="s">' + esc0(fromTo) + '</span></div><div class="plx-card">' +
+      '<div class="plx-plan"><div><div class="nm">' + esc0(nm) + '</div><div class="sb">' + esc0(sub) + '</div></div>' +
+      (badge ? '<span class="plx-badge">' + esc0(badge) + '</span>' : '') + '</div>' +
+      '<div class="plx-figs">' + (k == null ? '—' : N(k)) + T(' kcal', ' سعرة') + ' \u00b7 ' + (p == null ? '—' : N(p)) + T(' g protein', ' جم بروتين') + '</div>' +
+      '<p class="plx-note">' + (a
+        ? T('its own figures, worked out from your numbers', 'أرقام النظام، محسوبة من أرقامك')
+        : T('the plan\u2019s own figures \u2014 not worked out from your weight', 'أرقام الخطة نفسها \u2014 مش محسوبة من وزنك')) + '</p>' +
+      (a && a.end ? '<p class="plx-note">' + esc0(T('the plan takes the day back from ' + short(a.end), 'الخطة بترجع من ' + short(a.end))) + '</p>' : '') +
+      '<div class="plx-btns"><button type="button" class="ghost" data-plopenplan="1">' + T('See the plan', 'شوف الخطة') + '</button>' +
+      '<button type="button" class="ghost" data-plsheet="swap">' + T('Swap the plan', 'بدّل الخطة') + '</button></div>' +
+      '<button type="button" class="plx-link" data-plgo="log">' + T('Plan log \u203a', 'سجل الخطط \u203a') + '</button>' +
+      '</div></div>';
+    return h;
+  }
+
+  /* ---- the systems --------------------------------------------------------------------------- */
+  function systemsSection() {
+    var n = window.lbNumbers();
+    var rows = window.lbDietRow ? null : null;
+    var ORDER = ['balanced', 'lean', 'gain', 'fasting', 'lowcal', 'keto'];
+    var all = window.lbDietSystems ? window.lbDietSystems() : [];
+    var ids = ORDER.filter(function (x) { return all.indexOf(x) >= 0; })
+      .concat(all.filter(function (x) { return ORDER.indexOf(x) < 0; }));
+    var h = '<div class="plx"><div class="lab"><span class="t">' + T('Systems', 'الأنظمة') + '</span>' +
+      '<span class="s">' + (n.maintain == null ? '' : esc0(T('all of them from ' + N(n.maintain) + ' \u2014 your numbers',
+        'كلها بتتحسب من ' + N(n.maintain) + ' \u2014 أرقامك إنت'))) + '</span></div>';
+    ids.forEach(function (id) {
+      var r = window.lbDietRow ? window.lbDietRow(id) : null;
+      if (!r) return;
+      var tg = window.lbDietTargets(id);
+      var on = state.dietApplied && state.dietApplied.key === id;
+      var nm = T(r.en, r.ar);
+      var lab = T(r.def && r.def.ruleEn ? r.def.ruleEn : r.en, r.def && r.def.ruleAr ? r.def.ruleAr : r.ar);
+      h += '<div class="plx-sys"><div><div class="lb">' + esc0(nm) + '</div>' +
+        '<div class="nm" style="font-size:12.5px;color:#c9bda9;font-weight:600">' + esc0(ruleTitle(id)) + '</div>' +
+        '<div class="on" data-plsys="' + esc0(id) + '" data-plwhere="' + esc0(id) + '" style="cursor:pointer">' + sysLine(tg) + '</div></div>' +
+        (on ? '<button type="button" class="plx-use" disabled>' + T('in use', 'شغال') + '</button>'
+            : '<button type="button" class="plx-use" data-pluse="' + esc0(id) + '">' + T('Use', 'استخدم') + '</button>') +
+        '</div>';
+    });
+    var copies = (state.dietCopies || []);
+    if (copies.length) {
+      h += '<p class="lab" style="margin-top:12px"><span class="t">' + T('Your own copies', 'نسخك انت') + '</span></p>';
+      copies.forEach(function (c) {
+        var r = window.lbDietRow ? window.lbDietRow(c.id) : null;
+        var tg = window.lbDietTargets(c.base);
+        h += '<div class="plx-sys"><div><div class="lb">' + T('copy', 'نسخة') + '</div><div class="nm">' + esc0(T(c.en || c.base, c.ar || c.base)) + '</div>' +
+          '<div class="on">' + sysLine(tg) + '</div></div>' +
+          '<button type="button" class="plx-use" data-dietedit="' + esc0(c.id) + '">' + T('Edit', 'عدّل') + '</button></div>';
+      });
+    }
+    h += '<button type="button" class="plx-link" data-plsheet="base">' + T('Copies and the full editor \u203a', 'النسخ والتعديل المتقدم \u203a') + '</button>';
+    return h + '</div>';
+  }
+
+  // The rule under the name, in the fewest words that are still true.
+  function ruleTitle(id) {
+    var map = {
+      balanced: T('your maintenance, exactly', 'احتياجك بالظبط'),
+      fasting: T('your maintenance, inside an 8-hour window', 'احتياجك، جوه 8 ساعات أكل'),
+      keto: T('your maintenance, carbs capped at 30 g', 'احتياجك، والكاربس محدود 30 جم'),
+      lowcal: T('20% under your maintenance', '20% أقل من احتياجك'),
+      gain: T('your maintenance + 300', 'احتياجك + 300'),
+      lean: T('your maintenance + 150', 'احتياجك + 150')
+    };
+    return map[id] || id;
+  }
+
+  /* ---- the page ------------------------------------------------------------------------------ */
+  var baseDietView = window.viewDietPlan;
+  window.viewDietPlan = function () {
+    if (ui.sheet === 'base') {
+      return '<div class="plx-btns" style="margin-bottom:10px"><button type="button" class="ghost" data-plclose="1">' +
+        T('\u2039 Back', '\u2039 رجوع') + '</button></div>' + (baseDietView ? baseDietView() : '');
+    }
+    var h = '';
+    if (ui.sheet === 'log') return h + logPage();
+    h += numbersCard() + planCard() + systemsSection();
+    if (ui.sheet === 'where') h = whereSheet() + h;
+    if (ui.sheet === 'swap') h = swapSheet() + h;
+    h += '<p class="cap" style="margin-top:14px">' + T('A system never writes over a day you have already lived. Its change starts on the date you pick, and the plan it replaces stays in the log exactly as it was.',
+      'النظام مابيكتبش على يوم عشته. التغيير بيبدأ من التاريخ اللي تختاره، والخطة اللي بيحل محلها بتفضل في السجل زي ما هي.') + '</p>';
+    return h;
+  };
+
+/* ---- the sheets: where the number comes from, the swap, and the plan log -------------------- */
+  function whereSys() { return ui.whereSys || (state.dietApplied && state.dietApplied.base) || 'balanced'; }
+
+  function whereSheet() {
+    var id = whereSys();
+    var r = window.lbDietRow ? window.lbDietRow(id) : null;
+    var nm = r ? T(r.en, r.ar) : id;
+    var tg = window.lbDietTargets(id);
+    var n = window.lbNumbers();
+    var t = null; try { t = planToday(); } catch (e) {}
+    var day = null; try { day = (PLAN.days || [])[t.index] || null; } catch (e2) {}
+    var planK = day ? (num(day.targetKcal) != null ? num(day.targetKcal) : num(day.kcal)) : null;
+    var planP = day ? (num(day.targetProtein) != null ? num(day.targetProtein) : num(day.protein)) : null;
+    var diff = (planK != null && tg.train.k != null) ? tg.train.k - planK : null;
+    var rule = window.lbPlanRules[id] || {};
+    var h = '<div class="plx"><div class="lab"><span class="t">' + T('Where the number comes from', 'الرقم جاي منين') + '</span>' +
+      '<span class="s">WHERE</span></div><div class="plx-card">' +
+      '<div style="text-align:end"><div class="plx-big" style="border:0;padding:0;justify-content:flex-end"><div class="n" style="font-size:38px">' +
+      (tg.train.k == null ? '—' : N(tg.train.k)) + '</div></div>' +
+      '<p class="plx-note">' + esc0(T('the ' + nm + ' target on your numbers, and every line it is built from',
+        'هدف ' + nm + ' على أرقامك، وكل سطر اتبنى منه')) + '</p></div>' +
+      '<div class="plx-rows" style="margin-top:10px">' +
+      row(T('The ' + nm + ' target', 'هدف ' + nm), '', (tg.train.k == null ? '—' : N(tg.train.k)), ruleWordShort(id), 'you') +
+      row(T('The rule', 'النظام'), nm, ruleWordShort(id), T('a rule, not a plan figure', 'قاعدة النظام، مش رقم من الخطة'), 'sys') +
+      row(T('Your maintenance', 'احتياجك'), 'YOU', n.maintain == null ? '—' : N(n.maintain),
+        n.typed ? T('typed in by you' + (n.auto ? ' \u00b7 the formula says ' + N(n.auto) : ''), 'مكتوب بإيدك' + (n.auto ? ' \u00b7 الحساب بيقول ' + N(n.auto) : '')) : T('worked out from your numbers', 'محسوب من أرقامك'), 'you') +
+      row('BMR', 'YOU', n.bmr == null ? '—' : N(Math.round(n.bmr)),
+        T('Mifflin-St Jeor \u00b7 ' + (n.kg || '—') + ' kg \u00b7 ' + (n.cm || '—') + ' cm \u00b7 ' + (n.age || '—') + ' \u00b7 ' + T('male', 'ذكر').replace('male', n.sex === 'f' ? T('female', 'أنثى') : T('male', 'ذكر')),
+          'Mifflin-St Jeor \u00b7 ' + (n.kg || '—') + ' كجم \u00b7 ' + (n.cm || '—') + ' سم \u00b7 ' + (n.age || '—') + ' سنة \u00b7 ' + (n.sex === 'f' ? T('female', 'أنثى') : T('male', 'ذكر'))), 'you') +
+      row(T('Protein', 'البروتين'), 'YOU', (tg.protein == null ? '—' : N(tg.protein) + T(' g', ' جم')),
+        T('2.0 g per kg \u00d7 ' + (n.kg || '—'), '2.0 جم/كجم \u00d7 ' + (n.kg || '—')), 'you') +
+      '</div>' +
+      '<p class="plx-line" style="margin-top:12px">' + T('And the sheet shows the plan as well', 'وتقدر تشوف الشيت بيشرح الخطة كمان') + '</p>' +
+      '<div class="plx-rows">' +
+      row(T('The plan\u2019s day', 'يوم الخطة'), T('PLAN', 'الخطة'), (planK == null ? '—' : N(planK)),
+        T('the items of the day as written' + (day && day.week ? ' \u00b7 week ' + day.week : ''), 'مجموع أصناف اليوم زي ما مكتوبة' + (day && day.week ? ' \u00b7 أسبوع ' + day.week : '')), 'plan') +
+      row(T('The difference', 'الفرق'), '', (diff == null ? '—' : N(Math.abs(diff))),
+        T('the plan is that much under your maintenance a day', 'الخطة أقل من احتياجك بالرقم ده في اليوم'), 'plan') +
+      '</div>' +
+      '<p class="plx-note" style="margin-top:10px">' + T('Every line opens on what it is made of. No screen here carries a figure that is not one of these lines.',
+        'كل سطر بيتفتح على اللي بيدخله. مفيش رقم في شاشة غير سطر هنا.') + '</p>' +
+      '<div class="plx-why"><b>' + T('Why it matters', 'ليه ده مهم؟') + '</b><p>' +
+      T('Two different numbers in the same place, from two different sources, is how a wrong one gets used. 1,600 here is the plan\u2019s own figure and it stays the plan\u2019s. Yours is 2,646, and every system reads it.',
+        'لما نفس الرقم يبان في مكانين من مصدرين مختلفين، واحد منهم بيبقى غلط. الـ 1,600 هنا رقم الخطة، وبيفضل بتاعها. رقمك إنت 2,646، وكل الأنظمة بتقراه.') +
+      '</p></div>' +
+      '<div class="plx-btns"><button type="button" class="ghost" data-plclose="1">' + T('Close', 'إغلاق') + '</button></div>' +
+      '</div></div>';
+    return h;
+  }
+  function ruleWordShort(id) {
+    var r = window.lbPlanRules[id] || {};
+    if (r.add) return (r.add > 0 ? '+' : '') + N(r.add);
+    if (r.share && r.share !== 1) return '-' + Math.round((1 - r.share) * 100) + '%';
+    return T('= maintenance', '= الاحتياج');
+  }
+  function row(name, who, val, sub, tag) {
+    var t = tag === 'you' ? T('YOU', 'إنت') : (tag === 'sys' ? T('SYSTEM', 'نظام') : T('PLAN', 'خطة'));
+    return '<div class="r"><div><div class="n">' + esc0(name) +
+      '<span class="plx-tag ' + tag + '">' + t + '</span></div>' +
+      (sub ? '<div class="w">' + esc0(sub) + '</div>' : '') + '</div>' +
+      '<div class="v">' + esc0(String(val)) + (who && who !== 'YOU' && who !== 'PLAN' && who !== 'SYSTEM' ? '<small>' + esc0(who) + '</small>' : '') + '</div></div>';
+  }
+
+  /* ---- the swap ------------------------------------------------------------------------------ */
+  function swapSys() { return ui.swapSys || 'balanced'; }
+  function swapFrom() {
+    if (ui.when === 'today') return todayKey();
+    if (ui.when === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(ui.date || '')) return ui.date;
+    return addDays(todayKey(), 1);
+  }
+  function swapSheet() {
+    var id = swapSys();
+    var r = window.lbDietRow ? window.lbDietRow(id) : null;
+    var nm = r ? T(r.en, r.ar) : id;
+    var tg = window.lbDietTargets(id);
+    var cur = window.lbDayTarget(todayKey());
+    var from = swapFrom();
+    var t = null; try { t = planToday(); } catch (e) {}
+    var h = '<div class="plx"><div class="lab"><span class="t">' + T('Swap the plan', 'بدّل الخطة') + '</span>' +
+      '<span class="s">' + T('from ' + short(from), 'من ' + short(from)) + '</span></div><div class="plx-card">' +
+      '<div class="plx-plan"><div><div class="nm">' + esc0(nm) + '</div>' +
+      '<div class="sb">' + (tg.train.k == null ? '' : esc0(T(N(tg.train.k) + ' kcal \u00b7 ' + N(tg.protein) + ' g protein',
+        N(tg.train.k) + ' سعرة \u00b7 ' + N(tg.protein) + ' جم بروتين'))) + '</div></div>' +
+      '<span class="plx-badge">' + esc0(T('new', 'الجديدة')) + '</span></div>' +
+      '<p class="plx-line">' + T('When?', 'من إمتى؟') + '</p>' +
+      '<div class="plx-seg">' +
+      segBtn('tomorrow', T('Tomorrow', 'بكرة')) + segBtn('today', T('Today', 'النهاردة')) + segBtn('date', T('A date', 'تاريخ')) +
+      '</div>' +
+      (ui.when === 'date' ? '<div class="field" style="margin-top:8px"><span>' + T('Start date', 'تاريخ البداية') + '</span>' +
+        '<input type="date" id="pl-date" value="' + esc0(ui.date || addDays(todayKey(), 1)) + '"></div>' : '') +
+      '<p class="plx-line">' + T('What happens', 'اللي هيحصل') + '</p>' +
+      '<div class="plx-check"><i>\u2713</i><span>' + (cur.k == null ? '' : esc0(T('Today stays on ' + N(cur.k) + ' kcal \u2014 the change never reaches back',
+        'اليوم يفضل على ' + N(cur.k) + ' سعرة \u2014 التغيير مابيرجعش لورا'))) + '</span></div>' +
+      '<div class="plx-check"><i>\u2713</i><span>' + (tg.train.k == null ? '' : esc0(T('From ' + short(from) + ' the page opens on ' + N(tg.train.k) + ' kcal and ' + N(tg.protein) + ' g protein',
+        'من ' + short(from) + ' الصفحة بتفتح على ' + N(tg.train.k) + ' سعرة و' + N(tg.protein) + ' جم بروتين'))) + '</span></div>' +
+      '<div class="plx-check"><i>\u2713</i><span>' + T('What you logged keeps its own target, with the plan it was logged against written beside it',
+        'اللي سجلته بيفضل برقمه، ومكتوب جانبه الخطة اللي كان عليها') + '</span></div>' +
+      '<div class="plx-btns"><button type="button" class="primary" data-pldoswap="' + esc0(id) + '">' +
+      T('Swap from ' + short(from), 'بدّل من ' + short(from)) + '</button>' +
+      '<button type="button" class="ghost" data-plclose="1">' + T('Cancel', 'إلغاء') + '</button></div>' +
+      '</div></div>';
+    return h;
+  }
+  function segBtn(k, label) {
+    return '<button type="button" class="' + (ui.when === k ? 'on' : '') + '" data-plwhen="' + k + '">' + esc0(label) + '</button>';
+  }
+
+  /* ---- the log ------------------------------------------------------------------------------- */
+  function planSpanOf() {
+    try {
+      var days = (PLAN && PLAN.days) || [];
+      if (!days.length) return '';
+      return short(days[0].d) + ' \u2014 ' + short(days[days.length - 1].d);
+    } catch (e) { return ''; }
+  }
+  function nextPlanRow() {
+    // The plan that follows the one he is on: the app's own calendar for after the coach's month.
+    var nxt = null;
+    try { nxt = (typeof BUILTIN_PLAN !== 'undefined') ? BUILTIN_PLAN : null; } catch (e) { nxt = null; }
+    if (!nxt || !nxt.start) return '';
+    if (planId() === 'lean-build-plan') return '';
+    var k = null, p = null;
+    try { var d0 = (nxt.days || [])[0] || {}; k = num(d0.targetKcal) != null ? num(d0.targetKcal) : num(d0.kcal); p = num(d0.targetProtein) != null ? num(d0.targetProtein) : num(d0.protein); } catch (e2) {}
+    if (k == null) { try { k = (nxt.weeks || [])[0] && (nxt.weeks || [])[0].kcal; p = (nxt.weeks || [])[0] && (nxt.weeks || [])[0].protein; } catch (e3) {} }
+    return logRow({
+      nm: 'Lean Bulk', st: T('after this one', 'بعد كده'),
+      when: T('from ' + short(nxt.start), 'من ' + short(nxt.start)),
+      k: k, p: p, act: ''
+    });
+  }
+  function logRow(o) {
+    return '<div class="plx-sys"><div><div class="lb">' + esc0(o.st) + '</div><div class="nm">' + esc0(o.nm) + '</div>' +
+      '<div class="on">' + esc0(o.when) + (o.k == null ? '' : ' \u00b7 <b>' + N(o.k) + '</b>' + T(' kcal', ' سعرة') + ' \u00b7 <b>' + N(o.p) + '</b>' + T(' g protein', ' جم بروتين')) + '</div></div>' +
+      (o.act || '') + '</div>';
+  }
+  function hasZiad() {
+    try {
+      if (state.activePlanId === 'ziad-plan' || state.ziadActivated || state.ziadHandedTo) return true;
+      if ((state.customPlans || []).some(function (p) { return p && p.id === 'ziad-plan'; })) return true;
+      if ((state.planRecords || []).some(function (r) { return r && r.id === 'ziad-plan'; })) return true;
+      return planId() === 'ziad-plan';
+    } catch (e) { return false; }
+  }
+  function logPage() {
+    var a = state.dietApplied;
+    var h = '<div class="plx"><div class="lab"><span class="t">' + T('Plan log', 'سجل الخطط') + '</span>' +
+      '<span class="s">' + T('what ran, and when', 'اللي شغال، وإمتى') + '</span></div><div class="plx-card">';
+    if (a) {
+      var tg = window.lbDietTargets(a.base);
+      h += logRow({ nm: appliedName(), st: T('running now', 'شغالة'), when: T('from ' + short(a.from || todayKey()), 'من ' + short(a.from || todayKey())),
+        k: tg.train.k, p: tg.protein, act: '' });
+      var own = (window.lbDietOwnDays ? window.lbDietOwnDays() : []) || [];
+      var od = null;
+      try { od = own[planToday().index] || null; } catch (e) {}
+      var ok = od ? (num(od.targetKcal) != null ? num(od.targetKcal) : num(od.kcal)) : null;
+      var op = od ? (num(od.targetProtein) != null ? num(od.targetProtein) : num(od.protein)) : null;
+      h += logRow({ nm: planShortName(), st: T('paused', 'موقوفة'), when: T('kept exactly as it was', 'محفوظة زي ما هي'),
+        k: ok, p: op, act: '<button type="button" class="plx-use" data-plreturn="1">' + T('Back to it', 'رجّعها') + '</button>' });
+    } else {
+      var d = null; try { d = (PLAN.days || [])[planToday().index] || null; } catch (e) {}
+      var k = d ? (num(d.targetKcal) != null ? num(d.targetKcal) : num(d.kcal)) : null;
+      var p = d ? (num(d.targetProtein) != null ? num(d.targetProtein) : num(d.protein)) : null;
+      h += logRow({ nm: planShortName(), st: T('running now', 'شغالة'), when: planSpanOf(), k: k, p: p, act: '' });
+    }
+    h += nextPlanRow();
+    (state.planLog || []).slice().reverse().forEach(function (s) {
+      if (a && s.key === a.key && s.from === (a.from || todayKey())) return;
+      var r = window.lbDietRow ? window.lbDietRow(s.key) : null;
+      if (!r) return;
+      var tg2 = window.lbDietTargets(s.base || s.key);
+      h += logRow({ nm: T(r.en, r.ar), st: T('earlier', 'سابق'),
+        when: T('from ' + short(s.from) + (s.to ? ' to ' + short(s.to) : ''), 'من ' + short(s.from) + (s.to ? ' لـ ' + short(s.to) : '')),
+        k: tg2.train.k, p: tg2.protein, act: '' });
+    });
+    if (hasZiad()) {
+      h += '</div><div class="plx-card" style="margin-top:12px">' +
+        '<div class="plx-plan"><div><div class="nm">' + T('Back to Ziad', 'رجوع لزياد') + '</div>' +
+        '<div class="sb">' + T('the same days, the same items, the same grams. 1,600 kcal and 169 g protein, and nothing you logged moves.',
+          'نفس الأيام، نفس الأصناف، نفس الجرامات. ونفس 1,600 و169. واللي سجلته قبل كده ما بيتغيّرش.') + '</div></div></div>' +
+        '<div class="plx-btns"><button type="button" class="primary" data-plreturn="1">' + T('Back to it from tomorrow', 'ارجعها من بكرة') + '</button></div>' +
+        '<div class="field" style="margin-top:8px"><span>' + T('or pick a date', 'أو اختار تاريخ') + '</span>' +
+        '<input type="date" id="pl-retdate" value="' + esc0(ui.retDate || addDays(todayKey(), 1)) + '"></div>' +
+        '<div class="plx-btns"><button type="button" class="ghost" data-plreturn="date">' + T('Back to it from that date', 'ارجعها من التاريخ ده') + '</button></div>' +
+        '</div>';
+    }
+    h += '<div class="plx-card" style="margin-top:12px"><p class="plx-line">' + T('How it restores', 'إزاي بيرجع') + '</p><div class="plx-steps">' +
+      '<div class="s"><b>1</b><span>' + T('The plan is picked from the log.', 'بيختار الخطة من السجل.') + '</span></div>' +
+      '<div class="s"><b>2</b><span>' + T('You pick when: tomorrow, today, or a date.', 'بيختار إمتى — بكرة أو النهاردة أو تاريخ.') + '</span></div>' +
+      '<div class="s"><b>3</b><span>' + T('The app writes the plan\u2019s own days from the original, and touches no day that has passed.', 'التطبيق بيكتب أيام الخطة من الأصل، وما بيلمسش يوم فات.') + '</span></div>' +
+      '</div><p class="plx-note">' + T('The original is kept. Editing never makes a copy of the log, and the original never changes.',
+        'الأصل محفوظ. التعديل ما بيعملش نسخة من السجل، والأصل ما بيتغيّرش.') + '</p></div>' +
+      '<div class="plx-card" style="margin-top:12px"><p class="plx-line">' + T('What is kept', 'اللي بيتحفظ') + '</p>' +
+      '<p class="plx-note">' + T('In the plan: the days, the meals, the items, the grams, the figures, the meal times. In every day: what you ate, the swaps, the weights, and the plan it was on.',
+        'في الخطة: الأيام، الوجبات، الأصناف، الجرامات، الأرقام، ومواعيد الوجبات. وفي كل يوم: اللي أكلته، التبديلات، أوزان الأكل، والخطة اللي كان عليها.') + '</p></div>' +
+      '<div class="plx-btns"><button type="button" class="ghost" data-plgo="diet">' + T('Back to the diet page', 'رجوع لصفحة الدايت') + '</button></div></div>';
+    return h;
+  }
+
+  /* ---- actions ------------------------------------------------------------------------------- */
+  // Which field changed decides what maintenance does. A body number moves it, because the need is
+  // worked out from those numbers; the maintenance field itself pins it, because a number he typed
+  // himself is his, not the formula's.
+  function setProfileFrom(changedId) {
+    var p = (window.lbDietProfile ? window.lbDietProfile() : {});
+    var g = function (id) { var el = document.getElementById(id); return el ? String(el.value).trim() : null; };
+    var kg = g('pl-kg'), cm = g('pl-cm'), age = g('pl-age'), sex = g('pl-sex'), act = g('pl-act'), mt = g('pl-maint');
+    if (kg != null) p.kg = Number(kg) || 0;
+    if (cm != null) p.cm = Number(cm) || 0;
+    if (age != null) p.age = Number(age) || 0;
+    if (sex != null) p.sex = sex === 'f' ? 'f' : 'm';
+    if (act != null) p.activity = act || 'moderate';
+    if (changedId === 'pl-maint' && mt != null) {
+      p.maintain = Number(mt) || 0;
+      p.maintainTyped = true;
+      p.maintainFor = [Number(p.kg) || 0, Number(p.cm) || 0, Number(p.age) || 0, p.sex === 'f' ? 'f' : 'm', p.activity || 'moderate'].join('|');
+      delete p.maintainDropped;
+    } else {
+      // a body number moved: his own figure was about the numbers before this keystroke
+      var wasTyped = (p.maintainTyped !== false) && Number(p.maintain) > 0;
+      var auto = window.lbDietMaintain ? window.lbDietMaintain(p) : null;
+      if (auto) {
+        if (wasTyped) p.maintainDropped = { was: Math.round(Number(p.maintain)), at: Date.now() };
+        p.maintain = auto; p.maintainTyped = false; delete p.maintainFor;
+      }
+    }
+    state.dietProfile = p;
+    return p;
+  }
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.id || !/^pl-(kg|cm|age|sex|act|maint)$/.test(t.id)) return;
+    setProfileFrom(t.id);
+    save();
+    try { refreshLive(); } catch (e2) {}
+    try { if (window.lbDietReapply) window.lbDietReapply(); } catch (e3) {}
+    try { refreshLive(); } catch (e4) {}
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el;
+    if ((el = t.closest('[data-plnumedit]'))) {
+      ui.numEdit = el.getAttribute('data-plnumedit') === '1';
+      if (!ui.numEdit) { try { delete state.dietProfile.maintainDropped; saveState(); } catch (e0) {} }
+      render(); return;
+    }
+    if ((el = t.closest('[data-plauto]'))) {
+      var p = setProfileFrom('');
+      var auto = window.lbDietMaintain ? window.lbDietMaintain(p) : null;
+      if (auto) { p.maintain = auto; p.maintainTyped = false; delete p.maintainDropped; state.dietProfile = p; }
+      save(); try { window.lbDietReapply(); } catch (e1) {}
+      render(); return;
+    }
+    if ((el = t.closest('[data-plsheet]'))) {
+      var s = el.getAttribute('data-plsheet');
+      ui.sheet = s;
+      if (s === 'swap') { ui.swapSys = (state.dietApplied && state.dietApplied.base) || 'balanced'; ui.when = 'tomorrow'; }
+      if (s === 'where') ui.whereSys = (state.dietApplied && state.dietApplied.base) || 'balanced';
+      render(); window.scrollTo(0, 0); return;
+    }
+    if ((el = t.closest('[data-plwhere]'))) {
+      ui.whereSys = el.getAttribute('data-plwhere'); ui.sheet = 'where';
+      render(); window.scrollTo(0, 0); return;
+    }
+    if ((el = t.closest('[data-pluse]'))) {
+      ui.swapSys = el.getAttribute('data-pluse'); ui.sheet = 'swap'; ui.when = 'tomorrow';
+      render(); window.scrollTo(0, 0); return;
+    }
+    if ((el = t.closest('[data-plwhen]'))) {
+      ui.when = el.getAttribute('data-plwhen'); render(); return;
+    }
+    if ((el = t.closest('[data-pldoswap]'))) {
+      var key = el.getAttribute('data-pldoswap');
+      var from = swapFrom();
+      ui.sheet = ''; ui.numEdit = false;
+      try { window.lbDietApply(key, from); } catch (e5) {}
+      try { if (window.lbDietReapply) window.lbDietReapply(); } catch (e6) {}
+      render(); window.scrollTo(0, 0); return;
+    }
+    if ((el = t.closest('[data-plreturn]'))) {
+      var back = (el.getAttribute('data-plreturn') === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(ui.date || ''))
+        ? ui.date : addDays(todayKey(), 1);
+      if (back <= todayKey()) back = addDays(todayKey(), 1);
+      var started = state.dietApplied && (!state.dietApplied.from || state.dietApplied.from <= todayKey());
+      if (state.dietApplied && !started) {
+        // it never ran: the return simply takes it off, and the log keeps nothing that did not happen
+        var goneKey = state.dietApplied.key, goneFrom = state.dietApplied.from;
+        state.dietApplied = null;
+        state.activePlanId = 'ziad-plan';
+        state.planLog = (state.planLog || []).filter(function (sg) { return !(sg.kind === 'system' && sg.from === goneFrom && sg.key === goneKey); });
+        try { if (window.lbRepointPlan) window.lbRepointPlan(); } catch (e8) {}
+      } else if (state.dietApplied) {
+        // the system runs to the day before, and the plan takes the day from there
+        state.dietApplied.end = back;
+        state.dietApplied.endTo = 'ziad-plan';
+        (state.planLog || []).forEach(function (sg) {
+          if (sg.kind === 'system' && !sg.to) sg.to = back === todayKey() ? back : addDays(back, -1);
+        });
+      } else {
+        state.activePlanId = 'ziad-plan';
+        try { if (window.lbRepointPlan) window.lbRepointPlan(); } catch (e7) {}
+      }
+      save(); render(); window.scrollTo(0, 0); return;
+    }
+    if ((el = t.closest('[data-plclose]'))) { ui.sheet = ''; render(); window.scrollTo(0, 0); return; }
+    if ((el = t.closest('[data-plgo]'))) {
+      var go = el.getAttribute('data-plgo');
+      if (go === 'log') { ui.sheet = 'log'; render(); window.scrollTo(0, 0); return; }
+      if (go === 'diet') { ui.sheet = ''; render(); window.scrollTo(0, 0); return; }
+    }
+    if ((el = t.closest('[data-plopenplan]'))) { ui.sheet = ''; tab = 'plans'; render(); window.scrollTo(0, 0); return; }
+  }, true);
+
+  // the date field inside the swap sheet
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.id === 'pl-retdate') { ui.date = String(t.value || ''); ui.retDate = ui.date; return; }
+    if (!t || t.id !== 'pl-date') return;
+    ui.date = String(t.value || '');
+    ui.when = 'date';
+    render();
+  }, true);
+
+  /* ---- the strip on Today, in this model's words --------------------------------------------- */
+  function stripWords() {
+    var a = state.dietApplied;
+    if (!a) return '';
+    var tg = window.lbDietTargets(a.base);
+    if (tg.train.k == null) return '';
+    var from = a.from || todayKey();
+    var when = from > todayKey() ? T('from ' + short(from), 'من ' + short(from)) : T('running now', 'شغالة');
+    return appliedName() + ' \u00b7 ' + when + ' \u00b7 ' + N(tg.train.k) + T(' kcal \u00b7 ', ' سعرة \u00b7 ') + N(tg.protein) + T(' g protein', ' جم بروتين');
+  }
+  function fixStrip() {
+    try {
+      if (tab === 'today' || tab === 'food') {
+        var box = document.querySelector('.lbdietstrip');
+        if (box) {
+          var b = box.querySelector('.b');
+          if (b) b.textContent = stripWords();
+        }
+      }
+      // the card on Plans says which system is on, in the same words
+      if (tab === 'plans' && state.dietApplied) {
+        var secs = document.querySelectorAll('.dietsec');
+        for (var i = 0; i < secs.length; i++) {
+          var h2 = secs[i].querySelector('h2');
+          if (!h2) continue;
+          if (!/Diet plan|خطة الدايت/.test(h2.textContent)) continue;
+          var cap = secs[i].querySelector('.cap');
+          if (cap) cap.textContent = stripWords();
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ---- the line under the header, in this page's own words ---------------------------------- */
+  var renderBase = render;
+  render = function () {
+    var r = renderBase.apply(this, arguments);
+    try {
+      fixStrip();
+      if (tab === 'diet') {
+        var intro = document.getElementById('introLine');
+        if (intro) intro.textContent = ui.sheet === 'log'
+          ? T('Every plan and system that ran, with the figures it ran on.', 'كل خطة ونظام اشتغل، بالأرقام اللي اشتغل عليها.')
+          : T('Your numbers are one layer. The plan is another. The systems follow your numbers.', 'أرقامك طبقة، والخطة طبقة، والأنظمة بتتحرك مع أرقامك.');
+      }
+    } catch (e) {}
+    return r;
+  };
+
 })();
 </script>
 </body>

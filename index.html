@@ -2768,7 +2768,8 @@ html, body { overscroll-behavior-y: contain; }
   <nav id="nav" aria-label="Sections"></nav>
   <main id="view" class="view"></main>
   <p class="storage" id="storage"></p>
-  <footer><span id="buildstamp" data-v="v211f" data-d="24 Dec 2026" data-t="05:41">Xprove v211f - 24 Dec 2026, 11:45</span></footer>
+  <footer><span id="buildstamp" data-v="v211i" data-d="25 Dec 2026" data-t="02:15">Xprove v211i - 25 Dec 2026, 02:15</span></footer>
+<script>window.LB_BUILD = { v: 'v211i', d: '25 Dec 2026', t: '02:15' };</script>
 </div>
 <script>
 /* ---- what a food is called on the page ----
@@ -3357,13 +3358,23 @@ html, body { overscroll-behavior-y: contain; }
   function lang() {
     try {
       if (state && state.lang) return state.lang;
-      return FIRST_RUN ? 'mix' : 'ar';
+      // A first run is MIX and a run with no stored choice stays MIX. This used to fall back to
+      // full Arabic the moment anything was saved, so a new user's second open was a different
+      // language from the first with no one having chosen it.
+      return 'mix';
     } catch (e) { return 'mix'; }
   }
   // the plan's session names, said in Arabic: "D5 \u2014 Arm day" / "D5 \u2014 \u062f\u0631\u0627\u0639"
   var SESS_AR = { 'Chest & Triceps': '\u0635\u062f\u0631 \u0648\u062a\u0631\u0627\u064a', 'Back & Biceps': '\u0638\u0647\u0631 \u0648\u0628\u0627\u064a',
     'Shoulders': '\u0643\u062a\u0641', 'Leg day': '\u0631\u062c\u0644', 'Arm day': '\u062f\u0631\u0627\u0639', 'Rest': '\u0631\u0627\u062d\u0629',
-    'Chest & Back': '\u0635\u062f\u0631 \u0648\u0638\u0647\u0631', 'Shoulders & Arms': '\u0643\u062a\u0641 \u0648\u062f\u0631\u0627\u0639', 'Legs C': '\u0631\u062c\u0644' };
+    'Chest & Back': '\u0635\u062f\u0631 \u0648\u0638\u0647\u0631', 'Shoulders & Arms': '\u0643\u062a\u0641 \u0648\u062f\u0631\u0627\u0639', 'Legs C': '\u0631\u062c\u0644',
+    /* the split library's own session names: an Arabic page printed them in English */
+    'Push': '\u062f\u0641\u0639', 'Pull': '\u0633\u062d\u0628', 'Legs A': '\u0631\u062c\u0644 \u0623',
+    'Legs B': '\u0631\u062c\u0644 \u0628', 'Upper': '\u0639\u0644\u0648\u064a', 'Lower': '\u0633\u0641\u0644\u064a',
+    'Full Body': '\u0627\u0644\u062c\u0633\u0645 \u0643\u0644\u0647', 'Full body': '\u0627\u0644\u062c\u0633\u0645 \u0643\u0644\u0647',
+    'Anterior': '\u0645\u0642\u062f\u0645\u0629', 'Posterior': '\u0645\u0624\u062e\u0631\u0629',
+    'Chest & Biceps': '\u0635\u062f\u0631 \u0648\u0628\u0627\u064a', 'Back & Triceps': '\u0638\u0647\u0631 \u0648\u062a\u0631\u0627\u064a',
+    'Full Arms': '\u062f\u0631\u0627\u0639 \u0643\u0627\u0645\u0644', 'Legs': '\u0631\u062c\u0644' };
   function sessionName(s) {
     var str = String(s || '');
     if (lang() !== 'ar') return str;
@@ -3374,6 +3385,10 @@ html, body { overscroll-behavior-y: contain; }
     return (parts.length > 1 ? parts[0] + ' \u2014 ' : '') + ar;
   }
   window.lbSession = sessionName;
+  // A second global under the same idea: another script later claims window.lbSession for the signed-in
+  // session and returns null when nobody is signed in, so every name printed through it came out empty.
+  // This one is only ever a name.
+  window.lbSessionName = sessionName;
   // a plan's slot name, said in the page's language: "Meal 1" / "\u0627\u0644\u0648\u062c\u0628\u0629 1"
   function slotName(s) {
     var m = /^Meal\s*(\d+)$/i.exec(String(s || '').trim());
@@ -3892,6 +3907,23 @@ function lbBuiltinDated(){
     return c;
   });
   out.weeks = (BUILTIN_PLAN.weeks || []).map(function (w) { var c = {}; Object.keys(w).forEach(function (k) { c[k] = w[k]; }); return c; });
+  /* The starter's meal times came from one person's own day: breakfast at 1:30 in the afternoon,
+     a pre-workout meal at 1:15 in the morning and the evening meal at 3:30. A new account has no
+     routine of its own yet, so it gets an ordinary day, in order, until it sets its own on My day.
+     His account, and any account with a lived day behind it, is untouched. */
+  try {
+    if ((!window.lbOwnsHisPlan || !window.lbOwnsHisPlan()) && window.lbFreshDay && window.lbFreshDay()) {
+      var NEUTRAL = { 'Breakfast': '08:00', 'Lunch': '13:00', 'Pre-workout': '17:00', 'Dinner': '20:00', 'Evening': '22:00' };
+      out.days.forEach(function (d) {
+        (d.meals || []).forEach(function (m, i) {
+          var t2 = NEUTRAL[m.slot];
+          if (t2) { m.time = t2; return; }
+          var from = 8 * 60, to = 22 * 60, n = (d.meals || []).length;
+          m.time = hhmm(n > 1 ? from + (to - from) * i / (n - 1) : from);
+        });
+      });
+    }
+  } catch (eN) {}
   return out;
 }
 window.lbBuiltinDated = lbBuiltinDated;
@@ -4342,6 +4374,11 @@ function lbDietOwn() {
   try {
     var a = state && state.dietApplied;
     if (!a) return true;
+    // A phone with no plan of its own is running the starter plan, and the starter plan has no name
+    // to compare against. Reading that as "a different plan" set aside the system the person had
+    // just chosen the moment this ran, so the Diet card fell back to the starter's own figures while
+    // the Today card still showed the system's: two numbers for one day, on a brand-new account.
+    if (!state.activePlanId && !((state.customPlans || []).length)) return true;
     var mine = lbDietPlanName().trim();
     var theirs = String(a.planName || '').trim();
     // No plan recorded on the selection, or a different one: it does not belong to this plan.
@@ -4712,15 +4749,32 @@ let draft = { weight: '', waist: '', touched: false };
 let message = '';
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// A list separator belongs to the page's language: an English sentence was printing "Sat، Mon، Wed"
+// with the Arabic comma in it.
+function lbSep(){ try { return (window.LB_LANG && LB_LANG() === 'ar') ? '\u060c ' : ', '; } catch (e) { return ', '; } }
 function ar(s){ return s ? '<span class="ar" dir="rtl" lang="ar">' + esc(s) + '</span>' : ''; }
+var LB_MUS_AR = { chest: '\u0635\u062f\u0631', shoulders: '\u0643\u062a\u0627\u0641', triceps: '\u062a\u0631\u0627\u064a',
+  back: '\u0638\u0647\u0631', biceps: '\u0628\u0627\u064a', quads: '\u0641\u062e\u0630 \u0623\u0645\u0627\u0645\u064a',
+  hamstrings: '\u0641\u062e\u0630 \u062e\u0644\u0641\u064a', glutes: '\u0637\u064a\u0632', calves: '\u0633\u0645\u0627\u0646\u0629',
+  abs: '\u0628\u0637\u0646', 'rear delts': '\u0643\u062a\u0641 \u062e\u0644\u0641\u064a', forearms: '\u0633\u0627\u0639\u062f' };
+function lbMuscles(f){
+  var str = String(f == null ? '' : f);
+  try { if ((window.LB_LANG ? LB_LANG() : 'mix') !== 'ar') return str; } catch (e) { return str; }
+  return str.split(/\s*\u00b7\s*/).map(function (w) { return LB_MUS_AR[String(w).trim().toLowerCase()] || w; }).join(' \u00b7 ');
+}
 
 function tickBtn(id, on, label){
   return '<button type="button" class="tick" data-tick="' + esc(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '"><span aria-hidden="true">\u2713</span></button>';
 }
 
 function movementRow(m, done, withTick){
+  // One name per mode. English and mix printed the Arabic under the English one always, which put
+  // Arabic on a full-English page, and full Arabic kept the English name on top of its own.
+  var lg = 'mix'; try { lg = window.LB_LANG ? LB_LANG() : 'mix'; } catch (eL) {}
+  var mTitle = (lg === 'ar') ? (m.ar || m.name) : m.name;
+  var mSub = (lg === 'mix') ? ar(m.ar) : '';
   return '<div class="row">' + (withTick ? tickBtn('x' + m.n, done, m.name + ', ' + m.sets + ' sets of ' + m.reps) : '') +
-    '<div class="main"><div class="title"><span class="num">' + m.n + '</span>' + esc(m.name) + '</div>' + ar(m.ar) +
+    '<div class="main"><div class="title"><span class="num">' + m.n + '</span>' + esc(mTitle) + '</div>' + mSub +
     '</div>' +
     '<div class="meta"><div class="sets">' + esc(m.sets) + ' \u00d7 ' + esc(m.reps) + '</div><div class="sub">' + esc(m.rest || '') + '</div></div></div>';
 }
@@ -5159,7 +5213,7 @@ function lbDayStatus(){
     // working sets done against the day's planned sets: a set counts when its movement is ticked
     var dSets = 0;
     tr.moves.forEach(function (m) { if (done['x' + m.n]) dSets += (Number(String(m.sets || '').split(/[^0-9]/)[0]) || 0); });
-    items.push({ kind: 'session', name: (window.lbSession ? lbSession(day.session) : tr.name), sub: '', at: (rp && rp.session) ? rp.session : '', done: !!t.doneToday,
+    items.push({ kind: 'session', name: (window.lbSessionName ? lbSessionName(day.session) : tr.name), sub: '', at: (rp && rp.session) ? rp.session : '', done: !!t.doneToday,
       value: dSets, target: (Number(tr.sets) || 0), unit: LB('dash.sets') });
   } else {
     items.push({ kind: 'rest', name: LB('dash.rest'), sub: weighDay ? LB('ui.restweigh') : LB('ui.restwalk'), at: '', done: true, rest: true });
@@ -5943,7 +5997,7 @@ function viewTrain(){
   Object.keys(PLAN.training).forEach(k => {
     h += '<button type="button" data-pick="' + k + '" aria-pressed="' + (k === trainPick ? 'true' : 'false') + '">' + esc(PLAN.training[k].name) + '</button>';
   });
-  h += '</div>' + facts([['Focus', tr.focus], ['Working sets', String(tr.sets)], [CA('Time', '\u0627\u0644\u0648\u0642\u062a'), tr.minutes + ' min'], ['Reps in reserve', tr.rir]]);
+  h += '</div>' + facts([['Focus', lbMuscles(tr.focus)], ['Working sets', String(tr.sets)], [CA('Time', '\u0627\u0644\u0648\u0642\u062a'), tr.minutes + ' min'], ['Reps in reserve', tr.rir]]);
   h += '<p>' + esc(tr.warmup) + '</p>';
   h += '<p class="label">' + (isToday ? 'This is today\u2019s session' : 'A session in your week') + '</p><h2>' + esc(tr.name) + '</h2>';
   h += tr.moves.map(m => '<div class="move">' + movementRow(m, !!done['x' + m.n], isToday) +
@@ -6666,7 +6720,10 @@ function viewCalendar(){
     try { return new Date(y, m - 1, 1).toLocaleString(loc, { month: 'long' }); } catch (e) { return new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long' }); }
   })();
 
-  var CA0 = (typeof window.lbPick === 'function' ? window.lbPick : function (e, a) { return a || e; });
+  // English and mix both read the English sentence; only full Arabic reads the Arabic one. lbPick
+  // answered Arabic in mix, which is why this one page printed itself in Arabic inside an English
+  // mix page while every other page of mix was English.
+  var CA0 = (typeof window.lbA === 'function' ? window.lbA : function (e, a) { return a || e; });
   // The page is already named in the header, so it is not named a second time here.
   let h = '<p class="label">' + CA0('Every day of the program', '\u0643\u0644 \u064a\u0648\u0645 \u0641\u064a \u0627\u0644\u062e\u0637\u0629') + '</p>' +
     '<p>' + CA0('Tap a day. A day still to come opens the plan for it. A day that has gone opens what was actually recorded, and says so when nothing was.', '\u062f\u0648\u0633 \u0639\u0644\u0649 \u0623\u064a \u064a\u0648\u0645. \u0627\u0644\u064a\u0648\u0645 \u0627\u0644\u0644\u064a \u0644\u0633\u0647 \u062c\u0627\u064a \u0628\u064a\u0641\u062a\u062d\u0644\u0643 \u0627\u0644\u062e\u0637\u0629 \u0628\u062a\u0627\u0639\u062a\u0647\u060c \u0648\u0627\u0644\u064a\u0648\u0645 \u0627\u0644\u0644\u064a \u0639\u062f\u0651\u0649 \u0628\u064a\u0641\u062a\u062d\u0644\u0643 \u0627\u0644\u0644\u064a \u0627\u062a\u0633\u062c\u0644 \u0641\u0639\u0644\u0627\u064b\u060c \u0648\u0644\u0648 \u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0645\u062a\u0633\u062c\u0644\u0629 \u0628\u064a\u0642\u0648\u0644\u0643.') + '</p>';
@@ -9048,7 +9105,10 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     '<div class="restline">' + esc(L3('tr.restbetween', 'Rest between sets')) + ' <b>' + esc(restText(m.rest || restSec + ' s')) + '</b>' +
     '<span class="restdef">' + esc((typeof window.LB === 'function') ? window.LBf('tr.timer', { t: mmss(restSec * 1000) }) : ('timer ' + mmss(restSec * 1000))) + '</span></div>' +
     ((m.alts && m.alts.length) ? '<div class="altline"><span class="altlabel">' + esc(L3('tr.busy', 'If it is busy')) + '</span>' + m.alts.map(function (a) {
-        return '<a class="altitem" href="' + esc(a.video) + '" target="_blank" rel="noopener"><b>' + esc(a.n) + '</b>' + (a.ar ? ' ' + ar(a.ar) : '') + ' \u2197</a>';
+        var lgA = 'mix'; try { lgA = window.LB_LANG ? LB_LANG() : 'mix'; } catch (eA2) {}
+        var aName = (lgA === 'ar') ? (a.ar || a.n) : a.n;
+        var aAr = (lgA === 'mix' && a.ar) ? ' ' + ar(a.ar) : '';
+        return '<a class="altitem" href="' + esc(a.video) + '" target="_blank" rel="noopener"><b>' + esc(aName) + '</b>' + aAr + ' \u2197</a>';
       }).join('') + '<span class="altnote">' + esc(L3('tr.tapwatch', 'Tap it to watch how it is done. Same sets and reps as above.')) + '</span></div>' : '') +
     '<div class="timerbar">' +
     '<button type="button" class="timerbtn" data-rest="' + k + '">' + esc(L3('tr.startrest', 'Start rest')) + '</button>' +
@@ -9354,8 +9414,8 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         var on = !!ticked[it.name];
         var g = GUIDE[it.name];
         var ar = foodArOf(it);
-        var main = l ? (ar || it.name) : it.name;
-        var sub = l ? (ar ? it.name : '') : ar;
+        var main = window.lbName ? lbName(it.name, ar) : (l ? (ar || it.name) : it.name);
+        var sub = '';
         var raw = shopRaw(it.g);
         if (it.name === 'Whole egg') raw += ' \u00b7 ' + lbA('about ', 'حوالي ') + Math.round(it.g / 55) + lbA(' eggs', ' بيضة');
         var isOpen = !!openAlts[it.name];
@@ -10104,9 +10164,9 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     h += '<ul class="findlist">' + rows.map(function(r){
       var i = all.indexOf(r);
       return '<li><button type="button" class="findrow" data-findpick="' + i + '">' +
-        '<span class="fn">' + esc(window.lbFoodDisp ? lbFoodDisp(r.n) : r.n) + (r.mine ? '<span class="lbyours">yours</span>' : '') + (r.a ? ' <span class="fa" dir="rtl" lang="ar">' + esc(r.a) + '</span>' : '') + '</span>' +
-        '<span class="fm">' + esc(lbLtrRun((r.k == null ? 'no calories sourced' : Math.round(r.k) + ' kcal') + ' \u00b7 ' +
-          (r.p == null ? 'no protein sourced' : f1(r.p) + ' g protein'))) + '</span>' +
+        '<span class="fn">' + esc(window.lbName ? lbName(r.n, r.a) : (r.a || r.n)) + (r.mine ? '<span class="lbyours">yours</span>' : '') + '</span>' +
+        '<span class="fm">' + esc(lbLtrRun((r.k == null ? lbA('no calories sourced', '\u0645\u0641\u064a\u0634 \u0633\u0639\u0631\u0627\u062a \u0645\u062a\u0633\u062c\u0644\u0629') : Math.round(r.k) + lbA(' kcal', ' \u0633\u0639\u0631\u0629')) + ' \u00b7 ' +
+          (r.p == null ? lbA('no protein sourced', '\u0645\u0641\u064a\u0634 \u0628\u0631\u0648\u062a\u064a\u0646 \u0645\u062a\u0633\u062c\u0644') : f1(r.p) + lbA(' g protein', ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646')))) + '</span>' +
         '<span class="fs" dir="ltr">' + esc(lbProvenance(r)) + '</span>' +
         brandLines(r).map(function(l){ return '<span class="fp">' + esc(l) + '</span>'; }).join('') + '</button>' +
         (r.mine ? '<div class="findacts"><button type="button" class="mini" data-labedit="' + esc(r.n) + '">Correct it</button>' +
@@ -10116,7 +10176,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   }
 
   function findUnitOpts(row, sel){
-    var o = row.bu === 'ml' ? [['ml', 'millilitres'], ['piece', 'pieces']] : [['g', 'grams'], ['piece', 'pieces']];
+    var o = row.bu === 'ml' ? [['ml', lbA('millilitres', '\u0645\u0644')], ['piece', lbA('pieces', '\u0642\u0637\u0639\u0629')]] : [['g', lbA('grams', '\u062c\u0645')], ['piece', lbA('pieces', '\u0642\u0637\u0639\u0629')]];
     return o.map(function(x){ return '<option value="' + x[0] + '"' + (sel === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
   }
 
@@ -10128,8 +10188,8 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     var unit = findUnit;
     var base = Number(row.base) || 100, bu = row.bu || 'g';
     var amt = Number(findAmt) || 0;
-    if (unit === 'piece' && !findPiece(row)) return head + '<p class="cap">Type the weight of one piece above, and the sum appears here.</p>';
-    if (!(amt > 0)) return head + '<p class="cap">Enter how much and the sum appears here, worked out from the row above.</p>';
+    if (unit === 'piece' && !findPiece(row)) return head + '<p class="cap">' + esc(lbA('Type the weight of one piece above, and the sum appears here.', '\u0627\u0643\u062a\u0628 \u0648\u0632\u0646 \u0627\u0644\u0642\u0637\u0639\u0629 \u0641\u0648\u0642\u060c \u0648\u0627\u0644\u062d\u0633\u0627\u0628 \u0647\u064a\u0637\u0644\u0639 \u0647\u0646\u0627.')) + '</p>';
+    if (!(amt > 0)) return head + '<p class="cap">' + esc(lbA('Enter how much and the sum appears here, worked out from the row above.', '\u0627\u0643\u062a\u0628 \u0627\u0644\u0643\u0645\u064a\u0629 \u0648\u0627\u0644\u062d\u0633\u0627\u0628 \u0647\u064a\u0637\u0644\u0639 \u0647\u0646\u0627\u060c \u0645\u062d\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0633\u0637\u0631 \u0627\u0644\u0644\u064a \u0641\u0648\u0642.')) + '</p>';
     var grams = unit === 'piece' ? amt * findPiece(row) : amt;
     var factor = grams / base;
     var lines = [];
@@ -10138,10 +10198,10 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (unit === 'piece') lines.push(amt + (amt === 1 ? ' piece' : ' pieces') + ' = ' + f1(grams) + ' ' + pu + ', because one piece is ' +
       f1(findPiece(row)) + ' ' + pu + ' (' + (row.piece ? 'the weight on the label' : 'your own weight for one piece') + ')');
     lines.push(f1(grams) + ' ' + bu + ' \u00f7 ' + base + ' ' + bu + ' basis = ' + f2(factor) + ' of the row');
-    var h = '<div class="math"><p class="label">The sum, step by step</p>' +
+    var h = '<div class="math"><p class="label">' + esc(lbA('The sum, step by step', '\u0627\u0644\u062d\u0633\u0627\u0628\u060c \u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629')) + '</p>' +
       lines.map(function(l){ return '<p>' + esc(l) + '</p>'; }).join('') + '<dl class="facts">';
     [['Calories', row.k, 'kcal'], ['Protein', row.p, 'g'], ['Carbs', row.cb, 'g'], ['Fat', row.f, 'g']].forEach(function(x){
-      var dd = x[1] == null ? 'not sourced for this food'
+      var dd = x[1] == null ? lbA('not sourced for this food', '\u0645\u0634 \u0645\u062a\u0633\u062c\u0644 \u0644\u0644\u0635\u0646\u0641 \u062f\u0647')
         : f1(x[1]) + ' \u00d7 ' + f2(factor) + ' = ' + f1(x[1] * factor) + ' ' + x[2];
       h += '<div><dt>' + x[0] + '</dt><dd>' + esc(dd) + '</dd></div>';
     });
@@ -10325,13 +10385,13 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (!L) { return h + trimPlanHTML(st); }
     // the same ledger the food page draws: one calculation, so the two pages cannot disagree
     h += facts([
-      [lbA('The targets today', 'أهداف النهارده'), Math.round(L.req.k).toLocaleString('en-US') + ' kcal \u00b7 ' + f1(L.req.p) + ' g protein'],
-      [lbA('Eaten so far', 'اللي اتاكل لحد دلوقتي'), Math.round(L.eaten.k).toLocaleString('en-US') + ' kcal \u00b7 ' + f1(L.eaten.p) + ' g protein'],
+      [lbA('The targets today', 'أهداف النهارده'), Math.round(L.req.k).toLocaleString('en-US') + lbA(' kcal \u00b7 ', ' \u0633\u0639\u0631\u0629 \u00b7 ') + f1(L.req.p) + lbA(' g protein', ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646')],
+      [lbA('Eaten so far', 'اللي اتاكل لحد دلوقتي'), Math.round(L.eaten.k).toLocaleString('en-US') + lbA(' kcal \u00b7 ', ' \u0633\u0639\u0631\u0629 \u00b7 ') + f1(L.eaten.p) + lbA(' g protein', ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646')],
       // an item that is not logged is still in the plan: the row names the items as well as their
       // figures, so it can never read as "nothing left" directly above "1 item not logged"
       [lbA('Still in the plan', 'لسه في الخطة'), (L.unlogged ? String(L.unlogged) + ' ' + lbA((L.unlogged === 1 ? 'item' : 'items'), (L.unlogged === 1 ? 'حاجة' : 'حاجات')) + ' \u00b7 ' : '') +
-        Math.round(L.todo.k).toLocaleString('en-US') + ' kcal \u00b7 ' + f1(L.todo.p) + ' g protein'],
-      [lbA('Left against the target', 'الباقي من الهدف'), Math.round(L.rem.k).toLocaleString('en-US') + ' kcal \u00b7 ' + f1(L.rem.p) + ' g protein']
+        Math.round(L.todo.k).toLocaleString('en-US') + lbA(' kcal \u00b7 ', ' \u0633\u0639\u0631\u0629 \u00b7 ') + f1(L.todo.p) + lbA(' g protein', ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646')],
+      [lbA('Left against the target', 'الباقي من الهدف'), Math.round(L.rem.k).toLocaleString('en-US') + lbA(' kcal \u00b7 ', ' \u0633\u0639\u0631\u0629 \u00b7 ') + f1(L.rem.p) + lbA(' g protein', ' \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646')]
     ]) +
       '<p class="cap">' + lbA('Every figure above is the ledger\u2019s, the same one the food page shows, so a tick, a swap, a skip or a food added off the plan moves both together. The working is printed line by line below: remove a line there and the four figures above move by exactly what that line was worth.', 'كل رقم فوق من الليدجر، نفس اللي صفحة الأكل بتوريه، فتكة أو تبديل أو تخطي أو أكل برّه الخطة بيحرك الاتنين مع بعض. الحساب مطبوع سطر سطر تحت: شيل سطر هناك والأربع أرقام فوق بيتحركوا بقيمة السطر ده بالظبط.') + '</p>';
     h += (window.lbReceipt ? window.lbReceipt(dk) : '');
@@ -10436,7 +10496,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   }
 
   function viewFind(){
-    var h = '<p class="label">دوّر وسجّل</p><h2>كالوريليتور</h2>';
+    var h = '<p class="label">' + esc(lbA('Find it, log it', '\u062f\u0648\u0651\u0631 \u0648\u0633\u062c\u0651\u0644')) + '</p><h2>' + esc(lbA('Calorie Count', '\u0643\u0627\u0644\u0648\u0631\u064a\u0644\u064a\u062a\u0648\u0631')) + '</h2>';
     if (findPick < 0) {
       // The page no longer explains itself: every row already carries its own source caption.
       h += '<div class="findbox"><input id="fq" type="search" dir="auto" autocomplete="off" placeholder="\u0645\u0644\u0648\u062e\u064a\u0629, foul, tilapia\u2026" value="' + esc(findQ) + '"></div>' +
@@ -10444,24 +10504,23 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     } else {
       var row = findAll()[findPick];
       var unit = findUnit;
-      h += '<button type="button" class="mini" data-findback="1">\u2190 All foods</button>' +
-        '<h2>' + esc(window.lbFoodDisp ? lbFoodDisp(row.n) : row.n) + (row.mine ? '<span class="lbyours">yours</span>' : '') + '</h2>' +
-        (row.a ? '<p class="arblock" dir="rtl" lang="ar">' + esc(row.a) + '</p>' : '') +
+      h += '<button type="button" class="mini" data-findback="1">' + lbA('\u2190 All foods', '\u2190 \u0643\u0644 \u0627\u0644\u0623\u0643\u0644') + '</button>' +
+        '<h2>' + esc(window.lbName ? lbName(row.n, row.a) : (row.a || row.n)) + (row.mine ? '<span class="lbyours">yours</span>' : '') + '</h2>' +
         '<p class="cap">' + esc(window.lbSrcLabel ? window.lbSrcLabel(row.src) : row.src) + (row.cat ? ' \u00b7 ' + esc(row.cat) : '') + '</p>' +
-        facts([[lbA('Per ', 'لكل ') + (row.base || 100) + ' ' + (row.bu || 'g'), (row.k == null ? lbA('not sourced', 'مش متسجل مصدر') : Math.round(row.k) + ' kcal')],
+        facts([[lbA('Per ', 'لكل ') + (row.base || 100) + ' ' + lbA((row.bu || 'g'), (row.bu === 'ml' ? 'مل' : 'جم')), (row.k == null ? lbA('not sourced', 'مش متسجل مصدر') : Math.round(row.k) + lbA(' kcal', ' سعرة'))],
           [lbA('Protein', 'بروتين'), row.p == null ? lbA('not sourced', 'مش متسجل مصدر') : f1(row.p) + ' g'],
           [lbA('Carbs', 'كربوهيدرات'), row.cb == null ? lbA('not sourced', 'مش متسجل مصدر') : f1(row.cb) + ' g'],
-          ['Fat', row.f == null ? 'not sourced' : f1(row.f) + ' g']]) +
-        '<div class="findentry"><div><label class="field" for="famt">How much</label>' +
+          [lbA('Fat', '\u062f\u0647\u0648\u0646'), row.f == null ? lbA('not sourced', '\u0645\u0634 \u0645\u062a\u0633\u062c\u0644') : f1(row.f) + ' g']]) +
+        '<div class="findentry"><div><label class="field" for="famt">' + esc(lbA('How much', '\u0642\u062f \u0625\u064a\u0647')) + '</label>' +
         '<input id="famt" type="number" inputmode="decimal" step="any" value="' + esc(findAmt) + '"></div>' +
-        '<div><label class="field" for="funit">In</label><select id="funit">' + findUnitOpts(row, unit) + '</select></div></div>' +
+        '<div><label class="field" for="funit">' + esc(lbA('In', '\u0628\u0627\u0644\u0640')) + '</label><select id="funit">' + findUnitOpts(row, unit) + '</select></div></div>' +
         (unit === 'piece' && !findPiece(row)
           ? '<div class="findentry"><div><label class="field" for="fpiece">Grams in one piece</label>' +
             '<input id="fpiece" type="number" inputmode="decimal" step="any" value="' + esc(state.pieceW && state.pieceW[row.n] || '') + '"></div></div>' +
             '<p class="cap">A piece needs a weight. Type what one weighs, from the label or your own scale, and it is kept for next time.</p>'
           : '') +
         '<div id="findmath">' + findMathHTML() + '</div>' +
-        '<button type="button" class="primary" data-findadd="1">Add to today</button>' +
+        '<button type="button" class="primary" data-findadd="1">' + esc(lbA('Add to today', '\u0636\u064a\u0641\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629')) + '</button>' +
         (row.mine
           ? '<div class="labactions">' + (labDelAsk
               ? '<p class="cap">Delete <b>' + esc(window.lbFoodDisp ? lbFoodDisp(row.n) : row.n) + '</b> from your products? Anything you already logged with it keeps the numbers it was logged with.</p>' +
@@ -12256,7 +12315,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       : '<div class="restpill idle" id="restPill"><span class="dot"></span>' + esc(S('tr.norest', 'No rest running')) + '</div>';
     // Reps in reserve is printed only when the plan states a number: "as the file has it" was the
     // app talking about its own source instead of telling him what to do.
-    var factsR = [[S('tr.focus', 'Focus'), tr.focus], [S('tr.sets', 'Working sets'), String(tr.sets)],
+    var factsR = [[S('tr.focus', 'Focus'), lbMuscles(tr.focus)], [S('tr.sets', 'Working sets'), String(tr.sets)],
       [S('tr.time', 'Time'), tr.minutes + ' min']];
     if (tr.rir && tr.rir !== 'as the file has it') factsR.push([S('tr.rir', 'Reps in reserve'), tr.rir]);
     h += facts(factsR);
@@ -12322,10 +12381,10 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
         h += '<button type="button" class="chip is-rest" dir="ltr" disabled aria-disabled="true">' + esc(chipDay(x.wd) + ' \u00b7 ' + S('tr.restword', 'Rest')) + '</button>';
       } else if (!x.key) {
         // A training day whose split the app has no movements for: named, not clickable, never called Rest.
-        h += '<button type="button" class="chip is-rest" dir="ltr" disabled aria-disabled="true">' + esc(chipDay(x.wd) + ' \u00b7 ' + x.name) + '</button>';
+        h += '<button type="button" class="chip is-rest" dir="ltr" disabled aria-disabled="true">' + esc(chipDay(x.wd) + ' \u00b7 ' + (window.lbSessionName ? lbSessionName(x.name) : x.name)) + '</button>';
       } else {
         h += '<button type="button" class="chip' + (x.key === trainPick ? ' is-on' : '') + '" dir="ltr" data-pick="' + esc(x.key) + '">' +
-          esc(x.wd ? chipDay(x.wd) + ' \u00b7 ' + x.name : x.name) + '</button>';
+          esc(x.wd ? chipDay(x.wd) + ' \u00b7 ' + (window.lbSessionName ? lbSessionName(x.name) : x.name) : (window.lbSessionName ? lbSessionName(x.name) : x.name)) + '</button>';
       }
     });
     h += '</div>';
@@ -12388,10 +12447,20 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
   // The splits this app actually carries, reachable from the first run as well as from the page.
   try { window.lbSplitLib = LIB; } catch (e) {}
 
+  // The muscles a session works, in the page's language. They are the last words on the splits page
+  // that an Arabic reader still met in English.
+  var MUS_AR = { chest: '\u0635\u062f\u0631', shoulders: '\u0643\u062a\u0627\u0641', triceps: '\u062a\u0631\u0627\u064a',
+    back: '\u0638\u0647\u0631', biceps: '\u0628\u0627\u064a', quads: '\u0641\u062e\u0630 \u0623\u0645\u0627\u0645\u064a',
+    hamstrings: '\u0641\u062e\u0630 \u062e\u0644\u0641\u064a', glutes: '\u0637\u064a\u0632', calves: '\u0633\u0645\u0627\u0646\u0629',
+    abs: '\u0628\u0637\u0646', 'rear delts': '\u0643\u062a\u0641 \u062e\u0644\u0641\u064a', forearms: '\u0633\u0627\u0639\u062f' };
   function focusOf(tr) {
     var f = String(tr.focus || '');
     var pre = String(tr.name || '') + ' \u00b7 ';
-    return f.indexOf(pre) === 0 ? f.slice(pre.length) : f;
+    if (f.indexOf(pre) === 0) f = f.slice(pre.length);
+    if (!lbIsAr()) return f;
+    return f.split(/\s*\u00b7\s*/).map(function (w) {
+      return MUS_AR[String(w).trim().toLowerCase()] || w;
+    }).join(' \u00b7 ');
   }
 
   window.viewSplitsPage = function () {
@@ -12410,7 +12479,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     }
     h +=
       (applied ? '<div class="note"><b>' + esc(applied.name) + lbA(' is on ', ' شغال على ') + esc(applied.planName) + '</b>' +
-        (applied.week ? lbA('Training days: ', 'أيام التمرين: ') + esc(lbDayNames(applied.week).join('، ')) + '. ' : '') +
+        (applied.week ? lbA('Training days: ', 'أيام التمرين: ') + esc(lbDayNames(applied.week).join(lbSep())) + '. ' : '') +
         (applied.why ? esc(applied.why) + ' ' : '') +
         lbA('The plan\u2019s meals, targets and food are untouched. Every day can still be changed on the plan page.', 'أكل الخطة وأهدافها والأكل بتاعها مش متغيرين. كل يوم لسه يتغير من صفحة الخطة.') + '</div>' : '');
     // Before he changes anything, the plan's own sequence IS the current one: keep it now so the card
@@ -12434,7 +12503,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (origin) {
       h += '<div class="splitcard origin"><p class="label">' + lbA('The plan\u2019s own split', 'تقسيم الخطة نفسه') + '</p><h3>' + esc(origin.planName) + '</h3>' +
         '<p class="cap">' + lbA('This is the split ' + esc(origin.planName) + ' came with: ' + esc(origin.days.join(', ')) + ', in that order on its training days. ' +
-        'It is kept exactly as it was, so putting it back restores the same sequence rather than rebuilding one.', 'ده التقسيم اللي ' + esc(origin.planName) + ' جت بيه: ' + esc(origin.days.join('، ')) + '، بالترتيب ده على أيام تمرينها. محفوظ زي ما هو بالظبط، فإرجاعه بيرجّع نفس الترتيب مش بيبني واحد جديد.') + '</p>' +
+        'It is kept exactly as it was, so putting it back restores the same sequence rather than rebuilding one.', 'ده التقسيم اللي ' + esc(origin.planName) + ' جت بيه: ' + esc(origin.days.join(lbSep())) + '، بالترتيب ده على أيام تمرينها. محفوظ زي ما هو بالظبط، فإرجاعه بيرجّع نفس الترتيب مش بيبني واحد جديد.') + '</p>' +
         (onOrigin
           ? '<div class="btnrow"><button type="button" class="mini is-applied" disabled aria-disabled="true">' + lbA('In use on ' + esc(origin.planName), 'شغال على ' + esc(origin.planName)) + '</button></div>'
           : '<div class="btnrow"><button type="button" class="primary" data-origsplit="1">' + lbA('Put the plan\u2019s own split back', 'رجّع تقسيم الخطة نفسه') + '</button></div>') +
@@ -12444,16 +12513,16 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
       var keys = s.days.map(function (n) { return { n: n, k: sessionKey(n) || '' }; }).filter(function (x) { return x.k; });
       if (!keys.length) return;
       var sets = keys.reduce(function (a, x) { return a + (Number((PLAN.training[x.k] || {}).sets) || 0); }, 0);
-      h += '<div class="splitcard"><p class="label">' + keys.length + lbA((keys.length === 1 ? ' session' : ' sessions'), (keys.length === 1 ? ' حصة' : ' حصص')) + ' \u00b7 ' + sets + lbA(' working sets', ' مجموعة شغل') + '</p><h3>' + esc(s.name) + '</h3>' +
+      h += '<div class="splitcard"><p class="label">' + keys.length + lbA((keys.length === 1 ? ' session' : ' sessions'), (keys.length === 1 ? ' حصة' : ' حصص')) + ' \u00b7 ' + sets + lbA(' working sets', ' مجموعة شغل') + '</p><h3>' + esc(window.lbSessionName ? lbSessionName(s.name) : s.name) + '</h3>' +
         '<p class="cap">' + esc(lbA(s.note, s.noteAr || s.note)) + '</p><ul class="splitdays">' +
         keys.map(function (x) {
           var tr = PLAN.training[x.k] || { name: x.n, focus: '', moves_count: 0, sets: 0 };
-          return '<li><a class="splitlink" href="#train/' + esc(x.k) + '" data-pick="' + esc(x.k) + '">' + esc(tr.name) + '</a>' +
+          return '<li><a class="splitlink" href="#train/' + esc(x.k) + '" data-pick="' + esc(x.k) + '">' + esc(window.lbSessionName ? lbSessionName(tr.name) : tr.name) + '</a>' +
             '<span class="cap">' + esc(focusOf(tr)) + ' \u00b7 ' + tr.moves_count + lbA(' moves', ' تمرين') + ' \u00b7 ' + tr.sets + lbA(' sets', ' مجموعة') + '</span></li>';
         }).join('') + '</ul>' +
         (s.week
-          ? '<p class="cap"><b>' + lbA('Days:', 'الأيام:') + '</b> ' + esc(lbDayNames(s.week).join('، ')) + ' \u00b7 <b>' + lbA('Rest:', 'الراحة:') + '</b> ' +
-            esc(lbDayNames(['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].filter(function (d) { return s.week.indexOf(d) < 0; })).join('، ')) + '</p>'
+          ? '<p class="cap"><b>' + lbA('Days:', 'الأيام:') + '</b> ' + esc(lbDayNames(s.week).join(lbSep())) + ' \u00b7 <b>' + lbA('Rest:', 'الراحة:') + '</b> ' +
+            esc(lbDayNames(['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].filter(function (d) { return s.week.indexOf(d) < 0; })).join(lbSep())) + '</p>'
           : '<p class="cap"><b>' + lbA('Days:', 'الأيام:') + '</b> ' + lbA('the ones you tick on the plan page.', 'اللي بتعلمها في صفحة الخطة.') + '</p>') +
         '<p class="cap why">' + esc(lbA(s.why, s.whyAr || s.why)) + '</p>' +
         (applied && applied.name === s.name
@@ -12636,8 +12705,7 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
     if (!pickRows.length) { box.innerHTML = '<p class="cap">Nothing matches. A food that is not in the table has to come in from its own label on the Find page.</p>'; return; }
     box.innerHTML = '<ul class="picklist">' + pickRows.map(function (r, i) {
       return '<li><button type="button" class="pickrow" data-pickrow="' + i + '">' +
-        '<span class="fn">' + esc(window.lbFoodDisp ? lbFoodDisp(r.n) : r.n) + '</span>' +
-        (r.a ? '<span class="fa" dir="rtl" lang="ar">' + esc(r.a) + '</span>' : '') +
+        '<span class="fn">' + esc(window.lbName ? lbName(r.n, r.a) : (r.a || r.n)) + '</span>' +
         // The figures are one left-to-right run of their own: a row that carries an Arabic name used
         // to flip the direction of this line and push the calorie count to the far end.
         '<span class="fm" dir="ltr">\u2066' + (r.k == null ? 'no calories sourced' : Math.round(r.k) + ' kcal') + ' \u00b7 ' +
@@ -14280,6 +14348,37 @@ window.lbMoveBlock = function (m, t, w, done, isToday) {
 })();
 
 window.ZIAD_WEEKS = [{"w": 1, "ar": "الأسبوع الأول", "kcal": 1722, "protein": 172, "carbs": 124, "fat": 61, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cucumber", "ar": "خيار", "g": 100}, {"n": "Carrot", "ar": "جزر", "g": 50}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}]}], "notes": ["The green apple in meal 3 has no weight on the page (the photo shows a whole apple)."]}, {"w": 2, "ar": "الأسبوع الثاني", "kcal": 1604, "protein": 168, "carbs": 160, "fat": 32, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page.", "The 10 g in meal 2 says only \"زبدة\" (butter); other weeks say بلدي (baladi)."]}, {"w": 3, "ar": "الأسبوع الثالث", "kcal": 1806, "protein": 155, "carbs": 104, "fat": 71, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 300}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 5}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة مشوية", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["The pear in meal 3 has no weight on the page."]}, {"w": 4, "ar": "الأسبوع الرابع", "kcal": 1700, "protein": 145, "carbs": 98, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["زيادي لايت 80 g is not in the Egyptian table or the brand list, so it is carried with no figures until a label is read.", "The green apple in meal 3 has no weight on the page."]}, {"w": 5, "ar": "الأسبوع الخامس", "kcal": 1668, "protein": 172, "carbs": 118, "fat": 58, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Celery", "ar": "كرفس", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 100}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["Meal 3 says only \"كبدة\" (liver) with no animal named; I read it as chicken liver, which is what week 1 names.", "The green apple in meal 3 has no weight on the page."]}, {"w": 6, "ar": "الأسبوع السادس", "kcal": 1620, "protein": 161, "carbs": 169, "fat": 37, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Tomato", "ar": "طماطم", "g": 100}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 5}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["Meal 3 says \"خس او خيار\" — 100 g of lettuce OR cucumber, a choice the page leaves open; it is carried as lettuce.", "The green apple in meal 3 has no weight on the page."]}, {"w": 7, "ar": "الأسبوع السابع", "kcal": 1712, "protein": 150, "carbs": 144, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 100}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}, {"n": "Light white cheese (zyadi)", "ar": "زيادي لايت", "g": 80}]}], "notes": ["Meal 1 and meal 3 say \"خس او خيار\" — lettuce OR cucumber, a choice; carried as lettuce.", "The grilled fish has no species on the page.", "زيادي لايت 80 g has no figures in either table.", "The green apple has no weight on the page."]}, {"w": 8, "ar": "الأسبوع الثامن", "kcal": 1696, "protein": 150, "carbs": 102, "fat": 65, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Butter, baladi", "ar": "زبدة بلدي", "g": 10}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Celery", "ar": "كرفس", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Chicken breast", "ar": "صدور فراخ", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Pear", "ar": "كمثري", "q": "one pear — the file gives no weight"}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The pear in meal 3 has no weight on the page."]}, {"w": 9, "ar": "الأسبوع التاسع", "kcal": 1600, "protein": 158, "carbs": 119, "fat": 56, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 40}, {"n": "Cucumber", "ar": "خيار", "g": 200}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}]}, {"slot": "Meal 3", "items": [{"n": "Chicken liver", "ar": "كبدة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["Meal 3 says only \"كبدة\" (liver); read as chicken liver.", "The green apple in meal 3 has no weight on the page."]}, {"w": 10, "ar": "الأسبوع العاشر", "kcal": 1600, "protein": 169, "carbs": 121, "fat": 50, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 300}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 200}, {"n": "Broccoli", "ar": "بروكلي", "g": 200}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}]}, {"slot": "Meal 3", "items": [{"n": "Lean beef", "ar": "لحمة", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["The green apple in meal 3 has no weight on the page."]}, {"w": 11, "ar": "الأسبوع الحادي عشر", "kcal": 1610, "protein": 173, "carbs": 152, "fat": 34, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 150}, {"n": "Bell pepper, green", "ar": "فلفل رومي", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك سلمون / بوري / بلطي", "g": 350}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Zucchini", "ar": "كوسة", "g": 200}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}, {"n": "Bell pepper, green", "ar": "فلفل", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["Meal 2 names the fish as \"سلمون / بوري / بلطي\" — salmon, mullet or tilapia, a choice; carried as mullet.", "Meal 2 says only \"فلفل\" (pepper); carried as green bell pepper.", "The green apple in meal 3 has no weight on the page."]}, {"w": 12, "ar": "الأسبوع الثاني عشر", "kcal": 1685, "protein": 141, "carbs": 97, "fat": 66, "meals": [{"slot": "Meal 1", "items": [{"n": "Egg white", "ar": "بياض بيض", "g": 100}, {"n": "Lettuce, romaine", "ar": "خس او خيار", "g": 100}, {"n": "Cottage cheese", "ar": "جبنة قريش", "g": 100}, {"n": "Milk, skim", "ar": "حليب خالي الدسم", "g": 200, "unit": "ml"}]}, {"slot": "Meal 2", "items": [{"n": "Mullet, striped", "ar": "سمك مشوي", "g": 300}, {"n": "Olive oil", "ar": "زيت زيتون", "g": 10}, {"n": "Bell pepper, red", "ar": "فلفل ألوان", "g": 200}, {"n": "Rice, cooked", "ar": "ارز مسلوق", "g": 150}, {"n": "Mixed nuts, oil roasted", "ar": "مكسرات مشكل", "g": 20}, {"n": "Banana", "ar": "موز", "g": 200}]}, {"slot": "Meal 3", "items": [{"n": "Tuna, canned in water", "ar": "تونة دايت", "g": 150}, {"n": "Tomato", "ar": "طماطم", "g": 100}, {"n": "Apple", "ar": "تفاحة خضراء", "g": 182, "est": 1}]}], "notes": ["Meal 1 says \"خس او خيار\" — lettuce OR cucumber; carried as lettuce.", "The grilled fish has no species on the page.", "The green apple in meal 3 has no weight on the page."]}];
+/* Whose plan is this? The Cutting plan and its weekly adjustments below are Ahmed's own: his coach's
+   plan, his weights, his dates. They are kept so his account keeps working exactly as it does, and
+   every surface that would print them asks this first, so a new account never meets any of it. */
+window.lbFreshDay = function () {
+  try {
+    var tk = (window.lbTodayKey ? window.lbTodayKey() : null);
+    var st = state || {};
+    function anyBefore(o) {
+      if (!o) return false;
+      return Object.keys(o).some(function (k) {
+        if (tk && k > tk) return false;
+        var v = o[k];
+        return v && (!Array.isArray(v) || v.length);
+      });
+    }
+    if (anyBefore(st.checks) || anyBefore(st.work) || anyBefore(st.eats) ||
+        anyBefore(st.meas) || anyBefore(st.sleep) || anyBefore(st.skips)) return false;
+    if (st.activePlanId) return false;
+    return true;
+  } catch (e) { return false; }
+};
+window.lbOwnsHisPlan = function () {
+  try {
+    var st = state || {};
+    if (st.activePlanId === 'ziad-plan') return true;
+    if ((st.customPlans || []).some(function (p) { return p && p.id === 'ziad-plan'; })) return true;
+    if ((st.planRecords || []).some(function (r) { return r && r.id === 'ziad-plan'; })) return true;
+  } catch (e) {}
+  return false;
+};
+
 
 /* ---- the coach's calendar: the plan he runs from Sat 12 Dec 2026 to Thu 7 Jan 2027 ----
    He trains two days, then rests, then trains two, then rests. The sessions run in his own order
@@ -20064,7 +20163,7 @@ window.LB_NUTRITION = {
     var txt = g == null ? DASH : g1(g);
     var zero = (g != null && Math.round(g * 10) === 0);
     return '<div class="fc-row">' +
-      '<div class="fc-top"><span class="fc-nm">' + esc(L(en, ar)) + '<i>' + esc(L(ar, en)) + '</i></span>' +
+      '<div class="fc-top"><span class="fc-nm">' + esc(window.lbName ? lbName(en, ar) : L(en, ar)) + '</span>' +
       '<span class="fc-vl' + (g == null || zero ? ' is-zero' : '') + '" dir="ltr">' + esc(txt) + (g == null ? '' : ' ' + esc(L('g', 'جم'))) + '</span></div>' +
       '<div class="fc-track"><i class="fc-fill ' + cls + '" style="width:' + w.toFixed(1) + '%"></i></div></div>';
   }
@@ -21227,10 +21326,10 @@ window.LB_NUTRITION = {
     var h = '<div class="lgreceipt" dir="' + (rtl ? 'rtl' : 'ltr') + '"><p class="lgrtitle">' + LB('rec.title') + '</p>';
     L.meals.forEach(function (mL) {
       if (!mL.lines.length) return;
-      h += '<div class="lgrgrp"><p class="lgrname">' + esc(mL.title) + '</p><div class="lgrt">' + rcHead(LB('rec.item'));
+      h += '<div class="lgrgrp"><p class="lgrname">' + esc(lbSlotName(mL.title)) + '</p><div class="lgrt">' + rcHead(LB('rec.item'));
       mL.lines.forEach(function (l) { h += rcRow(l, dk); });
       h += rcSum(LB('rec.meal'), mL.eaten) + '</div>';
-      h += '<p class="lgreq">' + LBf('rec.mealeq', { a: esc(mL.title), r: r0(mL.req.k), e: r0(mL.eaten.k), l: r0(mL.rem.k),
+      h += '<p class="lgreq">' + LBf('rec.mealeq', { a: esc(lbSlotName(mL.title)), r: r0(mL.req.k), e: r0(mL.eaten.k), l: r0(mL.rem.k),
         p: r1(mL.eaten.p), tp: r1(mL.req.p) }) + '</p></div>';
     });
     // every line that counts towards eaten, in one block: the plan items marked eaten, the
@@ -22128,7 +22227,11 @@ window.LB_NUTRITION = {
   function stamp() {
     var el = document.getElementById('buildstamp');
     if (!el || !window.LBf) return;
-    var v = el.getAttribute('data-v') || '', d = el.getAttribute('data-d') || '', tm = el.getAttribute('data-t') || '';
+    // One build constant, written once by the build. The attributes below it are only a fallback:
+    // data-t drifted from the date the build was actually made, so the footer printed a time that
+    // was not the build's.
+    var B = window.LB_BUILD || {};
+    var v = B.v || el.getAttribute('data-v') || '', d = B.d || el.getAttribute('data-d') || '', tm = B.t || el.getAttribute('data-t') || '';
     if (tm) d = d + (window.LB_LANG && LB_LANG() === 'ar' ? '\u060c ' : ', ') + tm;
     if (window.LB_LANG && LB_LANG() === 'ar') {
       var ARMO = { Jan:'\u064a\u0646\u0627\u064a\u0631', Feb:'\u0641\u0628\u0631\u0627\u064a\u0631', Mar:'\u0645\u0627\u0631\u0633', Apr:'\u0623\u0628\u0631\u064a\u0644', May:'\u0645\u0627\u064a\u0648', Jun:'\u064a\u0648\u0646\u064a\u0648', Jul:'\u064a\u0648\u0644\u064a\u0648', Aug:'\u0623\u063a\u0633\u0637\u0633', Sep:'\u0633\u0628\u062a\u0645\u0628\u0631', Oct:'\u0623\u0643\u062a\u0648\u0628\u0631', Nov:'\u0646\u0648\u0641\u0645\u0628\u0631', Dec:'\u062f\u064a\u0633\u0645\u0628\u0631' };
@@ -24176,7 +24279,21 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   }
 
   window.lbDietReapply = function () {
-    var days = ownDays(); if (!days.length) return;
+    // A system cannot be drawn without numbers to draw it from. Applying one before the person has
+    // given a height and a weight scaled every meal to a null target, which emptied the food: the
+    // plan looked wiped. Nothing is applied until there is a figure to apply.
+    try {
+      var a0 = state && state.dietApplied;
+      if (a0) {
+        var tg0 = window.lbDietTargets ? window.lbDietTargets(a0.base || a0.key) : null;
+        if (!tg0 || tg0.train == null || tg0.train.k == null) return;
+      }
+    } catch (e0) {}
+    var days = ownDays();
+    // No own days to draw on means there is nothing to draw the system over. Returning here is the
+    // difference between "nothing to do" and an empty plan: mapping over an empty list and pointing
+    // the views at it wiped the day's food and left 0 kcal on every meal.
+    if (!days.length) return;
     var a = state.dietApplied;
     if (!a) {
       if (PLAN.days !== days) PLAN.days = days;     // the views read the plan's own list again
@@ -24212,6 +24329,9 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
 
   function applyDiet(key) {
     var r = rowOf(key); if (!r) return;
+    // A system with no numbers behind it is recorded but never drawn: scaleMenuDay refuses a null
+    // target, so the plan keeps its own food and figures until the person gives a height and a weight.
+
     state.dietApplied = { key: key, base: r.base, en: r.en, ar: r.ar, f: r.f, planName: planName(), at: Date.now(),
       days: r.days ? r.days : null };
     window.lbDietReapply();
@@ -24277,6 +24397,12 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     var p = window.lbDietProfile ? window.lbDietProfile() : { sex: 'm', activity: 'moderate' };
     var bmr = window.lbDietBMR ? window.lbDietBMR(p) : null;
     var auto = window.lbDietMaintain ? window.lbDietMaintain(p) : null;
+    // The card shows the live number, not the raw field: a profile nobody typed a figure into holds 0
+    // there, and "maintenance 0 kcal" beside a formula figure of 2,809 is the same two-readers
+    // disagreement the rest of this page was fixed for.
+    var live = null;
+    try { live = window.lbNumbers ? window.lbNumbers().maintain : null; } catch (e) { live = null; }
+    if (live == null || !Number(live)) live = (Number(p.maintain) || auto || null);
     var acts = [['sedentary', T('Sedentary', '\u0642\u0639\u062f\u064a')], ['light', T('Light', '\u062e\u0641\u064a\u0641')],
       ['moderate', T('Moderate', '\u0645\u062a\u0648\u0633\u0637')], ['active', T('Active', '\u0646\u0634\u064a\u0637')], ['very', T('Very active', '\u0646\u0634\u064a\u0637 \u062c\u062f\u0627')]];
     var h = '<div class="dietsec"><p class="label">' + T('Your numbers', '\u0623\u0631\u0642\u0627\u0645\u0643') + '</p><h2>' +
@@ -24293,10 +24419,10 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
       '<label for="dp-act"><span>' + T('Activity', '\u0627\u0644\u0646\u0634\u0627\u0637') + '</span><select id="dp-act">' +
         acts.map(function (x) { return '<option value="' + x[0] + '"' + (p.activity === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') +
       '</select></label>' +
-      fieldHTML('dp-main', T('Maintenance, kcal', '\u0627\u0644\u0635\u0631\u0641\u060c \u0643\u0627\u0644\u0648\u0631\u064a'), p.maintain, '') +
+      fieldHTML('dp-main', T('Maintenance, kcal', '\u0627\u0644\u0635\u0631\u0641\u060c \u0643\u0627\u0644\u0648\u0631\u064a'), live, '') +
       '</div>' +
-      '<p class="cap">' + T('BMR ' + N(Math.round(bmr)) + ' kcal from your height, weight, age and sex; maintenance ' + lbNum(Number(p.maintain).toLocaleString('en-US')) + ' kcal (the formula gives ' + lbNum(Number(auto).toLocaleString('en-US')) + ' at this activity). The systems work from the day of the plan you are running; maintenance is what they fall back to when no plan is running, and you can type your own.',
-        '\u0627\u0644\u062d\u0631\u0642 \u0627\u0644\u0623\u0633\u0627\u0633\u064a ' + (bmr == null ? '\u2014' : N(bmr)) + ' \u0643\u0627\u0644\u0648\u0631\u064a \u0645\u0646 \u0637\u0648\u0644\u0643 \u0648\u0648\u0632\u0646\u0643 \u0648\u0639\u0645\u0631\u0643\u060c \u0648\u0627\u0644\u0635\u0631\u0641 ' + NN(p.maintain) + ' \u0643\u0627\u0644\u0648\u0631\u064a (\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 \u0628\u062a\u062f\u064a ' + NN(auto) + ' \u0639\u0644\u0649 \u0627\u0644\u0646\u0634\u0627\u0637 \u062f\u0647). \u0627\u0644\u0623\u0646\u0638\u0645\u0629 \u0628\u062a\u0634\u062a\u063a\u0644 \u0645\u0646 \u0631\u0642\u0645 \u0627\u0644\u0635\u0631\u0641\u060c \u0648\u062a\u0642\u062f\u0631 \u062a\u0643\u062a\u0628 \u0631\u0642\u0645\u0643.') + '</p>' +
+      '<p class="cap">' + T('BMR ' + N(Math.round(bmr)) + ' kcal from your height, weight, age and sex; maintenance ' + lbNum(Number(live).toLocaleString('en-US')) + ' kcal (the formula gives ' + lbNum(Number(auto).toLocaleString('en-US')) + ' at ' + window.lbActWord(p.activity) + ' activity). The systems work from the day of the plan you are running; maintenance is what they fall back to when no plan is running, and you can type your own.',
+        '\u0627\u0644\u062d\u0631\u0642 \u0627\u0644\u0623\u0633\u0627\u0633\u064a ' + (bmr == null ? '\u2014' : N(bmr)) + ' \u0643\u0627\u0644\u0648\u0631\u064a \u0645\u0646 \u0637\u0648\u0644\u0643 \u0648\u0648\u0632\u0646\u0643 \u0648\u0639\u0645\u0631\u0643\u060c \u0648\u0627\u0644\u0635\u0631\u0641 ' + NN(live) + ' \u0643\u0627\u0644\u0648\u0631\u064a (\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 \u0628\u062a\u062f\u064a ' + NN(auto) + ' \u0639\u0644\u0649 \u0646\u0634\u0627\u0637 ' + window.lbActWord(p.activity, 1) + '). \u0627\u0644\u0623\u0646\u0638\u0645\u0629 \u0628\u062a\u0634\u062a\u063a\u0644 \u0645\u0646 \u0631\u0642\u0645 \u0627\u0644\u0635\u0631\u0641\u060c \u0648\u062a\u0642\u062f\u0631 \u062a\u0643\u062a\u0628 \u0631\u0642\u0645\u0643.') + '</p>' +
       '<div class="btnrow"><button type="button" class="primary" data-dietpsave="1">' + T('Save my numbers', '\u0627\u062d\u0641\u0637 \u0623\u0631\u0642\u0627\u0645\u064a') + '</button>' +
       '<button type="button" class="mini" data-dietpauto="1">' + T('Work out maintenance for me', '\u0627\u062d\u0633\u0628 \u0627\u0644\u0635\u0631\u0641 \u0644\u064a\u0627') + '</button></div></div>';
     return h;
@@ -24794,6 +24920,10 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
     lean:     { avg: 1.0000, add: 150, train: 1.020408, rest: 0.944822, proteinPerKg: 2.1433 }
   };
   var ACTIVITY = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very: 1.9 };
+  // The activity in words, so a figure the formula worked out can say which activity it used.
+  var ACT_NAMES = { sedentary: ['sedentary', '\u0642\u0644\u064a\u0644 \u0627\u0644\u062d\u0631\u0643\u0629'], light: ['light', '\u062e\u0641\u064a\u0641'],
+    moderate: ['moderate', '\u0645\u062a\u0648\u0633\u0637'], active: ['active', '\u0646\u0634\u064a\u0637'], very: ['very active', '\u0646\u0634\u064a\u0637 \u062c\u062f\u0627\u064b'] };
+  window.lbActWord = function (id, arOut) { var a = ACT_NAMES[id] || ACT_NAMES.moderate; return arOut ? a[1] : a[0]; };
   var PROFILE_DEFAULT = { sex: 'm', activity: 'moderate' };
   // The systems this app actually carries, so a step that lists them lists the real set.
   window.lbDietSystems = function () { return Object.keys(RULES); };
@@ -24868,6 +24998,9 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   // cannot reach its protein at the chosen calories says so instead of quietly under-delivering.
   function proteinFood(it) { return it.k > 0 ? (it.p / it.k * 100) >= 5 : it.p > 0; }
   function scaleMenuDay(mday, tK, tP) {
+    // No target, no scaling. A null target used to scale every item to zero and the plan read as
+    // wiped: the meals were all there, each of them 0 kcal.
+    if (tK == null || !isFinite(Number(tK)) || Number(tK) <= 0) return mday;
     var targetK = tK, targetP = tP;
     var all = [];
     (mday.meals || []).forEach(function (m) { (m.items || []).forEach(function (it) { all.push(it); }); });
@@ -25374,15 +25507,18 @@ sheetEn: ['The same day, fewer calories.', 'The day as written, less the deficit
   };
 
   window.lbQtyCard = function () {
+    // His own plan's per-day gram adjustments. A different account has no such days, so the card is
+    // not drawn at all rather than offering a button that would change nothing.
+    try { if (!window.lbOwnsHisPlan || !window.lbOwnsHisPlan()) return ''; } catch (e0) { return ''; }
     var on = window.lbQtyOn();
     return '<div class="pcard lbqty" id="lbqtycard"><div class="lbh"><span class="lbl">' +
       esc(T('Adjusted quantities', '\u0643\u0645\u064a\u0627\u062a \u0645\u0639\u062f\u0651\u0644\u0629')) + '</span></div>' +
-      '<p class="cap">' + esc(T('The targets stay as the plan declares them. This weighs the plan\u2019s own foods so each day reaches 1,600 kcal, 169 g protein, 121 g carbs and 50 g fat, with one cup of Greek yoghurt, an egg where it helps and chicken for the rest. Nothing is removed and no target moves.',
+      '<p class="cap">' + esc(T('The targets stay as the plan declares them. This weighs the plan\u2019s own foods so each day reaches the plan\u2019s own calories and protein, with one cup of Greek yoghurt, an egg where it helps and chicken for the rest. Nothing is removed and no target moves.',
         '\u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u0632\u064a \u0645\u0627 \u0627\u0644\u062e\u0637\u0629 \u0628\u062a\u0642\u0648\u0644. \u062f\u0647 \u0628\u064a\u0639\u062f\u0651\u0644 \u0648\u0632\u0646 \u0623\u0643\u0644 \u0627\u0644\u062e\u0637\u0629 \u0646\u0641\u0633\u0647 \u0639\u0634\u0627\u0646 \u0643\u0644 \u064a\u0648\u0645 \u064a\u0648\u0635\u0644 1,600 \u0633\u0639\u0631\u0629 \u0648 169 \u062c\u0645 \u0628\u0631\u0648\u062a\u064a\u0646 \u0648 121 \u0643\u0627\u0631\u0628 \u0648 50 \u062f\u0647\u0648\u0646\u060c \u0628\u0643\u0648\u0628 \u0632\u0628\u0627\u062f\u064a \u064a\u0648\u0646\u0627\u0646\u064a \u0648\u0628\u064a\u0636\u0629 \u0644\u0648 \u0644\u0632\u0645 \u0648\u0641\u0631\u0627\u062e \u0644\u0644\u0628\u0627\u0642\u064a. \u0645\u0641\u064a\u0634 \u0635\u0646\u0641 \u0628\u064a\u062a\u0634\u0627\u0644 \u0648\u0645\u0641\u064a\u0634 \u0647\u062f\u0641 \u0628\u064a\u062a\u062d\u0631\u0643.')) + '</p>' +
       '<div class="btnrow">' + (on
         ? '<button type="button" class="primary" data-lbqty="revert">' + esc(T('Back to the original grams', '\u0631\u062c\u0648\u0639 \u0644\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0623\u0635\u0644\u064a\u0629')) + '</button>'
         : '<button type="button" class="primary" data-lbqty="apply">' + esc(T('Use the adjusted grams', '\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0645\u0639\u062f\u0651\u0644\u0629')) + '</button>') +
-      '</div><p class="cap">' + esc(on ? T('On now. The original grams are kept.', '\u0645\u062a\u0641\u0639\u0651\u0644\u0629 \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u0645\u062d\u0641\u0648\u0638\u0629.') : T('Off. The plan is as Ziad wrote it.', '\u0645\u0637\u0641\u064a\u0629. \u0627\u0644\u062e\u0637\u0629 \u0632\u064a \u0645\u0627 \u0632\u064a\u0627\u062f \u0643\u062a\u0628\u0647\u0627.')) + '</p></div>';
+      '</div><p class="cap">' + esc(on ? T('On now. The original grams are kept.', '\u0645\u062a\u0641\u0639\u0651\u0644\u0629 \u062f\u0644\u0648\u0642\u062a\u064a. \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0627\u0644\u0623\u0635\u0644\u064a\u0629 \u0645\u062d\u0641\u0648\u0638\u0629.') : T('Off. The plan is as it was written.', '\u0645\u0637\u0641\u064a\u0629. \u0627\u0644\u062e\u0637\u0629 \u0632\u064a \u0645\u0627 \u0627\u062a\u0643\u062a\u0628\u062a.')) + '</p></div>';
   };
 
   document.addEventListener('click', function (e) {
@@ -26662,7 +26798,7 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (!restOf(nm)) {
         var anchor = '<p class="label">';
         var bar = '<div class="swaptop"><button type="button" class="mini" data-swapopen="1">' + esc(T('Swap this session', '\u0628\u062f\u0651\u0644 \u0627\u0644\u062a\u0645\u0631\u064a\u0646')) + '</button>' +
-          '<span class="cap">' + esc(nm) + '</span></div>' + undoBar();
+          '<span class="cap">' + esc(window.lbSessionName ? lbSessionName(nm) : nm) + '</span></div>' + undoBar();
         var at = h.indexOf(anchor);
         if (at > -1) h = h.slice(0, at) + bar + h.slice(at);
       }
@@ -28580,7 +28716,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // Three steps, in his order: the profile form (drawn by showAcctProfile, counted here as step 1),
   // then the diet plan, then the training plan. The old profile, calendar and goal steps are gone:
   // the form asks the profile, and the diet choice carries the aim.
-  var IDS = ['diet', 'splits'];
+  // The profile is the first step again. It was dropped from this list while the form stayed in the
+  // file, so every new account was handed a plan built on defaults instead of its own height, weight,
+  // age and sex. The wizard already knows how to draw it and how to count it.
+  var IDS = ['profile', 'diet', 'splits'];
 
   // ---- accounts ----
   // The account system is not built and this flag is off. The place it will occupy is in the page from
@@ -28595,7 +28734,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
   // One flow, one total. The profile screen is the first step only when the profile is missing, and
   // the wizard's own steps follow it. Before this, the account form printed a hardcoded "1 of 3" while
   // the wizard computed its own total, so the same flow read 1 of 3, then 1 of 2, then 2 of 2.
-  function stepOffNow() { return profComplete() ? 0 : 1; }
+  // The details screen is in IDS now, so it is counted there and not as an offset on top of it.
+  // The offset used to add a step for the profile and then the profile was dropped from IDS, which
+  // is how a two-step flow could print "Step 2 of 2" on its first screen.
+  function stepOffNow() { return 0; }
   function stepsTotalNow() { return stepOffNow() + IDS.length; }
   // The flow's length is frozen the moment the profile screen is shown, and every later screen reads
   // that stored number. Computing it live from profComplete() made the total shrink from 3 to 2 the
@@ -29239,6 +29381,11 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     // Nothing is chosen yet, so the button does not move: it says what is missing instead of walking
     // past an empty choice and landing him in an app with no plan. Same rule as the details form.
     var need = '';
+    if (id === 'profile') {
+      var pp0 = prof();
+      if (!(Number(pp0.cm) > 0)) need = T('your height', '\u0637\u0648\u0644\u0643');
+      else if (!(Number(pp0.kg) > 0)) need = T('your weight', '\u0648\u0632\u0646\u0643');
+    }
     if (id === 'diet' && !(state.dietApplied && state.dietApplied.key)) need = T('a food plan', '\u0646\u0638\u0627\u0645 \u0623\u0643\u0644');
     if (id === 'splits' && !(state.splitApplied && state.splitApplied.name)) need = T('a split', '\u062a\u0642\u0633\u064a\u0645');
     var missLine = need ? '<p class="lbt-acctmiss">' + esc(T('Still needed: ', '\u0646\u0627\u0642\u0635: ') + need) + '</p>' : '';
@@ -29342,6 +29489,31 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     if (!w.unset) p.kg = d.kg;
     try { if (window.lbBodySync) window.lbBodySync('profile'); } catch (e) {}
     save();
+    // The step's own gate reads the profile, so it has to be told the profile just moved. Without this
+    // the button stayed disabled and the line still asked for a height that had been set: the number
+    // was in, and the screen would not let the person past.
+    try { refreshStepNeed(); } catch (e2) {}
+  }
+  // Re-reads what the current step still needs and moves the pill with it, without redrawing the
+  // screen under the person's finger.
+  function refreshStepNeed() {
+    var scr = document.querySelector('.lbt-screen.on[data-scr="profile"]');
+    if (!scr) return;
+    var p = prof(), need = '';
+    if (!(Number(p.cm) > 0)) need = T('your height', '\u0637\u0648\u0644\u0643');
+    else if (!(Number(p.kg) > 0)) need = T('your weight', '\u0648\u0632\u0646\u0643');
+    var miss = scr.querySelector('.lbt-acctmiss');
+    if (!need) { if (miss && miss.parentNode) miss.parentNode.removeChild(miss); }
+    else {
+      var line = T('Still needed: ', '\u0646\u0627\u0642\u0635: ') + need;
+      if (miss) miss.textContent = line;
+      else {
+        var body = scr.querySelector('[data-body]');
+        if (body) body.insertAdjacentHTML('beforeend', '<p class="lbt-acctmiss">' + esc(line) + '</p>');
+      }
+    }
+    var pill = scr.querySelector('.lbt-pill');
+    if (pill) { if (need) pill.setAttribute('disabled', 'disabled'); else pill.removeAttribute('disabled'); }
   }
   var drag = null;
   function wireRuler() {
@@ -29837,14 +30009,17 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
         go(Math.max(0, Math.min(IDS.length - 1, Number(o0.step) || 0)));
         return;
       }
-      o0.active = true; o0.seen = true; o0.step = 0; o0.total = 0; o0.off = undefined; flowBegin();
+      o0.active = true; o0.seen = true; o0.step = 0; o0.total = 0; o0.off = undefined;
       // The flow is two steps and nothing else: the diet system and the split. The account profile
       // form that used to be its first step is not in this file, so the counter says two.
-      o0.total = IDS.length; o0.off = 0;
+      // One counter, written once: the profile screen counts as a step only while it is missing.
+      flowBegin();
       save();
       // No first-run screen at all: a phone with nothing on it opens straight into the setup steps
-      // that produce its numbers, Step 1 of 2.
-      go(0);
+      // that produce its numbers, details first.
+      var i0 = 0;
+      while (i0 < IDS.length - 1 && doneOf(IDS[i0])) i0++;
+      go(i0);
     }
     // The auth answer can arrive after this page has already decided, when the network is slow. When it
     // does and there is something of his, the welcome closes itself: a returning person must never be
@@ -32637,10 +32812,10 @@ window.LB_DEFAULT_AVA = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     var act = { sedentary: T('sedentary', 'قليل الحركة'), light: T('light', 'خفيف'),
                 moderate: T('moderate', 'متوسط'), active: T('active', 'نشيط'), very: T('very active', 'نشيط جداً') }[b.act] || b.act;
     var who = (b.sex === 'f' ? T('female', 'أنثى') : T('male', 'ذكر'));
-    return T('Your maintenance is ' + b.maintain + ' kcal a day. It is worked out from your weight, ' + b.kg +
+    return T('Your maintenance is ' + b.maintain + ' kcal a day. It is an estimate, worked out from your weight, ' + b.kg +
              ' kg, your height, ' + b.cm + ' cm, your age, ' + b.age + ', that you are ' + who +
              ', and ' + act + ' activity. Every plan below starts from that figure, with its own cut or add.',
-             'سعراتك الثابتة ' + b.maintain + ' سعرة في اليوم. حسبناها من وزنك ' + b.kg + ' كجم، وطولك ' + b.cm +
+             'سعراتك الثابتة ' + b.maintain + ' سعرة في اليوم. تقدير، حسبناها من وزنك ' + b.kg + ' كجم، وطولك ' + b.cm +
              ' سم، وسنك ' + b.age + ' سنة، وإنك ' + who + '، ونشاطك ' + act +
              '. كل خطة تحت بتبدأ من الرقم ده، وعليها العجز أو الزيادة بتاعتها.');
   }
@@ -33142,12 +33317,33 @@ window.LB_FOOD_AR={"Corn, Kernels, Canned":"ذرة معلبة","Corn, Kernels, O
 
   // Applying a system is a change of plan, and a plan starts on a date: tomorrow unless he says
   // otherwise. It never reaches back into a day that has already been lived.
+  // A brand-new account has no day behind it, so its first day is today. Starting it tomorrow left
+  // the header announcing the new figure while the ring under it still counted the old one: two
+  // numbers for one day on one card. Anything lived at all keeps the old rule - a system never
+  // reaches back into a day that has already been lived.
+  function nothingLivedYet() {
+    try {
+      var tk = todayKey();
+      function anyBefore(o) {
+        if (!o) return false;
+        return Object.keys(o).some(function (k) { return k <= tk && o[k] && (!Array.isArray(o[k]) || o[k].length); });
+      }
+      if (anyBefore(state.checks)) return false;
+      if (anyBefore(state.work)) return false;
+      if (anyBefore(state.eats)) return false;
+      if (anyBefore(state.meas)) return false;
+      if (anyBefore(state.sleep)) return false;
+      if (anyBefore(state.skips)) return false;
+      if (state.activePlanId) return false;
+      return true;
+    } catch (e) { return false; }
+  }
   var applyBase = window.lbDietApply;
   window.lbDietApply = function (key, from) {
     if (!applyBase) return;
     applyBase(key);
     if (state.dietApplied) {
-      state.dietApplied.from = from || addDays(todayKey(), 1);
+      state.dietApplied.from = from || (nothingLivedYet() ? todayKey() : addDays(todayKey(), 1));
       recordSegment();
     }
     save();
@@ -33322,7 +33518,8 @@ window.LB_FOOD_AR={"Corn, Kernels, Canned":"ذرة معلبة","Corn, Kernels, O
       return esc0(T('typed in by you' + (n.auto ? ' \u00b7 the formula says ' + N(n.auto) + ' at these numbers' : ''),
         'مكتوب بإيدك' + (n.auto ? ' \u00b7 الحساب بيقول ' + N(n.auto) + ' على الأرقام دي' : '')));
     }
-    return esc0(T('worked out from the numbers above, and it moves with them', 'محسوب من الأرقام اللي فوق، وبيتحرك معاها'));
+    return esc0(T('an estimate from the Mifflin-St Jeor formula at ' + window.lbActWord(n.activity) + ' activity, and it moves with the numbers above',
+      'تقدير من معادلة Mifflin-St Jeor على نشاط ' + window.lbActWord(n.activity, 1) + '، وبيتحرك مع الأرقام اللي فوق'));
   }
 
   // Said once, in the app's voice, and only while it is true of this edit: his own number was dropped
@@ -33477,8 +33674,8 @@ window.LB_FOOD_AR={"Corn, Kernels, Canned":"ذرة معلبة","Corn, Kernels, O
     var ids = ORDER.filter(function (x) { return all.indexOf(x) >= 0; })
       .concat(all.filter(function (x) { return ORDER.indexOf(x) < 0; }));
     var h = '<div class="plx"><div class="lab"><span class="t">' + T('Systems', 'الأنظمة') + '</span>' +
-      '<span class="s">' + (n.maintain == null ? '' : esc0(T('all of them from ' + N(n.maintain) + ' \u2014 your numbers',
-        'كلها بتتحسب من ' + N(n.maintain) + ' \u2014 أرقامك إنت'))) + '</span></div>';
+      '<span class="s">' + (n.maintain == null ? '' : esc0(T('all of them from ' + N(n.maintain) + ' \u2014 ' + (n.typed ? 'the number you typed' : 'an estimate at ' + window.lbActWord(n.activity) + ' activity'),
+        'كلها بتتحسب من ' + N(n.maintain) + ' \u2014 ' + (n.typed ? 'الرقم اللي كتبته' : 'تقدير على نشاط ' + window.lbActWord(n.activity, 1)),))) + '</span></div>';
     ids.forEach(function (id) {
       var r = window.lbDietRow ? window.lbDietRow(id) : null;
       if (!r) return;
@@ -33563,7 +33760,7 @@ window.LB_FOOD_AR={"Corn, Kernels, Canned":"ذرة معلبة","Corn, Kernels, O
       row(T('The ' + nm + ' target', 'هدف ' + nm), '', (tg.train.k == null ? '—' : N(tg.train.k)), ruleWordShort(id), 'you') +
       row(T('The rule', 'النظام'), nm, ruleWordShort(id), T('a rule, not a plan figure', 'قاعدة النظام، مش رقم من الخطة'), 'sys') +
       row(T('Your maintenance', 'احتياجك'), 'YOU', n.maintain == null ? '—' : N(n.maintain),
-        n.typed ? T('typed in by you' + (n.auto ? ' \u00b7 the formula says ' + N(n.auto) : ''), 'مكتوب بإيدك' + (n.auto ? ' \u00b7 الحساب بيقول ' + N(n.auto) : '')) : T('worked out from your numbers', 'محسوب من أرقامك'), 'you') +
+        n.typed ? T('typed in by you' + (n.auto ? ' \u00b7 the formula says ' + N(n.auto) + ' at ' + window.lbActWord(n.activity) + ' activity' : ''), 'مكتوب بإيدك' + (n.auto ? ' \u00b7 الحساب بيقول ' + N(n.auto) + ' على نشاط ' + window.lbActWord(n.activity, 1) : '')) : T('an estimate at ' + window.lbActWord(n.activity) + ' activity', 'تقدير على نشاط ' + window.lbActWord(n.activity, 1)), 'you') +
       row('BMR', 'YOU', n.bmr == null ? '—' : N(Math.round(n.bmr)),
         T('Mifflin-St Jeor \u00b7 ' + (n.kg || '—') + ' kg \u00b7 ' + (n.cm || '—') + ' cm \u00b7 ' + (n.age || '—') + ' \u00b7 ' + T('male', 'ذكر').replace('male', n.sex === 'f' ? T('female', 'أنثى') : T('male', 'ذكر')),
           'Mifflin-St Jeor \u00b7 ' + (n.kg || '—') + ' كجم \u00b7 ' + (n.cm || '—') + ' سم \u00b7 ' + (n.age || '—') + ' سنة \u00b7 ' + (n.sex === 'f' ? T('female', 'أنثى') : T('male', 'ذكر'))), 'you') +
@@ -33580,8 +33777,8 @@ window.LB_FOOD_AR={"Corn, Kernels, Canned":"ذرة معلبة","Corn, Kernels, O
       '<p class="plx-note" style="margin-top:10px">' + T('Every line opens on what it is made of. No screen here carries a figure that is not one of these lines.',
         'كل سطر بيتفتح على اللي بيدخله. مفيش رقم في شاشة غير سطر هنا.') + '</p>' +
       '<div class="plx-why"><b>' + T('Why it matters', 'ليه ده مهم؟') + '</b><p>' +
-      T('Two different numbers in the same place, from two different sources, is how a wrong one gets used. 1,600 here is the plan\u2019s own figure and it stays the plan\u2019s. Yours is 2,646, and every system reads it.',
-        'لما نفس الرقم يبان في مكانين من مصدرين مختلفين، واحد منهم بيبقى غلط. الـ 1,600 هنا رقم الخطة، وبيفضل بتاعها. رقمك إنت 2,646، وكل الأنظمة بتقراه.') +
+      T('Two different numbers in the same place, from two different sources, is how a wrong one gets used. ' + (planK == null ? '\u2014' : N(planK)) + ' here is the plan\u2019s own figure and it stays the plan\u2019s. ' + (n.maintain == null ? 'Yours is not worked out yet, and no system reads one until it is.' : 'Yours is ' + N(n.maintain) + ', and every system reads it.'),
+        'لما نفس الرقم يبان في مكانين من مصدرين مختلفين، واحد منهم بيبقى غلط. الـ ' + (planK == null ? '\u2014' : N(planK)) + ' هنا رقم الخطة، وبيفضل بتاعها. ' + (n.maintain == null ? 'رقمك إنت لسه ماتحسبش، ومفيش نظام بيقراه قبل كده.' : 'رقمك إنت ' + N(n.maintain) + '، وكل الأنظمة بتقراه.')) +
       '</p></div>' +
       '<div class="plx-btns"><button type="button" class="ghost" data-plclose="1">' + T('Close', 'إغلاق') + '</button></div>' +
       '</div></div>';
